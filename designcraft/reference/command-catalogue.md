@@ -1,8 +1,8 @@
-# DesignCraft command catalogue (0.20.0; ids unchanged since the previous label) — 555 ids
+# DesignCraft command catalogue (0.21.1) — 568 ids
 
 Generated from `designcraft-cli commands` and this round's headless run (0.18.0, 2026-11-06). Status per id: **verified** = the same field read before/after (document.inspect, type.selectionAttrs, transform.info or the family read-back named in the evidence); **read-ok** = a list/get/export returned real data; **ran** = accepted, no readable field changed (UI-only, view, effects not exposed by inspect); **refused** = the exact error is quoted. The params column is the first part of the command's own parameter doc (run `designcraft-cli commands` for the full text).
 
-Totals: 402 verified, 142 read-ok, 3 ran, 0 refused (second headless round, 2026-11-05: 138 of the 141 `ran` rows upgraded - 135 verified, 3 read-ok - and all 5 `refused` rows verified; 3 ids left `ran`: `place.load`, `layout.parents.edit`, `text.release`).
+Totals: 414 verified, 143 read-ok, 3 ran, 0 refused, counting the 13 ids added in 0.21.1 (section at the end) and `place.load` now verified (second headless round, 2026-11-05: 138 of the 141 `ran` rows upgraded - 135 verified, 3 read-ok - and all 5 `refused` rows verified; 3 ids left `ran` then: `place.load`, `layout.parents.edit`, `text.release`; in 0.21.1 `place.load` became verified and `file.recovery.progress` joined `ran`).
 
 ## file (41)
 
@@ -62,7 +62,7 @@ Totals: 402 verified, 142 read-ok, 3 ran, 0 refused (second headless round, 2026
 | id | status | params doc (short) | evidence |
 |---|---|---|---|
 | `place.styles` | read-ok | {path \| base64, name} → {paragraph: [name], character: [name], conflicts: [name]} — the styles a Word/RTF file brings (for styleMap / sty… | paragraph styles: ['Normal', 'Body Text', 'First Paragraph', 'heading 1', 'heading 2'] character: [] |
-| `place.load` | ran | {path \| base64, name?} — load a graphic into the place cursor (then click/drag with the placeGun tool) | accepted, loads the place cursor only; document.inspect shows no field (tried: document.inspect, file.serialize) |
+| `place.load` | verified | {path \| base64, name?} — load a graphic into the place cursor (then click/drag with the placeGun tool) | accepted, loads the place cursor only; document.inspect shows no field (tried: document.inspect, file.serialize); 0.21.1: `files` + `append`, then `place.grid` placed img1..img3 in order |
 | `place.drop` | verified | {spread?, x, y, rect?: [x0,y0,x1,y1], frame?: id} | inspect.spreads[0].items[0].asset: "<absent>" -> 11 |
 
 ## document (5)
@@ -879,3 +879,20 @@ Totals: 402 verified, 142 read-ok, 3 ran, 0 refused (second headless round, 2026
 |---|---|---|---|
 | `preflight.run` | read-ok | {minPpi?: 150} → issues [{severity, kind, message, item?, page?}] | {"errors": 0, "issues": [], "warnings": 0} |
 
+## added in 0.21.1 (13)
+
+| id | status | params doc (short) | evidence |
+|---|---|---|---|
+| `edit.pasteImage` | verified | {base64, name?, spread?, at?:[x,y]} → {id, asset} | embedded image 240×180 at 72 ppi; raster in the exported PDF |
+| `file.recovery.progress` | ran | {} → {written, busy, errors} | after file.recovery.save {background:true}: stays {busy:true, written:0} in a one-shot run |
+| `layer.duplicate` | verified | {id} → {id} | "<name> copy" above, settings and objects copied |
+| `links.progress` | read-ok | {} → {checking, remaining, notice?} | {checking:false, remaining:0} |
+| `links.unembed` | verified | {asset, dir?} → {path} | reuses the original if bytes match; writes into dir if it changed |
+| `place.cancel` | verified | {} | later place.drop: "nothing loaded in the place cursor" |
+| `place.contactSheet` | verified | {columns?:3, rows?:4, gutter?:6, margin?:36} → {images, pages} | 6 images, 2×2 → 2 new pages holding 4 + 2 (render checked) |
+| `place.cycle` | verified | {dir:1\|-1} | after cycle 1, place.drop placed img2 |
+| `place.grid` | verified | {spread?, rect:[x0,y0,x1,y1], columns?:1, rows?:1, gutter?:6} → {ids} | img1..img4 in row order |
+| `place.skip` | verified | {} | remaining 3 → 2, then img2 placed |
+| `table.getCellDiagonal` | verified | {story?, table?, rows?, cols?} → {lines, weight, color, tint, type, gapColor, gapTint, inFront} | reads back table.setCell diagonal; render shows crossed lines |
+| `table.goToRow` | verified | {row, section?, story?, table?} → {story, table, range, page, spread, rowBounds} | page 1, rowBounds [60, 80.45, 500, 100.9] |
+| `type.justifyAll` | verified | {} | align left → fullyJustified |

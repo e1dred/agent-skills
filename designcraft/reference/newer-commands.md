@@ -21,3 +21,23 @@ Catalogue: 547 → 555 ids, added 8, removed 0, parameters changed 6. Regression
 ## 0.20.0 (checked 2026-11-11, from 0.18.0; 0.19.0 not tested on its own)
 555 ids, none added or removed. Two recipes (4-page document with a parent page, swatch specimen) give same-size PDFs and identical `validate-pdf` reports on both CLIs.
 - `layout.pages.applyParent` now returns `{applied:n}` and `layout.pages.delete` returns `{deleted:n}` (both returned null before; the page effect is the same).
+
+## 0.21.1 (checked 2026-11-23, from 0.20.1)
+555 → 568 ids: 13 added, none removed, 27 with changed parameter docs. Every new id and every changed parameter was run headless on both CLIs where it exists, with read-backs (saved `document.json`, `links.list`, `type.selectionAttrs`, `pdfimages`, rendered pages). Runs by a DeepSeek session; the contact sheet and the text-wrap note re-checked here.
+
+New ids:
+- **Place cursor:** `place.load` now takes `files:[{path|base64, name?, embed?}]` (up to 1000), `append` and `embed`. Then `place.grid {rect:[x0,y0,x1,y1], columns?, rows?, gutter?, spread?}` → `{ids}` (row order), `place.contactSheet {columns?:3, rows?:4, gutter?:6, margin?:36}` → `{images, pages}` (adds pages after the document; 6 images at 2×2 gave 2 new pages with 4 and 2), `place.cycle {dir:1|-1}`, `place.skip {}`, `place.cancel {}` (a later `place.drop` says "nothing loaded in the place cursor").
+- **`edit.pasteImage {base64, name?, spread?, at?:[x,y]}`** → `{id, asset}`: an embedded image at its pixel size (72 ppi).
+- **`layer.duplicate {id}`** → `{id}`: "<name> copy" above the original, with its settings and objects.
+- **`links.unembed {asset, dir?}`** → `{path}`: reuses the original file when its bytes still match, otherwise writes the image into `dir`. `links.progress {}` → `{checking, remaining, notice?}`.
+- **`table.getCellDiagonal {story?, table?, rows?, cols?}`** → `{lines, weight, color, tint, type, gapColor, gapTint, inFront}`; set it with the new `diagonal` object on `table.setCell`. **`table.goToRow {row, section?, story?, table?}`** → `{story, table, range, page, spread, rowBounds}`.
+- **`type.justifyAll {}`** sets `align` to fullyJustified; `type.align {align:null}` now clears it.
+- **`file.recovery.progress {}`** → `{written, busy, errors}`, for `file.recovery.save {background:true}` (→ `{queued}`). In a one-shot CLI run the background write never finishes (a 0-byte `.tmp` stays); without `background` it saves at once (`{saved:1}`).
+
+Changed parameters:
+- **Embedding:** `file.place`, `table.placeGraphic` take `embed`; `links.embed` copies the file in and keeps the link for unembedding; `links.list` rows carry `storage: linked|embedded|checking`. `file.saveACopy` takes `embedLinks`. `file.saveACopy`, `file.serialize`, `file.package` and `file.exportIdml` return `warnings`.
+- **Object styles:** `style.object.create`/`edit` take `fill`, `stroke`, `corners`, `paragraphStyle`, `applyNextStyle`, `textFrame` (`edit` also `rename`, and returns `restyled`); `apply` and `clearOverrides` cover them too, including the frame story's paragraph style.
+- **Text:** `type.para` adds word/letter spacing triplets (min > desired is an error), glyph scaling, `lastLineIndent`, `autoLeading`, `singleWordJustify`, `sameParaStyleSpacing`. `object.textFrameOptions` adds `columnsKind:"flexibleWidth"`, range checks, and defaults `ids` to the selected text. `object.textWrap` adds `contour:"alphaChannel"`, `insideEdges`, `threshold` (0–254); pass `mode:"contour"` as well, because an object keeps its own mode when only contour fields are given. `object.stroke` rejects out-of-range values (`miterLimit` 1–500).
+- **Pages and guides:** `layout.pages.insert` without `parent` now uses the parent of the page it follows (0.20.1 used the last parent). `guide.deleteAll`/`selectAll` skip locked guides and guides on locked, hidden or `lockGuides` layers; `layer.set` takes `lockGuides`.
+- **Other:** `data.placeholder.add` with an image field at a text insertion point now works (merges an inline image; in a table cell it returns `{cell:true, marker}`). `data.merge` no longer takes `spread`. `ink.separations` lowers `dpi` to stay under 4 megapixels per plate and says so in a warning. `table.get` takes `cells:false`. `perf` takes `--frames`, `--chars`, `--images` (0.20.1 silently ignores them).
+- Traps: the black swatch is `[Black]` (`"Black"` → "no swatch"); `selection.set` wants numeric ids (`ids:[7]`): a string id is accepted but later commands say "nothing selected"; an error anywhere in a `run` with `--save` saves nothing.

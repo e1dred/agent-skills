@@ -67,3 +67,19 @@ Worth knowing when driving OCR from a shell:
 - `doc_info` returns `layer_order`, `portfolio`, `unreadable_objects`; `doc_open` accepts `#page=12`-style suffixes.
 - `doc_export_office` now draws table borders only where the page draws them.
 - `sign_document {run_form_scripts}`, `stamp_custom` text line with `{name}`, `{date}`, `{time}`, `object_move {all}`, `model_render {orbit}`, `js_run {answers, field_id}`, `image_edit {action:"ungroup"}`.
+
+## 0.22.0 (checked 2026-11-23, from 0.21.1)
+`pdfcraft-cli tools` lists **216 tools** (208 in 0.21.1): 8 added, none removed, 5 changed. `--help` is unchanged. Every new tool and every change was run on test PDFs with read-backs, on both CLIs where the tool exists. No PdfCraft tool can make a page template, a page-open action or a JavaScript link, so those test files were hand-built (small Python writer + qpdf). Runs by a DeepSeek session; template listing and spawning re-checked here.
+
+### New tools
+- **`doc_rename {"doc","name"}`** renames the file on disk and keeps it open (extension added if left out). Refuses unsaved documents, a taken name and invalid names (`CON`, `a:b`).
+- **Page templates:** `page_templates {"doc"}` → `{templates:[{name, hidden}]}`; `page_template_spawn {"doc","name", at?, rename?}` inserts a copy (after the last page by default; 1 → 2 pages), and with `rename` (default true) its fields become `P<n>.<template>.<field>`, while `rename:false` shares the template's fields and values; `page_template_set_hidden {"doc","name","hidden"}`: false appends the template page, true turns it back into a template (3 → 4 → 3 pages).
+- **Document JavaScript:** `js_page {"doc","page"}` runs the page's open actions (returns `alerts`, `console`, `requests`, `errors`, `clock_ms`); `js_advance {"doc","ms"}` moves the script clock and fires due `app.setTimeOut` timers; `link_run_javascript {"doc","page","index", answers?}` runs a link's script, with `answers` replying to `app.response` in order.
+- **`print_color_profiles {}`** → `{count, profiles:[{name, path, color_space}]}`. It found none on this machine (only display profiles are installed), so only the shape is verified.
+
+### Changed tools
+- **`doc_print`** takes `color_management: printer|app`, `color_profile`, `rendering_intent` (`perceptual|relative|saturation|absolute`) and `black_point_compensation`. Tested only as print-to-file: with `app` and an sRGB profile the pages become RGB images (no extractable text). The profile path must be inside `--root`; a bare profile name is not looked up.
+- **`doc_audit_redactions`** also flags a white box over dark text (new kind `hidden-under-white`), thick strokes painted in the page content and opaque black highlights (0.21.1 found 1 of the 3 test cases, 0.22.0 all 3). Ink and freehand-highlight comments over text are still not flagged.
+- **`doc_import_data`** returns `import_repairs` listing values the form refused; a file whose every value is refused now fails ("the form refused every value…"), where 0.21.1 reported success with 0 fields filled. Unknown field names are skipped silently.
+- **`text_edit`** takes `paragraph_spacing` (points between paragraphs of the new text; old CLI rejects it). Trap: lines added to a paragraph do not push the following paragraphs down, so longer text can overlap them.
+- `page_set_box`: the description now says margins are in the page's own units (not points on a `/UserUnit` page); output was identical on both CLIs, so it's a documentation fix.
