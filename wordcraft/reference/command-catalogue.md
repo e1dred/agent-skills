@@ -1,4 +1,4 @@
-# WordCraft command catalogue (0.18.0)
+# WordCraft command catalogue (0.19.1)
 
 Built 2026-11-06 from the skill's own text (SKILL.md, reference/ and tools/); no command was run and nothing was re-tested. Ids come from `wordcraft-cli` 0.16.0 (656 ids); the skill's version label: last tested on WordCraft 0.16.0; earlier evidence sections cite 0.11.0-0.15.2.
 Status: **V** verified - the hit is under a heading naming verification or records an observed result (arrow, before/after, read-back, checked file, confirmed); **d** documented - named with parameters or usage, no recorded evidence; **n** named only - a bare list or command index; **s** skipped on purpose - the skill says skipped/not run/not tested/not exercised; **x** known no-op, broken or refused - the line says so; **V+** verified, but another line records a limit (refused or skipped in some state or version); the note quotes both. When a command has verified evidence anywhere, it counts as verified: a refusal or skip recorded elsewhere usually names a precondition or an older round.
@@ -864,3 +864,11 @@ Counts: V 601, V+ 39, d 2, n 0, s 13, x 1.
 | `view.paperColor` | V | reference/command-reference.md#0.18.0: command returns paperColor:'green' (screen paper colour, view-only state) |
 | `view.sideBySide` | x | reference/command-reference.md#0.18.0: error: wordcraft-cli: view.sideBySide: not available: view.sideBySide: only the desktop app has several window |
 | `view.syncScroll` | x | reference/command-reference.md#0.18.0: error: wordcraft-cli: view.syncScroll: not available: view.syncScroll: turn on View Side by Side first |
+
+## New in 0.19.1 (3, tested 2026-11-25)
+
+| id | status | note |
+|---|---|---|
+| `layout.fitOnePage` | V | reference/command-reference.md#Newer commands (0.19.1): pages 1; Normal spacing 160 → 152 twips; `maxDeltaPt:0` refuses |
+| `view.markdownSource` | V | reference/command-reference.md#Newer commands (0.19.1): returns value:true on a .md file; refuses on a .docx |
+| `view.markdownSourceText` | V | reference/command-reference.md#Newer commands (0.19.1): saved .md equals the text; refuses outside Markdown Source and over 2 MB |

@@ -50,3 +50,9 @@ Three newer commands (headless, checked in the saved file):
 
 ## 0.18.0 (checked 2026-11-11, from 0.16.0; 0.17.0 not tested on its own)
 331 ids, ids and parameter docs unchanged. The 188-output regression harness is byte-identical on both CLIs.
+
+## 0.19.1 (checked 2026-11-25, from 0.18.1)
+331 ids, none added or removed, 9 with changed text. Regression: 23 decks, 188 outputs built with both CLIs: 187 identical; the one difference is the name of a SmartArt shape in `smartart.pptx` (see below). All 9 changed ids were run headless with read-backs (DeepSeek), and `format.font` and `shape.merge` were re-run and confirmed.
+- **`format.font`** takes `eastAsia` and `complexScript` next to `family`: saved as .pptx the run carries `a:latin`, `a:ea` and `a:cs` (0.18.1 ignored the two new keys). A later family-only call changes `a:latin` only and leaves `a:ea` and `a:cs` alone.
+- **`shape.merge`** refuses a shape inside a group ("... is in a group; ungroup it first to merge it"); after `arrange.ungroup` the same merge works. 0.18.1 merged a group's children silently.
+- **Labels renamed:** SmartArt is now "Diagram" and WordArt "Decorative Text" in the `insert.smartArt`, `insert.wordArt` and `smartArt.*` labels; ids are unchanged. A new diagram's shape name now starts with "Diagram" (0.18.1: "SmartArt"), which is the one byte-level difference in the regression; the `insert.wordArt` shape name stays "TextBox N". `smartArt.style` changes `ppt/diagrams/quickStyle1.xml` (not the slide XML), so diff the whole .pptx.
