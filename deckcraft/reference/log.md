@@ -27,3 +27,5 @@ Part of the deckcraft skill. The short front page is `../SKILL.md`; the sections
 - 2026-11-03: phase 2 on 0.15.0: 25 smoke-tested ids verified (live + headless read-backs by a second agent, reviewed), 3 left; see command-sweep.md.
 - 2026-11-06: CLI refreshed (0.15.1 → 0.16.0); full re-run old vs new: 23 decks, 188 outputs; 187 identical, the one difference is the outline Markdown no longer printing footer and slide-number placeholders. No ids added, removed or changed. Live channel not re-checked.
 - 2026-11-25: CLI refreshed (0.18.1 → 0.19.1); 23 decks, 188 outputs old vs new: 187 identical, the difference is the SmartArt shape name now starting "Diagram". No ids added or removed; 9 changed (`format.font` eastAsia/complexScript, `shape.merge` refuses grouped shapes, SmartArt/WordArt labels renamed) run headless with read-backs.
+
+- 2026-11-28 (0.19.1 -> 0.20.0): no command changes; regression 186/188 identical (line-chart legend swatches now lines).

@@ -41,3 +41,13 @@ Changed parameters:
 - **Pages and guides:** `layout.pages.insert` without `parent` now uses the parent of the page it follows (0.20.1 used the last parent). `guide.deleteAll`/`selectAll` skip locked guides and guides on locked, hidden or `lockGuides` layers; `layer.set` takes `lockGuides`.
 - **Other:** `data.placeholder.add` with an image field at a text insertion point now works (merges an inline image; in a table cell it returns `{cell:true, marker}`). `data.merge` no longer takes `spread`. `ink.separations` lowers `dpi` to stay under 4 megapixels per plate and says so in a warning. `table.get` takes `cells:false`. `perf` takes `--frames`, `--chars`, `--images` (0.20.1 silently ignores them).
 - Traps: the black swatch is `[Black]` (`"Black"` → "no swatch"); `selection.set` wants numeric ids (`ids:[7]`): a string id is accepted but later commands say "nothing selected"; an error anywhere in a `run` with `--save` saves nothing.
+
+## 0.22.0 (checked 2026-11-28, from 0.21.1)
+
+570 engine commands (568): 2 added, 8 with changed parameters. All 10 ran headless (9 pass, 1 odd).
+
+- **`file.idmlLosses {}`** (new) → `{editorialNotes, endnotes}`: what an IDML save would drop. After `note.new` + `endnote.insert` it reads 1/1 (0/0 on a plain document). Any `.idml` save (`file.save`, `saveAs`, `saveACopy`) now **refuses** while there is loss ("saving as IDML would lose content: … pass allowLoss to save anyway"); `allowLoss:true` writes it (12,869 bytes in the test; the note is gone, the endnote story keeps the text as plain). Save results gained `"warnings":[]`.
+- **`links.relinkFiles`** (new) relinks embedded/missing links from a list of files by name → `{relinked, unused:[…], ambiguous:[…], notFound:[…], failed:[{name,error}]}` (two same-named files → `ambiguous`; garbage base64 → `failed`; `asset:7` takes the graphic from the first file). Links created from base64 have no disk path (`links.list` storage `embedded`).
+- **`file.new binding:"leftToRight"|"rightToLeft"`** (verified by spreads: LTR page 1 is the right side, RTL the left; anything else is refused); saved `file.presets` entries carry `binding` (built-ins do not).
+- **`object.fit ref`** (reference point 0–8; 0 keeps top-left, 8 bottom-right; default top-left) verified on text frames.
+- Odd: `object.stroke` with nothing selected returns `{newObject:{stroke:"[Black]",strokeWeight:6}}` but a frame created afterwards still has weight 1 and no stroke; on a selection it works. `prefs.set saveFormat/rtlFeatures` is accepted but does not persist across CLI processes, and there is no `prefs.get`.

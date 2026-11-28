@@ -56,3 +56,7 @@ Three newer commands (headless, checked in the saved file):
 - **`format.font`** takes `eastAsia` and `complexScript` next to `family`: saved as .pptx the run carries `a:latin`, `a:ea` and `a:cs` (0.18.1 ignored the two new keys). A later family-only call changes `a:latin` only and leaves `a:ea` and `a:cs` alone.
 - **`shape.merge`** refuses a shape inside a group ("... is in a group; ungroup it first to merge it"); after `arrange.ungroup` the same merge works. 0.18.1 merged a group's children silently.
 - **Labels renamed:** SmartArt is now "Diagram" and WordArt "Decorative Text" in the `insert.smartArt`, `insert.wordArt` and `smartArt.*` labels; ids are unchanged. A new diagram's shape name now starts with "Diagram" (0.18.1: "SmartArt"), which is the one byte-level difference in the regression; the `insert.wordArt` shape name stays "TextBox N". `smartArt.style` changes `ppt/diagrams/quickStyle1.xml` (not the slide XML), so diff the whole .pptx.
+
+## 0.20.0 (checked 2026-11-28, from 0.19.1)
+
+Still **331 commands**, none added, removed or changed (the `commands` lists are identical). Regression of the 188 sample outputs, old vs new: 186 identical; the two that differ are the line-chart slide and its PDF, where the legend swatches are now short lines (as in the plotted series) instead of squares. Not otherwise tested.

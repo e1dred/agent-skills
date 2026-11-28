@@ -9,9 +9,9 @@ description: Use when editing .docx or other Office files with GenOffice (Docs e
 
 **Scope rule (strict):** this skill holds only things GenOffice's own bundled skills do not provide. It never copies or restates
 a GenOffice-provided skill (its generated `genoffice` skill, the ~45 recommended app skills). Read those first; this adds
-what running the app showed. Tested on GenOffice 0.13.615 (bundled skill 2.70.1, Linux AppImage); the sweeps gave the same results on 0.12.117 to 0.13.615 (re-run on 0.12.446, 0.12.600, 0.12.852, 0.13.18 and 0.13.615; 0.13.x .docx zips carry no directory entries, so file-list counts are shorter), CLI and MCP, headless; the live-editor checks were not.
+what running the app showed. Tested on GenOffice 0.13.886 (bundled skill 2.71.0, Linux AppImage); the sweeps gave the same results on 0.12.117 to 0.13.886 (re-run on 0.12.446, 0.12.600, 0.12.852, 0.13.18, 0.13.615 and 0.13.886; 0.13.x .docx zips carry no directory entries, so file-list counts are shorter), CLI and MCP, headless; the live-editor checks were not.
 
-When GenOffice's own skills start to say something written here, it is removed from this skill (checked 2026-11-19 against 2.70.1).
+When GenOffice's own skills start to say something written here, it is removed from this skill (checked 2026-11-28 against 2.71.0, whose only change is the new `convert --neutralize-formulas` flag for xlsx→csv).
 
 GenOffice has six editors: Docs, Sheets, Slides, Markdown, HTML and PDF. The Docs (.docx), Sheets (.xlsx) and Slides (.pptx ops and the page-spec build) are covered, plus the conversions that reach the Markdown, HTML and PDF editors. The live editor (`open`, `selection`, writes to an open file) is covered too.
 

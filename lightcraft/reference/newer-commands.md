@@ -39,3 +39,15 @@ Catalogue 389 → 392 ids (+3), 4 parameter docs changed. Two recipes (demo deve
 - `lensBlur.findSubject` needs the SAM 3 model (3.4 GB, `segment.model.download {"acknowledged": true}`); without it the command is refused with that instruction.
 - `mask.adjust` values take `lens_blur`, `lens_blur_boost`, `lens_blur_transition` (numbers) and `lens_blur_off`, `lens_blur_outside` (**booleans**; an integer is refused). 0.19.0 silently ignored them.
 - `library.importLightroom` / `library.inspectLightroom` accept a Lightroom catalog backup `.zip` (unpacked to a temporary folder; a zip without a `.lrcat` is refused). No real Lightroom catalog was tried.
+
+## 0.22.0 (checked 2026-11-28, from 0.21.1)
+
+407 ids (392): 15 added, none removed, 2 labels renamed. 11 pass, 2 odd, 4 untested.
+
+- **AI Defringe (9 `aiDefringe.*` ids):** needs a defringe model installed in Settings (not tested; no models were installed or downloaded). `status` → `{runtime, model:null, dir, generation, photo:{state:"off"}}`; `toggle` / `make` refuse with "needs a model" / "no defringe model is installed"; `clear` → `{deleted:0,bytes:0}`; `models.inspect path=…` reads a model file's metadata (a 4-byte fake file got invented metadata back, so do not trust it as validation). Untested: `pump`, `retry`, `models.install`, `models.remove`.
+- **`photo.moveToBurst {…}`** needs culling scores first ("has no culling scores yet: run Assisted Culling"); after `photo.analyze` it makes a burst `{burst:1, photos:[1,2], pick:1}`; `burst:null` removes it, `index:0` sets the pick. `photo.inspect` has no burst field: prove it by re-running `photo.analyze` (`group:1, byHand:true`).
+- **`print.template.folder.create / rename / delete`, `print.template.move`** verified through `print.template.list`; deleting a folder with templates → `{deleted, moved:n}` (moved to User Templates); "user templates" is refused.
+- **`segment.settings {runOn:"cpu"|"auto"}`** → `{runOn}`; writes `~/.config/lightcraft/models/sam3-settings.json`.
+- **Renamed labels:** `geometry.guides` is "Perspective Guides" (was "Guided Upright Guides"), `geometry.upright` "Perspective Correction" (was "Upright"). Same ids and params (`mode=auto|full|guided|off`), result adds `"note"`; the auto correction numbers differ (old near-identity, new a real skew matrix on the same synthetic photo).
+- **Library format v14:** 0.22.0 writes v14, which 0.21.x refuses; upgrading a v13 library leaves `catalog.snap.v13-1` beside it.
+- Full ids: `aiDefringe.status` `aiDefringe.toggle` `aiDefringe.make` `aiDefringe.clear` `aiDefringe.models.inspect` (ran); `aiDefringe.pump` `aiDefringe.retry` `aiDefringe.models.install` `aiDefringe.models.remove` (untested, need a model); `print.template.folder.create` `print.template.folder.rename` `print.template.folder.delete` `print.template.move` (ran).

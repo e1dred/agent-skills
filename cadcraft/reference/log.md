@@ -29,3 +29,5 @@ Part of the cadcraft skill. The short front page is `../SKILL.md`; the sections 
 - 2026-11-06: CLI refreshed (0.17.1 → 0.18.0); full re-run old vs new: seven drawings, 28 outputs; every DXF, PNG and PDF identical, `info` differs only in the default `view.height` (0.9375×). `break`, `trim`, `breakatpoint` now return `{handles}` and keep the original handle; `chprop` and `properties.set` return `{changed,locked,message?}` and skip objects on locked layers.
 - 2026-11-09: CLI refreshed (0.18.0 → 0.19.0); `commands` output byte-identical (457 ids). New recipe: vector PDF floor plan → 1:1 DXF/DWG (tools/pdf2dxf.py), sheet-size plot via custom plottermanager paper; live open of two 50-60k-entity DWGs OK, screenshot timed out.
 - 2026-11-09: model-space background colour is Options → Model background (user confirmed).
+
+- 2026-11-28 (0.20.1 -> 0.21.0): 483 ids (+26: UCS, block libraries, pdfimport, ...), 26 changed; 46 pass, 6 odd. Details in `newer-commands.md`.
