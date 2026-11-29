@@ -1,6 +1,6 @@
-# SoundCraft command catalogue (0.20.0; ids unchanged since the previous label) — 483 ids
+# SoundCraft command catalogue (0.21.0; +2 AAF ids, `file.preview_aaf` and `file.import_aaf`) — 485 ids
 
-Totals: **368 verified**, **78 read-ok**, **35 ran**, **2 skipped**.
+Totals: **368 verified**, **78 read-ok**, **37 ran**, **2 skipped**.
 `verified` = a named field in `session.inspect` / `setup.preferences`, or a bounce measurement, changed as expected (before taken after setup); `read-ok` = a query returned real data; `ran` = accepted, no independent read-back headless; `skipped` = needs hardware or plugins not installed. Paths `/scratch/…` were test files.
 
 ## session (11) — verified 8, read-ok 3
@@ -40,6 +40,8 @@ Totals: **368 verified**, **78 read-ok**, **35 ran**, **2 skipped**.
 | `file.import_clip_groups` | verified | `{"path": "/scratch/out/g.scgrp"}` | tracks[0].clips.len: 3 → 4 |
 | `file.get_info` | read-ok | `{}` | :  → {"bit_depth": "Int24", "busses": [{"format": "Stereo", "id": 1, "name": "Verb"}], "dirty": false, "edit_mode": "Slip", "frame_rate": "… |
 | `file.import_session_data` | verified | `{"path": "/scratch/out/data.scraft", "tracks": ["Imp2"]}` | tracks.len: 10 → 11 |
+| `file.preview_aaf` | ran | `{"path": "x.aaf", "media_dir": "media"}` | no AAF file available; refusals only (see newer-commands.md 0.21.0) |
+| `file.import_aaf` | ran | `{"plan": {...}, "media_dir": "media", "selected": [0]}` | hand-built plan imported one track/clip; real AAF parse untested (0.21.0) |
 
 ## app (1) — ran 1
 
@@ -413,7 +415,7 @@ Totals: **368 verified**, **78 read-ok**, **35 ran**, **2 skipped**.
 | id | status | params used | evidence |
 |---|---|---|---|
 | `mix.volume` | verified | `{"track": "Kick", "db": -12}` | tracks[0].volume_db: -3.0 → -12.0 |
-| `mix.pan` | verified | `{"track": "Kick", "pan": -0.5}` | tracks[0].pan[0]: 0.0 → -0.5 |
+| `mix.pan` | verified | `{"track": "Kick", "pan": -0.5}` (0.21.0: stereo tracks also need `"index": 0|1`) | tracks[0].pan[0]: 0.0 → -0.5 |
 | `mix.mute` | verified | `{"track": "Kick", "value": true}` | tracks[0].mute: false → true |
 | `mix.solo` | verified | `{"track": "Kick", "value": true}` | tracks[0].solo: false → true |
 | `mix.solo_safe` | ran | `{"track": "Kick", "value": true}` | query \| echo/state only, no independent read-back |

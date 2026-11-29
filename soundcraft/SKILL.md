@@ -5,7 +5,7 @@ description: Use when editing, mixing or bouncing multitrack audio or MIDI sessi
 
 # SoundCraft
 
-Field notes from the first full round, last tested on **SoundCraft 0.20.1** (Linux AppImage, CLI `soundcraft-cli`).
+Field notes from the first full round, last tested on **SoundCraft 0.21.0** (Linux AppImage, CLI `soundcraft-cli`).
 SoundCraft is an alpha, Pro Tools-style DAW in Rust. The CLI, the MCP server and the app's control channel run the
 same 483 engine commands. If `soundcraft-cli --version` reports a newer build, diff `commands --json` against
 `reference/command-catalogue.md` before relying on parameters here.
@@ -65,7 +65,7 @@ For anything visual, `ui.screenshot {path}` in a live app and look at it.
 | `recipes.md` | 8 tested end-to-end recipes: import + bounce, arrange (split/trim/move/crossfade), mix with send + plugin measured, volume automation, markers, MIDI notes, convert/normalize, save/reopen |
 | `docs-notes.md` | CLI subcommands and flags, exit codes, env vars, control protocol framing and methods, MCP tools and automation roots, file formats read/written, known gaps |
 | `live-app.md` | live control, `ui.*` methods with parameters, what was checked on screen, hidden-display recipe |
-| `command-catalogue.md` | all 483 ids with status (verified / read-ok / ran / skipped), params used and evidence |
+| `command-catalogue.md` | all 485 ids with status (verified / read-ok / ran / skipped), params used and evidence |
 | `newer-commands.md` | what changed between versions |
 | `log.md` | dated learning log |
 

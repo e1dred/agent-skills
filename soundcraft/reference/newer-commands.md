@@ -13,3 +13,12 @@
 - An AC-3 file converted to WAV decodes to real audio (checked with ffprobe and peak/RMS), 24-bit stereo by default.
 - A FLAC inside `.mka` now reports `"format":"Other"` instead of `"Flac"` (label only). `.wav` to `.wav` is byte-identical on both CLIs.
 Not tested: 5.1 AC-3, opus or mka inside a `.scraft` session, recording.
+
+## 0.21.0 (checked 2026-11-29, from 0.20.1)
+485 ids: 2 added (`file.preview_aaf`, `file.import_aaf`), none removed, 5 parameter docs changed. Checked headless on old and new CLI (`SOUNDCRAFT_NO_PREFS=1`, demo session).
+- **`mix.pan` needs `index` on a stereo track** (0 = left panner, 1 = right). Without it: "`Pad` is stereo: give `index` 0 (left channel) or 1 (right channel)"; 0.20.1 silently moved channel 0. Mono track: only `index` 0 ("`Kick` is mono: its only panner is `index` 0"), omit it freely. Scripts that pan a stereo track with no `index` now fail.
+- **`track.mute_sends` toggles when `mute` is omitted** (true, false, true ...) and replies `{"mute":..,"sends":n}`; 0.20.1 always returned `mute:true`.
+- **`track.input` takes `MIDI:<channel 1-16 or *>:<device or *>`** on MIDI and instrument tracks (read back as `{"Hardware":"MIDI:1:*"}`). 0.20.1 treated the string as a bus name and silently created a bus called `MIDI:1:*`. No validation: channel 17 and an audio track are accepted.
+- `mix.send`: `level_db` range -144..12, default -144 (silent), re-targeting without `level_db` keeps the level. Same behaviour as 0.20.1; only the doc text changed.
+- `video.list`: when the movie file is gone it now reports `file_found:false, offline:"file not found"` (0.20.1: `offline:null`).
+- **AAF import:** `file.preview_aaf {path, media_dir, composition?}` is read-only and returns a plan; `file.import_aaf {plan, media_dir, selected:[track indices], media?: copy, mapping?: absolute|relative, offset_samples?}` makes new undoable tracks. No AAF file could be made or found here, so the real parse is NOT tested; refusals: empty file "not an AAF structured-storage file: Invalid CFB file", missing path "No such file or directory", no `media_dir` "media_dir required", no plan "`plan` from file.preview_aaf is required". With a hand-built plan (schema_version, name, sample_rate, timecode_start [num,den], sources, tracks with clips as [num,den] rationals) the import mechanics worked: one track and clip, bounce peak -14.16 dBFS, `edit.undo` removed it. `media`/`mapping`/`offset_samples` untried.

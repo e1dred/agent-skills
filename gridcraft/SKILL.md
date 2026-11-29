@@ -9,8 +9,8 @@ description: Use when building, editing, checking or converting spreadsheets (.x
 
 **Start of a session:** run `../check-versions.sh` (read-only; app vs CLI versions, ONLYOFFICE flatpak updates; only present in a full clone of the repo, otherwise compare `gridcraft-cli --version` with the app's version in its About box or on its releases page by hand; `--version` on an AppImage can open the app). A CLI older than its app has caused real failures. In a full clone, `../coverage.sh` shows how much of the app this skill names.
 
-Field notes from real tasks, last tested on **gridcraft-cli 0.19.1** (Linux AppImage). GridCraft is an alpha, Excel-style
-spreadsheet in Rust. Every ribbon button is an *engine command* (385 of them); the CLI, the MCP server and the app's
+Field notes from real tasks, last tested on **gridcraft-cli 0.20.0** (Linux AppImage). GridCraft is an alpha, Excel-style
+spreadsheet in Rust. Every ribbon button is an *engine command* (391 of them); the CLI, the MCP server and the app's
 control channel all run the same commands. If `gridcraft-cli version` is newer, re-check before relying on this.
 
 ## Keep this file growing
@@ -53,7 +53,7 @@ Read the file that matches the task; each lists the sections it holds. Use `grep
 | `auditing-and-helpers.md` | Formula auditing, selection, scripts, comments, grouping, print helpers, ink | Formula auditing, selection, scripts, ink, comments, grouping and print helpers; Ink in GridCraft |
 | `newer-commands.md` | What each version added or changed (0.12 onward), with exact parameters: Python cells, Trace Error, Solver models, equations, chart data tables | New in 0.12.x; Newer commands; 0.15 changes; 0.16 changes; 0.17.0 changes |
 | `command-sweep.md` | The last 58 command ids, smoke-tested on a blank workbook | The last 58 command ids; Verified in detail, GridCraft phase 2; Verified in detail, GridCraft second pass; Checked, no effect in this version; Verified in detail, GridCraft show objects; Verified in detail, GridCraft formula bar and ruler; Checked, no effect on Wayland |
-| `command-catalogue.md` | The status of every id in one place (385, by family): verified, verified with a limit, documented, skipped or broken, and where the skill records it | — |
+| `command-catalogue.md` | The status of every id in one place (391, by family): verified, verified with a limit, documented, skipped or broken, and where the skill records it | — |
 | `log.md` | Dated log of what was tested when | Log |
 
 ## Command formats (verified)

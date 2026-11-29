@@ -17,7 +17,7 @@ CLI: `~/AppImages/soundcraft-cli` (0.18.0).
 - `script FILE [--keep-going] [--in FILE|--demo] [--bounce/--save/--inspect...]`
   `soundcraft-cli script steps.txt --demo --keep-going --save out.scraft`
   One `ID JSON` per line; blank/# lines skipped; a failing line stops unless --keep-going.
-- `commands [FILTER] [--json] [--compact]` — list ids (483 total), filter by id/label.
+- `commands [FILTER] [--json] [--compact]` — list ids (485 total as of 0.21.0), filter by id/label.
 - `describe ID [--compact]` — one command's details as JSON (params, menu, shortcut, enabled).
 - `app [--port P] METHOD [JSON] [--compact]` — control method or engine id shorthand for
   engine.execute; port from `SOUNDCRAFT_CONTROL_PORT`, default 7979.

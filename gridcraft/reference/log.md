@@ -31,3 +31,4 @@ Part of the gridcraft skill. The short front page is `../SKILL.md`; the sections
 - 2026-11-03: view.formulaBar (ui.inspect grid rect) and view.ruler (screenshots) verified live; view.arrangeAll left (Wayland).
 - 2026-11-03: view.formulaBar/ruler done earlier; view.arrangeAll checked (no effect on Wayland, user screenshot); smoke-tested list complete and removed.
 - 2026-11-06: 0.17.0 checked headless against 0.16.1 (385 ids, +8 form-control commands); shared harness identical on both; new ids and changed parameters recorded in `newer-commands.md`.
+- 2026-11-29: 0.20.0 checked headless against 0.19.1 (391 ids, +6, 12 changed, +GETPIVOTDATA); done by DeepSeek (ds-direct), spot re-runs of growthTrend and GETPIVOTDATA by me; modifyPassword with the right password not verifiable.
