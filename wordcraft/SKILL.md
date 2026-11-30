@@ -12,19 +12,13 @@ description: Use when writing, formatting or converting Word documents (.docx), 
 Field notes from real tasks, last tested on **WordCraft 0.19.1** (Linux AppImage). If `wordcraft-cli --version`
 reports something newer, treat anything in this skill as "probably still true" and re-check it before relying on it.
 
-## Keep this file growing
-
-This guide is built up as tasks happen. At the end of every WordCraft task:
-- Add any command, parameter format, recipe or trap you verified to the matching file in `reference/` (see the table below).
-- Correct anything here that turned out to be wrong (don't leave stale claims).
-- Only record what you actually confirmed (by rendering, `inspect`, or reading back) — mark guesses as unverified.
-- Keep it general: no personal data, names or machine-specific paths (this file is meant to be shared).
-- Add a dated line to `reference/log.md`.
+## Updating this skill
+Rules for adding findings, fixing claims and logging: `reference/maintenance.md`.
 
 ## Official docs (read these first; this guide adds what they lack)
 
 Repo: https://github.com/storytold/wordcraft
-- `docs/mcp.md` — **the property reference**: full CharProps / ParaProps tables, Border and colour formats,
+- `docs/mcp.md` — **the property reference**: full CharProps / ParaProps tables, Border and color formats,
   tool arguments, file confinement. Raw: https://raw.githubusercontent.com/storytold/wordcraft/main/docs/mcp.md
 - `docs/control-protocol.md` — control port, key file, methods (`engine.execute`, `ui.*`, `file.*`).
 - Live command list: `engine.commands {"search":…}` / `wordcraft-cli commands --json`; MCP resources
@@ -33,7 +27,7 @@ Not covered there (as of 2026-10): `styles.create` side effect, `list.define`, b
 recipes. Those live in `reference/`.
 
 Unverified hints from the docs: CharProps has a `link` field (URL or `#bookmark`) — a possible alternative to
-`select.text` + `insert.link`; colours also accept `[r,g,b]` or `"Auto"`; `num` 0 removes numbering a style gives.
+`select.text` + `insert.link`; colors also accept `[r,g,b]` or `"Auto"`; `num` 0 removes numbering a style gives.
 
 ## Setup
 
@@ -47,7 +41,7 @@ Unverified hints from the docs: CharProps has a `link` field (URL or `#bookmark`
 - **MCP:** `claude mcp add wordcraft -- wordcraft-cli mcp --connect 127.0.0.1:PORT` (live) or
   `... -- wordcraft-cli mcp --automation-read-root DIR --automation-write-root DIR` (headless, confined).
   In bridge mode the root flags are rejected: a running app's file access is not confined.
-- **No MCP tools in the session?** `tools/wcmcp.py` talks to the live window directly:
+- **No MCP tools in the session?** `python3 tools/wcmcp.py` talks to the live window directly:
   `WORDCRAFT_PORT=PORT python3 -I tools/wcmcp.py '[["get_text",{}],["ui_inspect",{}]]'` (set `LIM=` for longer output).
   Bridge tools: list_commands, execute, batch, new_document, open_document, save_document, type_text,
   select_text, get_text, inspect_document, render_page, parity, screenshot, click, key, ui_inspect.
@@ -70,7 +64,7 @@ Read the file that matches the task; each lists the sections it holds. Use `grep
 
 ## Choosing live vs headless
 
-- **Live** (user watches): bridge MCP / `tools/wcmcp.py`. Check `ui_inspect` first: `title`, `dirty`.
+- **Live** (user watches): bridge MCP / `python3 tools/wcmcp.py`. Check `ui_inspect` first: `title`, `dirty`.
   Never replace or close a document with unsaved changes (`file.close` without `force` refuses; keep it that way).
 - **Headless** (build, then show): `wordcraft-cli run --script s.json` → `render` pages → look → fix.
   Safer for big rebuilds; open the result for the user afterwards (launch the app with the file).

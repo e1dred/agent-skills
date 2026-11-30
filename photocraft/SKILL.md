@@ -1,6 +1,6 @@
 ---
 name: photocraft
-description: Use when editing, converting or batch-processing images, layers, selections or photos (crop, resize, brightness and colour, background removal, export to JPEG, PNG, WebP or PSD), when restoring, enlarging or colorizing old photos, when running photocraft-cli, or when connecting to the PhotoCraft app (storytold) on this machine
+description: Use when editing, converting or batch-processing images, layers, selections or photos (crop, resize, brightness and color, background removal, export to JPEG, PNG, WebP or PSD), when restoring, enlarging or colorizing old photos, when running photocraft-cli, or when connecting to the PhotoCraft app (storytold) on this machine
 ---
 
 # PhotoCraft
@@ -14,11 +14,8 @@ Photoshop-style editor in Rust: layers, masks, adjustment layers, layer styles, 
 Everything the UI does is an *engine command*, and the CLI, the MCP server and the app's control channel all run
 the same commands. If `photocraft-cli --version` is newer, re-check anything in this skill before relying on it.
 
-## Keep this file growing
-
-At the end of every PhotoCraft task: add each command, parameter format, recipe or trap you verified (render it and
-look, or read it back with `info`), fix anything here that proved wrong, keep it general (no personal data, names or
-machine paths), and add a dated line to `reference/log.md`. New findings go in the matching file in `reference/` (see the table below). Mark guesses as unverified.
+## Updating this skill
+Rules for adding findings, fixing claims and logging: `reference/maintenance.md`.
 
 ## Background reading (not copied)
 
@@ -49,7 +46,7 @@ Read the file that matches the task; each lists the sections it holds. Use `grep
 | `live-mode.md` | The running app: background removal on a portrait, live session, pointer and tool use, marquees, lasso, crop, pen, type, clone stamp | Live mode and removing a background; Live session and wider toolbox; Live UI tools; More live tools |
 | `everyday-edits.md` | Everyday headless edits, 0.16.0 notes, retouching, compositing and selections, layer and image commands with full ids, export | Everyday photo edits; Version 0.16.0 notes; Newer commands and options; Retouching, compositing and selections; Layer management, edit and file/export commands; Image commands, selections, tools, actions, timeline and type styles; Everyday layer and edit commands, full ids; Layer arrangement, shape combining, rasterize, channels, warps, masks, data sets |
 | `workflows-and-tools.md` | Workflows by feature: paths and channels, brushes, filters, layer styles, adjustment layers, type, smart objects, slices, presets, photomerge and HDR | Next-tier workflows; Paths and channels; Brushes and paint tools; Filter families, layer comps, history and smart filters; Filter Gallery, every layer style, all adjustment layers; Type, transforms, swatches, smart objects, vector masks, video, view and preferences; Slices, preset libraries, count tool, clone source, path editing; Smart-object leftovers, video layers and preferences; Photomerge, HDR merge, auto-align and auto-blend on real phone photos; New in 0.19.0: path to selection, SVG smart objects; New in 0.20.1: arrow lines, adjustment-layer opacity, action sets; 0.21.0 changes: frames, OpenType stylistic sets, named adjustment layers |
-| `photo-restoration-and-colorization.md` | Use when a photo must be restored or enlarged, graded to match a reference, colorized (with or without a colour version), grey hair or skin comes out wrong, or a hero image needs non-destructive retouching (Smart Objects, masked group, frequency separation) | Which recipe; A. Non-destructive retouch; B. Restore to match a reference; C. Colorize from a colour reference; D. Colorize by hand |
+| `photo-restoration-and-colorization.md` | Use when a photo must be restored or enlarged, graded to match a reference, colorized (with or without a color version), grey hair or skin comes out wrong, or a hero image needs non-destructive retouching (Smart Objects, masked group, frequency separation) | Which recipe; A. Non-destructive retouch; B. Restore to match a reference; C. Colorize from a color reference; D. Colorize by hand |
 | `command-sweeps.md` | How every command id was smoke-tested and verified, in batches; look here to see exactly what one id does | Round: every remaining command id swept on a scratch document; The last 28 command ids; Verified in detail, PhotoCraft phase 2 batch; Verified in detail, PhotoCraft phase 2 batch 3; Verified in detail, PhotoCraft background jobs; Verified in detail, PhotoCraft linked smart objects; Verified in detail, PhotoCraft plug-ins and .grd import; Verified in detail, PhotoCraft migratePresets; Verified in detail, PhotoCraft printing; Verified in detail, PhotoCraft artboard guides |
 | `painting-a-portrait.md` | The portrait painted from code: passes, tools and lessons | Painting a portrait from code |
 | `command-catalogue.md` | The status of every id in one place (993, by family): verified, verified with a limit, documented, skipped or broken, and where the skill records it | — |
@@ -81,7 +78,7 @@ photocraft-cli commands --json --filter <text>               # find ids; each ha
 
 
 - Fill: `layer.newFillLayer.gradient {"from":"#1F3864","to":"#2E75B6","angle":90,"style":"linear"}` (with angle 90
-  the `to` colour ended at the TOP), `layer.newFillLayer.solidColor {"color":"#rrggbb"}`.
+  the `to` color ended at the TOP), `layer.newFillLayer.solidColor {"color":"#rrggbb"}`.
 - Shapes: `shape.create {"kind":"rect|roundedRect|ellipse|polygon|star|line","rect":[x,y,w,h],"radii":24,"fill":"#F2F2F2"}`
   → `{layer,bounds,…}`; `shape.edit`, `shape.info`, `shape.rasterize`.
 - Type: `type.create {"x":90,"y":160,"text":"…","font":"Arial","size":36,"color":"#1F3864"}` (x,y = baseline anchor in
@@ -120,7 +117,7 @@ photocraft-cli commands --json --filter <text>               # find ids; each ha
 ## Verify before reporting
 
 `photocraft-cli info out.pcraft --compact` (layer list, kinds, bounds) and look at a rendered PNG: the first
-gradient test would have looked fine in `info` but had its colours the wrong way round.
+gradient test would have looked fine in `info` but had its colors the wrong way round.
 
 ## Recipes
 

@@ -111,6 +111,12 @@ vectorcraft-cli convert in.svg out.pdf --artboard 0
 - **Hidden layers**: exports keep hidden layers, as SVG `data-*` attributes; `convert` has
   `--hidden-objects layer|omit|visible` for `.ai` output.
 
+## Verify before reporting
+
+1. `vectorcraft-cli info out.svg` for warnings, artboards, object counts and fonts; read `warnings` in the `document.export` result too.
+2. Convert to PDF (`vectorcraft-cli convert in.svg out.pdf --artboard 0`) and look at it at full size; glyph alternates were only confirmed this way.
+3. A failing step ends the run, so confirm the output file exists and reflects the last step before saying it is done.
+
 ## Evidence status of this skill
 
 Tested on 2026-11-04 against `vectorcraft-cli` 0.21.0, headless, isolated `HOME`, no downloads:

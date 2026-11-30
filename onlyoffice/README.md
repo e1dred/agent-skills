@@ -34,7 +34,7 @@ The version it was last tested on is at the top of `SKILL.md`. Unofficial: not a
    ```sh
    git clone https://gitlab.com/e1dred/agent-skills.git ~/agent-skills
    ~/agent-skills/install.sh onlyoffice
-   claude mcp add onlyoffice -- ~/.claude/skills/onlyoffice/tools/onlyoffice-ai-mcp
+   claude mcp add onlyoffice -- bash ~/.claude/skills/onlyoffice/tools/onlyoffice-ai-mcp
    ```
 
 3. Open a saved document in ONLYOFFICE and ask your agent to edit it.

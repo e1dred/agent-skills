@@ -37,8 +37,12 @@ Read the file that matches the task; each lists the sections it holds. Use `grep
 - Table merge concatenates cell text as separate paragraphs; split keeps text in the top-left cell.
 - Watermark is heavy at opacity 0.3 with a large size; use about 0.15 for body-text legibility.
 
+## Verify before reporting
+
+Say what was checked (XML read-back, read-back through the tools, or a render) and on which GenOffice version. Anything listed under "Not yet tested" is unverified; say so.
+
 ## Not yet tested
 setFont null (clear), partial-selection edits, setImageProperties on a floating picture, insert_content formula render, insertField IF/PAGEREF, `--dry-run` and `--best-effort`. (Writing to a file open in the app, live `open`/`selection` and the style comparison with WordCraft and ONLYOFFICE are now tested: see `reference/live-editor.md` and `reference/document-styles.md`.)
 
-## Keep this file growing
-Add what you learn to the matching file in `reference/` (see the table above), labelled with the GenOffice version and what was checked (XML, read-back or render). Do not paste text from GenOffice's own skills.
+## Updating this skill
+Rules for adding findings, fixing claims and logging: `reference/maintenance.md`.

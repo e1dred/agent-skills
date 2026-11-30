@@ -9,13 +9,13 @@ description: Use when drawing or editing 2D CAD, DXF/DWG files, wiring schematic
 
 Field notes from one real task (a wiring schematic), last tested on **cadcraft-cli 0.21.0** (Linux AppImage). CadCraft is an AutoCAD-style 2D drafting app (457 commands, DXF/DWG in and out). The CLI, the live control channel and the MCP bridge run the same commands. VectorCraft (illustration, not CAD) was extracted too but not tested; for precise, labelled, orthogonal drawings CadCraft is the better fit.
 
-## Keep this file growing
-At the end of every CadCraft task add what you verified (render and look) to the matching file in `reference/` (see the table below), fix what proved wrong, keep it general (no personal data or other people's documents), and add a dated line to `reference/log.md`.
+## Updating this skill
+Rules for adding findings, fixing claims and logging: `reference/maintenance.md`.
 
 ## Setup
 - **CLI:** `~/AppImages/cadcraft.appimage --appimage-extract` (in a scratch folder), copy `squashfs-root/usr/bin/cadcraft-cli` to `~/AppImages/`. Never run `--version` on the AppImage itself (it opens the GUI); the CLI answers `--version`. The paths are this author's; the tools in `tools/` take `CADCRAFT_CLI` (the CLI) and `ccmcp.py` takes `CADCRAFT_HOST` (`127.0.0.1:PORT`, default port 47827).
-- **Live app:** `cadcraft.appimage --control PORT` (the user starts it). `cadcraft-cli mcp --connect HOST:PORT` is the MCP bridge; without MCP tools in the session use `tools/ccmcp.py` (stdio JSON-RPC client). Tools: `command_line, script, execute, list_commands, inspect_drawing, query_entities, render, find_text, new_drawing, open, save, cancel, screenshot, ui_inspect, ui_click`.
-- Helper for drawing: `tools/schem.py` (a `Sheet` that collects commands, then `build()` writes DXF, a white PDF and a PNG). Example: `examples/relay_lamp.py`.
+- **Live app:** `cadcraft.appimage --control PORT` (the user starts it). `cadcraft-cli mcp --connect HOST:PORT` is the MCP bridge; without MCP tools in the session use `python3 tools/ccmcp.py` (stdio JSON-RPC client). Tools: `command_line, script, execute, list_commands, inspect_drawing, query_entities, render, find_text, new_drawing, open, save, cancel, screenshot, ui_inspect, ui_click`.
+- Helper for drawing: `tools/schem.py` (import it from a script run with `python3`; a `Sheet` collects commands, then `build()` writes DXF, a white PDF and a PNG). Example: `examples/relay_lamp.py`.
 
 ## Where things are
 
@@ -53,7 +53,13 @@ cadcraft-cli commands [FILTER]                  # JSON: id, label, params string
 
 ## Traps
 - Unknown or unloaded linetype in `layer.new` fails the whole run.
-- Ids that start with `-` (`-block`, `-group`, `-plottermanager`) must be passed as `--cmd=-block {…}` (with `=`); `--cmd -block` is read as a CLI flag ("unexpected argument '-b'"). `tools/ccrun.py` does this.
+- Ids that start with `-` (`-block`, `-group`, `-plottermanager`) must be passed as `--cmd=-block {…}` (with `=`); `--cmd -block` is read as a CLI flag ("unexpected argument '-b'"). `python3 tools/ccrun.py` does this.
 - PNG export is dark and thin: not for documents.
 - Handles are strings; commands that need entities (`block`, `trim`, `hatch`) need the handles from earlier results (use `{last}` or collect them).
 - Not possible or not available: authoring dynamic blocks (no commands, UI only). For vector illustration (not CAD) use the vectorcraft skill.
+
+## Verify before reporting
+
+1. `cadcraft-cli info OUT.dxf`: entity counts, layers and extents match what was drawn.
+2. Export `--export x.pdf` and look at it at full size. The PNG export is dark and thin, so it is not evidence of how the drawing prints.
+3. Work on a copy with a new name; never edit the only copy of someone's drawing.

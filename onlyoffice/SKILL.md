@@ -32,14 +32,14 @@ machine-specific paths — this file is meant to be shared); add a dated line to
   mode 0600; port and token change every launch).
 - **Connecting from outside:** a second `docbuilder-tools` started with `AI_TOOLS_DISCOVERY=<that file>` reaches
   the running editor. It needs the app's libraries, so on the flatpak run it inside the sandbox:
-  `tools/onlyoffice-ai-mcp` does exactly that (paths for the Flathub flatpak; adjust `D=` for other installs).
-  Register: `claude mcp add onlyoffice -- /path/to/onlyoffice-ai-mcp`.
+  `bash tools/onlyoffice-ai-mcp` does exactly that (paths for the Flathub flatpak; adjust `D=` for other installs).
+  Register: `claude mcp add onlyoffice -- bash /path/to/onlyoffice-ai-mcp`.
   Without the app running, the same server still works headless on files.
 - The flatpak needs **network permission** (`shared=network`) for the localhost link. Forks without it (e.g. the
   Euro-Office flatpak, which also never installed the add-on) don't get a working connector.
 - Start the app from the desktop menu, not from an agent's shell: a child process inherits the shell's
   environment, including any session tokens. The wrapper strips the one Claude Code sets.
-- **No MCP tools in the session** (or the session's MCP link dropped — seen once mid-task): `tools/ooc.py`
+- **No MCP tools in the session** (or the session's MCP link dropped — seen once mid-task): `python3 tools/ooc.py`
   runs calls through the wrapper directly: `python3 -I tools/ooc.py "/abs/Doc.docx" calls.json`.
 
 ## Where things are
@@ -83,7 +83,7 @@ Read the file that matches the task; each lists the sections it holds. Use `grep
 - `doc.GetStyle(name)` returns null for an unknown name, and `SetStyle(null)` REMOVES a style — pass names to
   `SetStyle` so typos throw.
 - **The MCP link can drop mid-session** (all `mcp__onlyoffice__*` tools vanish); the wrapper still works, so continue
-  with `tools/ooc.py` (it now also takes `new:docx|xlsx|pptx` to start from a blank headless document).
+  with `python3 tools/ooc.py` (it now also takes `new:docx|xlsx|pptx` to start from a blank headless document).
 - **MCP servers added in ONLYOFFICE's own AI settings (flatpak) need an absolute `command` path.** The sandbox PATH is
   only `/app/bin:/usr/bin`, so `"command": "uvx"` (or `npx`) fails on Linux although it works on Windows. Use the
   full host path (`which uvx`); host binaries run because the Flathub build has `filesystems=host`. Verified

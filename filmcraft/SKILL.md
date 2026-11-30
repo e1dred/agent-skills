@@ -1,6 +1,6 @@
 ---
 name: filmcraft
-description: Use when cutting or trimming video, adding titles and graphics, grading colour, mixing audio, exporting MP4/GIF or stills, when running filmcraft-cli, or when connecting to the FilmCraft app (storytold) on this machine
+description: Use when cutting or trimming video, adding titles and graphics, grading color, mixing audio, exporting MP4/GIF or stills, when running filmcraft-cli, or when connecting to the FilmCraft app (storytold) on this machine
 ---
 
 # FilmCraft

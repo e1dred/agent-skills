@@ -13,14 +13,8 @@ Field notes from real tasks, last tested on **deckcraft-cli 0.20.0** (Linux AppI
 presentation app in Rust. Everything is a command with an id (331 of them); CLI, MCP and the live control channel run the
 same commands. If `deckcraft-cli --version` is newer, re-check before relying on this.
 
-## Keep this file growing
-
-This guide is built up as tasks happen. At the end of every DeckCraft task:
-- Add any command, parameter format, recipe or trap you verified to the matching file in `reference/` (see the table below).
-- Correct anything here that turned out to be wrong (don't leave stale claims).
-- Only record what you actually confirmed (by rendering, `info` or reading back); mark guesses as unverified.
-- Keep it general: no personal data, names or machine-specific paths (this file is meant to be shared).
-- Add a dated line to `reference/log.md`.
+## Updating this skill
+Rules for adding findings, fixing claims and logging: `reference/maintenance.md`.
 
 ## Surfaces
 
