@@ -1,18 +1,19 @@
 # PdfCraft reference: the live app (control channel)
 
-Part of the pdfcraft skill. The short front page is `../SKILL.md`. Verified 2026-11-04 on **PdfCraft 0.18.2**, with the
+Part of the pdfcraft skill. The short front page is `../SKILL.md`. Verified 2026-11-04 on **PdfCraft 0.18.2** and re-checked 2026-12-01 on **0.23.1** (see "0.23.1 changes" at the end), with the
 app running on a private headless display (see "Running the app where the user cannot see it").
 
 ## Connecting
 
-- Start: `pdfcraft --control FILE [file.pdf]` writes a random token to FILE (keep it in a private folder) and listens
-  on loopback. Drive it with `pdfcraft-cli ui --control FILE <method> key=value …`.
+- Start: `pdfcraft --control PORT --control-token-file FILE [file.pdf]` (PORT 0 = a free port; the app writes a random token
+  to FILE, mode 600, and logs its path; keep it in a private folder) and listens on 127.0.0.1. Drive it with
+  `pdfcraft-cli ui --control PORT --control-token-file FILE <method> key=value …`. (0.18.2 took `--control FILE`; the app binary of 0.23.1 only knows PORT.)
 - Methods (the list comes back in the error for an unknown method): `state`, `inspect`, `click`, `focus`, `resize`,
-  `move`, `drag`, `type`, `key`, `command`, `commands`, `set`, `open`, `screenshot`, `quit`.
+  `move`, `drag` (removed in 0.23.1), `type`, `key`, `command`, `commands`, `set`, `open`, `screenshot`, `quit`.
   - `state`: JSON of the window: `active` document (page, fit, layout, zoom, selection, find), `documents`, `dialog`,
     `notice`, `theme`, panels, `quick_tool`, `pending_opens`, `window`. `inspect [query=TEXT]`: widgets with ids, roles,
     labels and rects (176 on the start screen).
-  - `command id=<ui id>` runs one of the **213 UI command ids** listed by `commands` (id, label, menu, shortcut, enabled).
+  - `command id=<ui id>` runs one of the **235 UI command ids** (213 in 0.18.2) listed by `commands` (id, label, menu, shortcut, enabled).
     These are not the 189 engine tools; headless, the same registry is `command_list`/`command_run`.
   - `open path=/abs/file.pdf` opens a file **without a file chooser** — use it instead of `file.open`.
   - `set key=theme value=light|dark|system` (lowercase). `key key=F modifiers=ctrl` (egui key names; `Ctrl+F` is
@@ -71,3 +72,34 @@ nothing appeared on the user's screen and no picker showed on the hidden display
 
 Not verified live (ran, but no state, dialog or pixel change could be tied to them, or skipped): `bookmark.from_structure` `comment.export` `comment.flatten` `comment.hide_all` `comment.import` `comment.summarize` `edit.attach` `edit.background.remove` `edit.background.update` `edit.copy` `edit.header_footer.remove` `edit.header_footer.update` `edit.image` `edit.links_from_urls` `edit.remove_links` `edit.undo` `edit.watermark.remove` `edit.watermark.update` `file.clear_recent` `file.revert` `form.clear` `form.detect` `form.export_data` `form.field.properties` `form.flatten` `form.import_data` `form.tab_order.column` `form.tab_order.row` `form.tab_order.structure` `help.app_page` `help.check_updates` `help.discord` `help.github` `help.website` `measure.scale` `measure.snap` `page.insert` `page.replace` `page.reverse` `protect.remove` `protect.unlock` `redact.apply` `redact.clear` `sign.fill.initials.remove` `sign.fill.signature.remove` `ui.panel` `view.focus_page_input` `view.layout.single` `view.next_view` `view.previous_view`.
 Skipped on purpose: print, quit, help/website links, and the chooser commands above.
+
+## 0.23.1 changes (checked 2026-12-01 on a private mutter display, invented PDF, by a DeepSeek session; screenshots looked at here)
+
+- **Methods:** `drag` now answers "unknown method". Pointer input is `move`/`click` (with `count`, `hold`, `button`, `page`, `coordinates`),
+  `release` and `wheel`; new methods `ime` (preedit/cursor/commit), `drop`, `capsLock`, `dialog.*`, `pick`, `window`, `dock.apply`,
+  `dock.reset`, `panel`. `pick` looks meant to answer file choosers; it was not run (untested, never send chooser commands).
+- **22 new UI command ids, none removed (213 → 235):** `comment.copy`, `comment.paste`, `edit.replace`, `ocr.correct`, `ocr.enhance`,
+  `prepress.convert_colors`, `prepress.hairlines`, `prepress.marks`, `prepress.marks.remove`, `view.first_page`, `view.last_page`,
+  `view.next_page`, `view.previous_page`, `view.rotate.ccw`, `view.rotate.cw`, `view.split`, `view.toggle_interface`,
+  `view.zoom.actual_size`, `view.zoom.fit_width`, `view.zoom.in`, `view.zoom.out`, `view.zoom.page_level`. Seen working:
+  `view.zoom.fit_width` (fit = Width, 73%), `view.zoom.in` (73 → 100 → 200 %). The other new ids were listed, not run.
+- **`ui screenshot` timed out twice (60 s) on 0.23.1 under mutter 51.1 headless**, although the app kept repainting. Workaround that
+  works at once: ImageMagick `import -window <id of the app's X11 window>` on the private Xwayland display. Not tried on a second display.
+- **Dialogs and the control channel:** `state.dialog` reports `null` for some open dialogs (Find text and redact, Recover Unsaved Work,
+  Lock your signature into the page?). The recovery prompt and the signature-lock prompt ignore control input (Escape returns
+  "input cancelled: the active document or focus changed…", `click id=` does nothing), so "close with Escape" no longer covers every
+  modal. Ordinary in-window dialogs (About, Shortcuts, Extract, Split, Boxes, Number pages, Redact pages, page properties) still close
+  with a click on their button. **Preferences is its own X11 window**: Escape and control clicks do not close it and `inspect` does not
+  list its widgets (it was closed with `WM_DELETE_WINDOW` via Xlib).
+- **A killed instance leaves "Recover Unsaved Work" on the next start** (folder `…/pdfcraft/Recovery` under the app's own XDG state);
+  it blocks input. Empty that folder in the test HOME before launching. `quit` did not stop the app twice (port stayed bound): kill it by
+  its exact PID from `ss -ltnp`, never `pkill -f`.
+- **Release items seen live:** a paragraph edited with `edit.edit_text`, then a click on a blank part of the page and `file.save`, was
+  in the saved file (`pdfcraft-cli text` read the new words). Rotating page 1 in Organize Pages redrew its thumbnail as landscape with
+  rotated text, pages 2–3 unchanged (looked at both screenshots). Add Text's font box offered document and installed fonts
+  (typing "Cantarell" listed "Cantarell-Bold", which applied); typing "Noto Sans Bengali" gave "No fonts match" (the installed file is a
+  variable font, which the headless `text_font_import` also refuses), and Bengali text in a font without those glyphs shows the warning
+  "The PDF text fonts can't draw …". Zoom anchoring was not settled (72 → 100 kept the page's top-left, 100 → 200 matched the viewport centre).
+- **Not verified live:** where the Custom reading colours editor sits (`a11y.reading_options` opens Document Properties > Advanced with no
+  colour controls; the config has an empty `[view.reading_colors]`), a drawn or typed signature on a rotated page (the lock prompt blocked the save).
+- **MCP:** `pdfcraft-cli mcp` answers protocol 2025-06-18 with 217 tools; `doc_open`, `doc_info`, `text_extract`, `doc_close` returned correct content.

@@ -50,7 +50,7 @@ Script tools on an open document:
   `page_insert_file {"doc":1,"at":2,"path":"other.pdf"}` (add another PDF's pages; not run)
 - `page_render {"doc":1,"page":2,"dpi":50}` renders in-session (no path); for a file use `render`.
 
-Rotation has no field in `info`: verify by rendering — A4 at 50 dpi is 414×586, and 90° gives 586×414.
+Rotation has no field in `info`: verify by rendering — A4 at 50 dpi is 414×585, and 90° gives 585×414.
 
 ### Pages, labels and presentation (second round, verified 0.18.1, 2026-11-04)
 

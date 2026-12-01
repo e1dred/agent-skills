@@ -5,10 +5,10 @@ Part of the pdfcraft skill. The short front page is `../SKILL.md`; the sections 
 ## Rendering (verified 0.18.1, 2026-11-04)
 
 - `pdfcraft-cli render f.pdf --page N [--dpi 96] --out x.png` — PNG/JPG/TIF/PAM by extension.
-  A4 at 50 dpi renders 414×586 px; after `edit --rotate 1:90` the same page renders 586×414 (the way to prove
+  A4 at 50 dpi renders 414×585 px; after `edit --rotate 1:90` the same page renders 585×414 (the way to prove
   a rotation, since `info` has no rotation field).
 - In a script, `page_render {"doc":1,"page":1,"dpi":50}` renders in-session: the result is
-  `{bytes:9939, width:414, height:586, image:"png", hint:"pass --out file.png to save it"}` (no `path` argument).
+  `{bytes:9939, width:414, height:585, image:"png", hint:"pass --out file.png to save it"}` (no `path` argument).
   For a file, use the `render` subcommand (or `run page_render doc=1 page=2 --out x.png` while a document is open).
 - `render` is the way to export a page picture; the CLI has no office-format converter.
 
