@@ -206,3 +206,26 @@ text or paint change.
 
 ### Behaviour notes for CLI/MCP
 - The saved document model is `"version":3`; 0.21.1 reads 2.
+
+## 0.25.1 (checked 2026-11-30, from 0.24.1)
+`vectorcraft-cli commands` lists **1641 ids** (1430 in 0.24.1): 213 added (86 of them `ui: true`), 2 removed (`window.toolsBesideCanvas`, `ui.imageTracePresetDialog`), 472 changed (parameter text or label). 685 added/changed ids were run: 626 pass, 22 odd, 37 untested, 0 fail. Headless ids on both CLIs by two DeepSeek sessions, the 158 live ids on a private hidden display; spot-checked here (`symbol.new keepArt`, `document.info`, the removed ids). Of the 472 changed ids, about 440 ran identically on old and new (text only).
+
+### New families (exact shapes worked)
+- **addon.cutting:** `banner {hem,grommets,spacing,…}`, `bridges {width,count,direction,keepOriginal}`, `nest {roll,width,height,margin,spacing,rotate}`, `weed {margin,box,…}`.
+- **addon.packaging:** `roles`, `setRole {role,ids,overprint}`, `setRoleSwatch {role,swatch}` (needs a **global or spot** swatch), `check`, `fold {ids,base,amount}`. They act on the selection: call `select.none` first or you get "No cut lines are in the document".
+- **addon.image:** `colorMask`, `applyColorMask`, `removeColorMask`, `removeBackground {background:"edges"|"corners"|"colors",tolerance,softness,ids}`.
+- **addon.pathtools:** `boundingCircle`, `boundingRectangle`, `inscribedCircle`, `commonTangents`, `tangentCircle`, `bridge {radius,gap}`, `trim`. **addon.units:** `convert {value,unit}`, `selectionSize` (takes no params).
+- **color:** `contrast {color,against}`, `format {color,notation}`, `parse {text}`, `used`. **info.readout**, **appearance.setNewArt**, **brush/pattern/symbol placeArt**, **object.tag.* / tags**, **object.objectsOnPath.***, **artboard.align/distribute/distributeSpacing**, **file.newProfiles**, **file.info.templates/saveTemplate/applyTemplate** (`mode` required, no `data`), **imageTrace.presets.export/import**, **document.preflight/psdInfo**, **paint.freeform.*** (select the object and `paint.editGradient {kind:"freeform"}` first), **path.quickPen/quickPenLength/…**, **plugin.*** (needs a .wasm), **recolor.pickTheme/weigh**, **script.run/grants/revoke/startup.run**, **stroke.arrowheads.***, **threeD.*** and **type.*** (kinsoku sets, dynamic text presets), **variable.*** (define/import/setBinding), **view.proofSetup.***, **webExport.***.
+- **Live (ui) ids:** `align.toArtboard|toKeyObject|toSelection`, `learn.*` (tutorials: `learn.list`, `openSample`, `markStep`, `finish`), `help.discover/search`, `shortcuts.list/set/exportText`, `toolbar.addCommand/renameCommand/removeCommand`, `window.arrange.tile {layout:"grid"}`, the Actions panel family (`ui.action.new` starts recording: call `ui.action.stop` first), and about 60 `ui.*` dialog ids (they return `null`; read `inspect_ui.dialogs`).
+
+### Behavior changes (not only text)
+- `symbol.new {keepArt}` is accepted; 0.24.1 refuses it (`unknown parameter "keepArt"`).
+- `type.dynamicText` now works on point type (0.24.1: `select type on a path or area type`).
+- `object.envelope.setMeshPoint` converts a warp envelope to a mesh (0.24.1: `not a mesh envelope`).
+- `document.info`: `brushNames` is **empty** on a fresh document (0.24.1 listed 14); brushes are under a new `brushes` key; new keys `imageObjects`, `pathArea`, `fontDetails`, `selectedArtboards`, `unitId`. `document.formats` 29 → 35. `document.pdfSettings` `output.profiles` default `null` (was `"none"`).
+- `edit.findNext/findReplace` return `{count,end,index,selected,start}` (0.24.1: `{id}` / `{count}`); `edit.paste*` return `warnings: []`; `livePaint.info` returns full appearance per edge.
+- Open question: `object.pattern.replaceArt` and `brush.replaceArt` report success but the old art was still there afterwards (added, not replaced); not reproduced by hand.
+
+### Traps
+- Many ids fail on the first missing parameter only. `object.mesh.*` needs `object.mesh.create {rows,cols}` first; `object.blend.setEasing` needs a blend made with `orientation:"path"`; `text.glyphCategories/similarFonts` need a family from `text.fontList` (Arial is not installed headless); `file.recovery.*` needs a Preferences setting.
+- Not run: `css.exportFile`, `file.export.png`, `ui.actionSet.load`, `ui.runScript` (native dialogs wedge the channel), `ui.installPlugin` (native chooser), `file.export.svg.browser` (launches a browser). Untested for want of a fixture: plug-ins (.wasm), library files, fonts, a second open document.

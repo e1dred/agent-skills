@@ -1,4 +1,4 @@
-# VectorCraft command catalogue (0.24.0) — 1421 ids
+# VectorCraft command catalogue (0.25.1) — 1641 ids
 
 Generated from `vectorcraft-cli commands` and this round's evidence (0.21.0, 2026-11-04); the fifteen ids new in 0.22.0 and the sixteen whose parameter docs changed were run on 2026-11-06. Status per id:
 **verified** = the same field read before/after (inspect + document model); **read-ok** = a read/list returned real data;
@@ -1934,3 +1934,223 @@ Headless ids were run with `vectorcraft-cli run`; the 443 `ui: true` ids live on
 | id | status | ui | params doc (short) | evidence |
 |---|---|---|---|---|
 | `tool.options` | refused | yes | {tool: id} what double-clicking a tool button opens: hand → fits the artboard in the window (view.fitArtboard), zoom → 100% (view.actualSiz… | "run_command: unknown tool ``" |
+
+## New in 0.25.1 (213 ids, tested 2026-11-30)
+
+Run by two DeepSeek sessions (headless on both CLIs, live ids on a private hidden display), spot-checked here. Status: **pass** = result read back, **odd** = ran or refused for a stated reason, **untested** = needs a fixture or a native dialog. 2 ids were removed (`window.toolsBesideCanvas`, `ui.imageTracePresetDialog`).
+
+| id | status | note |
+|---|---|---|
+| `addon.cutting.banner` | pass | group of 8 objects |
+| `addon.cutting.bridges` | pass | returned {bridges:4,islands:1}; render shows 4 vertical cut strips joining hole to outside; hidden Stencil Original layer made |
+| `addon.cutting.nest` | pass | objects moved to sheet top-left; oversize object columned to the right at x=305.5, reported in unplaced |
+| `addon.cutting.weed` | pass | returned {box:3,lines:8}; render shows box + lines that break over the art |
+| `addon.image.applyColorMask` | pass | document.node lost color_mask; image embedded (link null); changed:1 |
+| `addon.image.colorMask` | pass | hidden:0 when corners are already clear (per spec) |
+| `addon.image.removeBackground` | pass | cleared:31995; linked image embedded (link null) |
+| `addon.image.removeColorMask` | pass | refuses when no image with mask is selected |
+| `addon.packaging.check` | pass | needs nothing selected for document scope |
+| `addon.packaging.fold` | pass | {base:0,hinges:[{angle:90,closes:true}],panels:[2]} ; SVG render shows left panel folded 90deg |
+| `addon.packaging.roles` | pass | lists 4 roles with swatch+exists+count; counts scoped to selection when something is selected |
+| `addon.packaging.setFoldAngle` | pass | changed:1,ids:[3]; roles then reports foldAngle 90 |
+| `addon.packaging.setRole` | pass | changed:1; object stroke linked to role swatch, overprint true; roles count 1 |
+| `addon.packaging.setRoleSwatch` | pass | refuses a non-global swatch: 'X is a process color: pick a global or spot color' |
+| `addon.pathtools.boundingCircle` | pass | two circles 10pt wider than each; inspect shows diameter = diagonal |
+| `addon.pathtools.boundingRectangle` | pass | inspect: rect x113.9 w172.2 vs star x123.9 w152.2 = 10pt on each side |
+| `addon.pathtools.bridge` | pass | refuses when circles too far apart for the radius |
+| `addon.pathtools.commonTangents` | pass | {external:2,internal:2,centerline:8}; render shows all tangent lines + center line |
+| `addon.pathtools.inscribedCircle` | pass | inspect: circle 119.96 dia = ellipse height; render shows it inside |
+| `addon.pathtools.tangentCircle` | pass | {found:6}; render shows 6 tangent circles |
+| `addon.pathtools.trim` | pass | {removed:1}; render shows one arm trimmed away |
+| `addon.units.convert` | pass | OLD: unknown command |
+| `addon.units.selectionSize` | pass | takes no parameters; refuses ids |
+| `align.toArtboard` | pass | result: {"alignTo": "artboard"} |
+| `align.toKeyObject` | pass | result: {"alignTo": "key"} |
+| `align.toSelection` | pass | result: {"alignTo": "selection"} |
+| `app.toast` | odd | runs headless and echoes the toast, but there is no window to show it, so the visible toast is unverified |
+| `appearance.setNewArt` | pass | NEW only |
+| `artboard.align` | pass | NEW; OLD unknown command |
+| `artboard.distribute` | pass | NEW; needs 3+ artboards |
+| `artboard.distributeSpacing` | pass | NEW |
+| `brush.objectOptions` | pass | NEW |
+| `brush.placeArt` | pass | NEW; OLD unknown command |
+| `brush.replaceArt` | odd | NEW; documented as making the selected art THE art of the brush |
+| `clipboard.profileMismatch` | pass | NEW; OLD unknown command |
+| `color.contrast` | pass | NEW |
+| `color.format` | pass | NEW |
+| `color.parse` | pass | NEW |
+| `color.used` | pass | NEW |
+| `document.exportForWeb.saveColorTable` | pass | NEW |
+| `document.preflight` | pass | NEW |
+| `document.psdInfo` | pass | NEW |
+| `edit.colors.toIndexed` | pass | NEW |
+| `edit.replaceMatch` | pass | NEW |
+| `effect.expandAsWireframes` | pass | NEW |
+| `file.cancelPlace` | pass | result: {"cancelled": 0} |
+| `file.cancelSave` | pass | result: {"cancelled": 0} |
+| `file.export.svg.browser` | untested | launches a browser; may attach to the user's running Firefox |
+| `file.info.applyTemplate` | pass | NEW; mode is required |
+| `file.info.saveTemplate` | pass | NEW; params are name\|path\|fields |
+| `file.info.templates` | pass | NEW |
+| `file.newProfiles` | pass | NEW |
+| `file.newProfiles.applyDefaults` | pass | NEW |
+| `file.newProfiles.edit` | pass | NEW |
+| `file.newProfiles.reset` | pass | NEW |
+| `file.saveInBackground` | pass | result: {"hidden": 0} |
+| `help.clearRecentCommands` | pass | result: null |
+| `help.copyTroubleshootingInfo` | pass | result: {"chars": 961} |
+| `help.discover` | pass | result read |
+| `help.discover.back` | pass | result read |
+| `help.discover.choose` | pass | result: {"location": {"location": "toolbar", "tool": "rectangle", "toolbar": null}, "result": {"id": "rectangle", "kind": "tool", "label": " |
+| `help.discover.search` | pass | result read |
+| `imageTrace.presets.export` | pass | NEW |
+| `imageTrace.presets.import` | pass | NEW |
+| `info.readout` | pass | NEW |
+| `layer.selectHighlighted` | pass | NEW |
+| `learn.back` | pass | result: {"skill": null, "tab": "forYou", "tutorial": null} |
+| `learn.finish` | pass | result: {"finished": true, "next": "combine-shapes", "tutorial": "draw-and-color"} |
+| `learn.list` | pass | result read |
+| `learn.locateTool` | pass | result: {"location": "toolbar", "tool": "pen", "toolbar": null} |
+| `learn.markStep` | pass | {"complete":true,"step":0}; first attempt hit a finished tutorial (expected refusal) |
+| `learn.next` | pass | result: {"skill": "essentials", "title": "Combine shapes into one", "tutorial": "combine-shapes"} |
+| `learn.openSample` | pass | result: {"index": 6, "title": "Untitled-7", "tutorial": "draw-and-color"} |
+| `learn.resetProgress` | pass | result read |
+| `learn.show` | pass | result read |
+| `learn.skill` | pass | result read |
+| `learn.skills` | pass | result read |
+| `learn.tab` | pass | result: {"skill": null, "tab": "skills", "tutorial": null} |
+| `library.addToCharacterStyles` | pass | NEW |
+| `library.renameItem` | pass | NEW |
+| `links.copyInfo` | odd | command_run: select the images, or pass ids |
+| `links.replaceEmbedded` | pass | NEW |
+| `object.blend.createSpine` | pass | NEW |
+| `object.blend.setEasing` | pass | NEW; a page-orientation blend refuses 'the blend has no spine' |
+| `object.objectsOnPath.detach` | pass | NEW |
+| `object.objectsOnPath.moveMember` | pass | NEW |
+| `object.objectsOnPath.selectMember` | pass | NEW |
+| `object.pattern.replaceArt` | odd | NEW; documented as replacing the tile art |
+| `object.rotateBoundingBox` | pass | NEW |
+| `object.tag.add` | pass | NEW |
+| `object.tag.remove` | pass | NEW |
+| `object.tag.removeAll` | pass | NEW |
+| `object.tag.set` | pass | NEW |
+| `object.tags` | pass | NEW |
+| `path.moveHandles` | pass | new id; result read |
+| `path.quickPen` | pass | new id; result read |
+| `path.quickPenLength` | pass | new id; result read |
+| `pattern.placeArt` | pass | new id; result read |
+| `perspective.plane.infer` | pass | new id; result read |
+| `plugin.applyLastFilter` | odd | command_run: no plug-in filter to repeat: run one from Object › Plug-ins first |
+| `plugin.editGenerated` | untested | vectorcraft-cli: step 6 (plugin.editGenerated): invalid parameters for `plugin.editGenerated`: select one generated art object |
+| `plugin.generate` | untested | gave up filling params: id,id,id,id,id,id,id,id,id,id,id |
+| `plugin.generatedInfo` | untested | vectorcraft-cli: step 6 (plugin.generatedInfo): invalid parameters for `plugin.generatedInfo`: select one generated art object |
+| `plugin.lastFilter` | odd | command_run: no plug-in filter to repeat: run one from Object › Plug-ins first |
+| `plugin.retry` | pass | new id; result read |
+| `recolor.pickTheme` | pass | new id; result read |
+| `recolor.weigh` | pass | new id; result read |
+| `retype.cancelSearch` | pass | result: {"cancelled": 0} |
+| `retype.find` | pass | result: {"fonts": [{"family": "Source Sans 3", "matched": 9, "style": "Regular"}], "more": false, "searched": true, "shapes": 9, "size": "la |
+| `retype.list` | pass | result: {"fonts": [{"family": "Source Sans 3", "matched": 9, "style": "Regular"}], "more": false, "searched": true, "shapes": 9, "size": "la |
+| `retype.preview` | pass | result: {"fonts": [{"family": "Source Sans 3", "matched": 9, "style": "Regular"}], "more": false, "searched": true, "shapes": 9, "size": "la |
+| `retype.reset` | pass | result: {"fonts": [], "more": false, "searched": false, "shapes": 0, "size": "large", "text": "Example", "truncated": false} |
+| `script.grants` | pass | new id; result read |
+| `script.grants.revoke` | pass | new id; result read |
+| `script.startup.run` | pass | new id; result read |
+| `select.byNote` | pass | new id; result read |
+| `select.object.hairlineSlivers` | pass | new id; result read |
+| `select.remove` | pass | new id; result read |
+| `select.similar` | pass | new id; result read |
+| `select.storedPath` | odd | vectorcraft-cli: step 6 (select.storedPath): invalid parameters for `select.storedPath`: object 4 is not the stored path: it changed, or the |
+| `shape.circleThroughPoints` | pass | new id; result read |
+| `shape.curvatureCircle` | pass | new id; result read |
+| `shape.editFlare` | pass | new id; result read |
+| `shape.threePointArc` | pass | new id; result read |
+| `shapeBuilder.copyRegion` | pass | new id; result read |
+| `stroke.arrowheads.edit` | pass | new id; result read |
+| `stroke.arrowheads.list` | pass | new id; result read |
+| `stroke.arrowheads.reload` | pass | new id; result read |
+| `swatch.renameGroup` | pass | new id; result read |
+| `symbol.placeFromDocument` | untested | vectorcraft-cli: step 8 (symbol.placeFromDocument): invalid parameters for `symbol.placeFromDocument`: the document the symbol came from is  |
+| `symbol.setDensity` | pass | new id; result read |
+| `text.glyphCategories` | pass | new id; result read |
+| `text.similarFonts` | pass | new id; result read |
+| `text.spelling.change` | untested | vectorcraft-cli: step 8 (text.spelling.change): invalid parameters for `text.spelling.change`: `words` must be a list of {id, start, end} |
+| `text.thread.setNeighbor` | pass | new id; result read |
+| `threeD.addGraphic` | pass | new id; result read |
+| `threeD.bevels.edit` | pass | new id; result read |
+| `threeD.bevels.list` | pass | new id; result read |
+| `threeD.bevels.reload` | pass | new id; result read |
+| `threeD.mapArt` | untested | vectorcraft-cli: step 8 (threeD.mapArt): invalid parameters for `threeD.mapArt`: object 2: Map Art maps symbols onto Extrude & Bevel (Classi |
+| `threeD.mapGraphic` | untested | vectorcraft-cli: step 8 (threeD.mapGraphic): invalid parameters for `threeD.mapGraphic`: object 3 needs a 3D effect |
+| `tool.quickPen.flipArc` | pass | result: false |
+| `tool.selectLastSelection` | pass | new id; result read |
+| `tool.switchSelectionTools` | pass | result: {"tool": "selection"} |
+| `tool.toggleTouchMode` | pass | result: {"tool": "quickPen"} |
+| `toolbar.addCommand` | pass | result: ["object.group"] |
+| `toolbar.removeCommand` | pass | result: [] |
+| `toolbar.renameCommand` | pass | result: {"command": "object.group", "label": "Group"} |
+| `type.dynamicTextPreset` | pass | new id; result read |
+| `type.highlightFontSize` | pass | result: {"field": "fontSize"} |
+| `type.kinsokuSets.base` | pass | new id; result read |
+| `type.kinsokuSets.list` | pass | new id; result read |
+| `type.kinsokuSets.set` | pass | new id; result read |
+| `type.pathCenter.bottom` | pass | new id; result read |
+| `type.pathCenter.top` | pass | new id; result read |
+| `type.retype` | pass | new id; result read |
+| `type.retypeFonts` | pass | new id; result read |
+| `type.subscript` | pass | result: "subscript" |
+| `type.superscript` | pass | result: "superscript" |
+| `ui.action.buttonMode` | pass | result: {"enabled": true} |
+| `ui.action.insertMenuItem` | pass | result: {"action": 7, "set": 0, "step": 0} |
+| `ui.action.insertSelectObject` | pass | result: {"action": 8, "set": 0, "step": 0} |
+| `ui.action.insertSelectPath` | pass | result: {"action": 9, "set": 0, "step": 0} |
+| `ui.action.moveStep` | pass | result: {"action": 21, "moved": false, "set": 0, "step": 0} |
+| `ui.action.playAt` | pass | result: {"atStop": true, "pending": 0, "results": []} |
+| `ui.actionSet.clear` | pass | cleared 2 sets; reset (replace) changed set 0; reset (append) set 1 |
+| `ui.actionSet.replace` | pass | result: {"actions": 6, "changed": true, "name": "Default Actions", "set": 0} |
+| `ui.actionSet.reset` | pass | result: {"changed": false, "mode": "replace", "set": 0} |
+| `ui.attributesPanelOptions` | pass | result: {"count": 5} |
+| `ui.brushObjectOptions` | odd | command_run: invalid parameters for `brush.objectOptions`: no path painted with a brush is selected |
+| `ui.checkSpelling` | pass | opened dialog ?; cancelled |
+| `ui.colorGroupOptions` | pass | opened dialog colorGroupOptions; cancelled |
+| `ui.colorRgbPercent` | pass | result: true |
+| `ui.colorWheel` | pass | result read |
+| `ui.editGeneratedArt` | odd | command_run: invalid parameters for `plugin.generatedInfo`: select one generated art object |
+| `ui.failedPlugins` | odd | command_run: No plug-in failed to load |
+| `ui.findAndReplace` | pass | opened dialog ?; cancelled |
+| `ui.foldPreview` | pass | result: {"amount": 0.5, "base": null, "frame": null, "inside": "", "pan": [0.0, 0.0], "perspective": 0.0, "rotateX": 25.0, "rotateY": 35.0,  |
+| `ui.hpglOptionsDialog` | pass | opened dialog hpglOptions; cancelled |
+| `ui.indexedColorDialog` | pass | opened dialog indexedColor; cancelled |
+| `ui.layerDelete` | pass | result: {"deleted": 1} |
+| `ui.panelView` | pass | result: {"panel": "swatches", "view": "mediumThumb"} |
+| `ui.pdfSummary.save` | odd | opened pdf-export; wrote out/summary.txt with bytes:0 (Summary empty for the default preset) |
+| `ui.proofSetupDialog` | pass | opened dialog proofSetup; cancelled |
+| `ui.recolorRedo` | pass | opened dialog ?; cancelled |
+| `ui.recolorUndo` | pass | opened dialog ?; cancelled |
+| `ui.retype` | pass | result: {"open": "retype"} |
+| `ui.tracingPresetsDialog` | pass | opened dialog tracingPresets; cancelled |
+| `ui.warichuSettings` | pass | opened dialog warichuSettings; cancelled |
+| `variable.import` | pass | new id; result read |
+| `variable.setBinding` | pass | new id; result read |
+| `variable.sort` | pass | new id; result read |
+| `view.proofSetup.list` | pass | new id; result read |
+| `view.proofSetup.load` | pass | new id; result read |
+| `view.proofSetup.read` | pass | new id; result read |
+| `view.proofSetup.save` | pass | new id; result read |
+| `view.refreshMonitorProfile` | pass | result: {"requested": true} |
+| `view.shapeWidgets` | pass | result: false |
+| `view.snapToPixel.options` | pass | new id; result read |
+| `view.statusBarShow` | pass | result: "currentTool" |
+| `webExport.loadColorTable` | pass | new id; result read |
+| `webExport.optimizeToFileSize` | pass | new id; result read |
+| `window.learn` | pass | result: true |
+| `window.panel.cycleOptions` | odd | command_run: `swatches` has no display sizes to cycle |
+| `window.panels.peek` | odd | command_run: the panels are not hidden |
+| `window.quickPenToolbar` | pass | result: false |
+| `window.quickPenToolbar.pin` | pass | result: true |
+| `window.quickPenToolbar.reset` | pass | result: null |
+| `window.taskBar.actions` | pass | result: {"action": "group", "visible": false} |
+| `window.taskBar.resetActions` | pass | result: ["group"] |
+| `window.toolbar.dock` | pass | result: {"floating": false, "order": 1, "pos": null, "side": "left", "toolbar": "TestBar"} |
+| `window.toolbar.float` | pass | result: {"floating": true, "order": null, "pos": [400.0, 200.0], "side": "left", "toolbar": "TestBar"} |
+| `window.toolbarCompact` | pass | result: true |

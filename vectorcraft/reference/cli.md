@@ -65,10 +65,10 @@ has no sandbox unless roots are given.
 
 ## Live app
 
-Tested 2026-11-11 (0.24.0) on a hidden display: `vectorcraft --control PORT` (add
+Tested 2026-11-11 (0.24.0) and 2026-11-30 (0.25.1) on a hidden display: `vectorcraft --control PORT` (add
 `--automation-read-root DIR --automation-write-root DIR` to confine files), then
 `vectorcraft-cli mcp --connect 127.0.0.1:PORT` and its MCP tools `run_command`, `inspect_ui`,
-`doc_inspect`, `answer_dialog`, `press_key`, `screenshot`. The 443 `ui: true` ids run only here
+`doc_inspect`, `answer_dialog`, `press_key`, `screenshot`. The 530 `ui: true` ids run only here
 (headless they refuse: "is a desktop UI command"). Ask before putting a window on the user's
 screen; for tests use a private headless compositor with its own D-Bus so dialogs stay hidden.
 
@@ -88,3 +88,5 @@ screen; for tests use a private headless compositor with its own D-Bus so dialog
 - `ui.preferences` does not exist; the preferences dialog is `edit.preferences`.
 - `window.panel.layout {action: {Float: {panel: "layers", rect: …}}}` — the action is a tagged
   enum and `Float` needs `rect`.
+
+0.25.1 live notes (2026-11-30): `ui.action.new` **starts recording**, so call `ui.action.stop` before the next action id; action indexes must come from the result. `ui.layerDelete` and `retype.*` destroy the fixture: give each its own throwaway object. Dialog ids return `null`; read `inspect_ui.dialogs` (`{key,fields}`) and answer `{"action":"cancel"}`. `screenshot {window:true,path:"<absolute path>",max_side}` needs an absolute path (relative ones fail: the AppImage's cwd is outside the automation root). `file.export.svg.browser` would launch a browser; do not run it.

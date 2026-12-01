@@ -1,4 +1,4 @@
-# PdfCraft command catalogue (0.22.0)
+# PdfCraft command catalogue (0.23.0)
 
 Built 2026-11-06 from the skill's own text (SKILL.md, reference/ and tools/); no command was run and nothing was re-tested. Ids come from `pdfcraft-cli` 0.19.0 (195 ids); the skill's version label: last tested on PdfCraft 0.19.0; evidence sections cite 0.18.1-0.19.0.
 Status: **V** verified - the hit is under a heading naming verification or records an observed result (arrow, before/after, read-back, checked file, confirmed); **d** documented - named with parameters or usage, no recorded evidence; **n** named only - a bare list or command index; **s** skipped on purpose - the skill says skipped/not run/not tested/not exercised; **x** known no-op, broken or refused - the line says so; **V+** verified, but another line records a limit (refused or skipped in some state or version); the note quotes both. When a command has verified evidence anywhere, it counts as verified: a refusal or skip recorded elsewhere usually names a precondition or an older round.
@@ -400,3 +400,9 @@ These tool names have no dot; they are grouped by the part before the first unde
 | `page_template_spawn` | V | reference/newer-commands.md#0.22.0: 1 → 2 pages (re-checked); rename true/false field names |
 | `page_template_set_hidden` | V | reference/newer-commands.md#0.22.0: 3 → 4 → 3 pages |
 | `print_color_profiles` | d | reference/newer-commands.md#0.22.0: shape only: 0 profiles on this machine |
+
+## New in 0.23.0 (1, tested 2026-11-30)
+
+| id | status | note |
+|---|---|---|
+| `bookmark_suggest` | V | reference/newer-commands.md#0.23.0: layout source on a plain PDF, structure source after autotag; suggestion applied with bookmark_import |

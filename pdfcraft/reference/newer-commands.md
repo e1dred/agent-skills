@@ -83,3 +83,17 @@ Worth knowing when driving OCR from a shell:
 - **`doc_import_data`** returns `import_repairs` listing values the form refused; a file whose every value is refused now fails ("the form refused every value…"), where 0.21.1 reported success with 0 fields filled. Unknown field names are skipped silently.
 - **`text_edit`** takes `paragraph_spacing` (points between paragraphs of the new text; old CLI rejects it). Trap: lines added to a paragraph do not push the following paragraphs down, so longer text can overlap them.
 - `page_set_box`: the description now says margins are in the page's own units (not points on a `/UserUnit` page); output was identical on both CLIs, so it's a documentation fix.
+
+## 0.23.0 (checked 2026-11-30, from 0.22.0)
+`pdfcraft-cli tools` lists **217 tools** (216 in 0.22.0): 1 added, none removed, 6 changed. Run by a DeepSeek session (Ollama route) with old-vs-new comparisons; `bookmark_suggest` re-run here.
+
+### New tool
+- **`bookmark_suggest {"doc"}`** proposes an outline without changing the document. On a plain PDF it reads the page layout (`source:"layout"`: headings found by font size, H1 → H2 nesting, captions such as "Figure 3" left out); after `accessibility_autotag_apply` it uses the tags (`source:"structure"`). Returns `bookmarks` (nested, with `page` and `view`), `pages_read`, `truncated`. Apply it with `bookmark_import {"replace":true}` (`unmapped:[]` in the test).
+
+### Changed tools
+- **`doc_open`** and **`form_fill`** return `warnings` for form scripts that fail: a document script with a syntax error warns on open, and a form whose validate/calculate scripts throw warns on fill (the old CLI reported nothing). Field scripts and `js_enabled(false)` did not warn; the "scripts turned off" wording could not be reproduced.
+- **`doc_print`** takes `marks` (`all|trim|bleed|registration|color_bars|page_info`) and `marks_weight`; the old CLI refuses (`unknown argument "marks"`). Looked at a rendered page: trim marks, registration targets, colour bar and page info line are drawn.
+- **`accessibility_autotag_apply`** now marks repeated running headers and footers as artefacts and returns `running_count` and `running_text` (37 tags with 3 headers removed, old: 40 tags). The old CLI already tagged H1/H2. Heuristic: a first body line that repeats across pages with only a page number changed can be marked as a Header (false positive seen with a CSS fixed footer).
+- `accessibility_set_alt` and `accessibility_mark_tag_artifact`: same results on both CLIs; only the rejection wording changed. Trap: `accessibility_figures`/`set_alt` use the object number as `figure`, not a 1-based index.
+- Regression on both CLIs: `info`, `text`, `render` (byte-identical PNG), `edit`, `combine`, `extract`, `split`, `check`, `audit`, `batch` all identical.
+

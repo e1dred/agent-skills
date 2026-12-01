@@ -23,3 +23,4 @@ Part of the pdfcraft skill. The short front page is `../SKILL.md`; the sections 
   result. Recorded in `editing-signing-tools.md`.
 - 2026-11-06: 0.19.0 checked headless against 0.18.2 (195 tools, +6 OCR/comment tools); scripted round identical apart from random file ids; new ids, the OCR engine trap and the process notes recorded in `newer-commands.md`.
 - 2026-11-11: CLI 0.21.0 checked against 0.19.0: `tools` 195 → 208 (+13, 48 changed; `--help` unchanged); new tools run with read-backs by DeepSeek, text_replace re-run by Claude; notes in `newer-commands.md`.
+- 2026-11-30: CLI 0.23.0 checked against 0.22.0: 217 tools (+`bookmark_suggest`, 6 changed); DeepSeek run with old-vs-new, bookmark_suggest re-run by Claude; notes in `newer-commands.md`.
