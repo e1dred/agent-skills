@@ -84,9 +84,17 @@ screen; for tests use a private headless compositor with its own D-Bus so dialog
   it (`{cancelled: 0}`), and every later command reports the dialog. Use the headless command with
   a `path` instead (`document.export`, `shortcuts`/`prefs` export with data), or restart the app.
 - App dialogs (`ui.newLayer`, `ui.newSwatch`, `window.workspace.new` …) return
-  `{kind, fields}`; fill or cancel them with `answer_dialog`.
+  `{kind, fields}`; fill or cancel them with `answer_dialog {set:[{field, value}…], action:"confirm"|"cancel"}`.
+  In 0.25.2, `set` and `action` in ONE call does answer the dialog, but the CLI then sends a second
+  `ui.dialog.confirm`/`cancel` and reports its error, "no hosted dialog is open" (seen on the
+  control channel). Use two calls: `{set:[…]}` (the dialog stays open), then `{action:"confirm"}`;
+  or read the result back and ignore that error. A killed app leaves a "Recover Unsaved Work" dialog
+  at the next start: answer `set choice:"discard"`, then confirm. Read-backs over 8 MiB fail
+  ("response exceeds 8388608 bytes"): use `document.inspect {depth:0}` or `{ids:[id], childLimit:0}`.
 - `ui.preferences` does not exist; the preferences dialog is `edit.preferences`.
 - `window.panel.layout {action: {Float: {panel: "layers", rect: …}}}` — the action is a tagged
   enum and `Float` needs `rect`.
 
 0.25.1 live notes (2026-11-30): `ui.action.new` **starts recording**, so call `ui.action.stop` before the next action id; action indexes must come from the result. `ui.layerDelete` and `retype.*` destroy the fixture: give each its own throwaway object. Dialog ids return `null`; read `inspect_ui.dialogs` (`{key,fields}`) and answer `{"action":"cancel"}`. `screenshot {window:true,path:"<absolute path>",max_side}` needs an absolute path (relative ones fail: the AppImage's cwd is outside the automation root). `file.export.svg.browser` would launch a browser; do not run it.
+
+0.25.2 live notes (2026-12-03): Ctrl+0 (`press_key {key:"0", mods:{ctrl:true}}`) fits the artboard, the same as `view.fitArtboard`. The zoom ids keep the current view center (`view.zoomIn`/`zoomOut`/`actualSize`), or move to the selection (`addon.arrange.zoomSelection`); only `view.setZoom {zoom, center:[x,y]}` takes a point. Pointer-anchored wheel zoom cannot be driven: the channel has no wheel or drag events. `press_key` only taps, so a key cannot be held down. `select_tool` is an MCP tool, not a `run_command` id. A `screenshot` taken right after a command can show the previous frame: wait 2–5 s and re-take it. Every `file.new` opens another tab. Thin 0.25 pt sharp corners draw cleanly at 800 %.

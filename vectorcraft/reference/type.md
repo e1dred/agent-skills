@@ -49,7 +49,7 @@ case, outlines, scale/step, ruby, smart punctuation). Character and paragraph st
 
 - `text.fonts → [{family, missing, missingGlyphs, objects, resolved…}]` lists the fonts the
   document uses (verified: Source Sans 3 on the default point text).
-- `text.fontList → {families:[…]}` lists installed families (126 families / 549 faces in this
+- `text.fontList → {families:[…]}` lists installed families (126 families / 540 faces in this
   headless environment; includes Adwaita Sans/Mono and BIZ UD fonts).
 - `text.rescanFonts → {faces, families}`, `text.missingFonts → {count, fonts}`,
   `text.findFontFiles → {state, fonts}` then `text.addFontFiles {files}`,

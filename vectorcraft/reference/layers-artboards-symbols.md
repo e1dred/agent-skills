@@ -32,7 +32,8 @@ A new document has one layer ("Layer 1", id 1). Layers and sublayers are rows in
   `artboard.reorder {index, to}`, `artboard.rearrange {columns?, rows?, spacing?} → {artboards, rows, columns}`
   (verified), `artboard.fitToArt`, `artboard.fitToSelection` (both verified).
 - `artboard.delete {index}`, `artboard.deleteEmpty → {deleted}`, `artboard.duplicate → {ids, index}`,
-  `artboard.cut`/`copy`, `artboard.convertToArtboards {ids} → {artboards}` (verified: one object
+  `artboard.cut`/`copy`, `artboard.convertToArtboards {} → {artboards}` (takes no parameters: it converts the
+  selection; verified: one object
   group became 2 artboards).
 - `document.inspect` reports `artboards[]` with name, x, y, width, height.
 
@@ -50,7 +51,7 @@ A new document has one layer ("Layer 1", id 1). Layers and sublayers are rows in
   `symbol.setCurrent`, `symbol.selectInstances {name} → {count}`, `symbol.unused`,
   `symbol.duplicate → {name}`, `symbol.replace {name}`, `symbol.delete {name}`,
   `symbol.breakLink → {ids}`.
-- Editing: `symbol.edit {name} → {id, layer}` enters editing of the symbol's art;
+- Editing: `symbol.edit {name} → {layer, name}` enters editing of the symbol's art;
   `symbol.exitEditing` leaves. `symbol.update` re-defines from the current art — this round hit
   "objects can't be nested more than 32 deep" when an instance was selected, so edit the symbol's
   art directly instead of re-symbolising the instance.
@@ -64,7 +65,7 @@ A new document has one layer ("Layer 1", id 1). Layers and sublayers are rows in
 
 ## Guides
 
-- `guide.add {x?, y?, angle?, artboard?} → {index}` (verified), `guide.list` (read-ok),
+- `guide.add {vertical: bool, pos: pt, artboard?, layer?} → {index}` (`x`/`angle` are refused) (verified), `guide.list` (read-ok),
   `guide.select → {selected}`, `guide.remove {index}`, `guide.move`, `guide.setLayer`.
 - Removing/moving needs a selected guide ("no guide selected", "no guide 0"); add one first in the
   same script.

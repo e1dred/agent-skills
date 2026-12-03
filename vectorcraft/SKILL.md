@@ -5,11 +5,11 @@ description: Use when drawing, editing, tracing or converting vector artwork —
 
 # VectorCraft
 
-Field notes from the first full headless round, last tested on **VectorCraft 0.25.1**
+Field notes from the first full headless round, last tested on **VectorCraft 0.25.2**
 (Linux binary `vectorcraft-cli`). VectorCraft is a vector illustration app written in Rust; the
 CLI, the MCP server and the app's control channel run the same engine commands. If
 `vectorcraft-cli --version` reports a newer build, re-check the ids and params here before relying
-on them — the catalogue grows fast (0.17.0 had 811 ids, 0.21.0 911, 0.21.1 918, 0.22.0 933, 0.24.0 1421, 0.25.1 1641; see
+on them — the catalogue grows fast (0.17.0 had 811 ids, 0.21.0 911, 0.21.1 918, 0.22.0 933, 0.24.0 1421, 0.25.1 1641, 0.25.2 1641; see
 `reference/newer-commands.md`).
 
 ## Setup
@@ -29,7 +29,7 @@ on them — the catalogue grows fast (0.17.0 had 811 ids, 0.21.0 911, 0.21.1 918
   [--automation-write-root DIR]`. The roots confine what open/place/link saves can touch and imply
   `--headless`.
 - **Live app:** `vectorcraft --control PORT`, then `vectorcraft-cli mcp --connect 127.0.0.1:PORT`
-  (tested on 0.25.1). The 530 `ui: true` ids (view, window, panels, align buttons, recent files…)
+  (tested on 0.25.2). The 530 `ui: true` ids (view, window, panels, align buttons, recent files…)
   run only there. Refusals arrive as `isError` tool results; a native file dialog cannot be
   cancelled and blocks later commands (see `cli.md`). Do not open a window on the user's screen
   without being asked.
@@ -107,7 +107,7 @@ vectorcraft-cli convert in.svg out.pdf --artboard 0
   `effect.expandAppearance` bakes it, and refuses when the appearance is basic.
 - **Exporting `.txt` writes the type only** (one line per type object), not a dump of the art.
 - **Colours are `#rrggbb`** (or `[r,g,b]`, `{c,m,y,k}`, `{gray}`, `{l,a,b}`). Since 0.21.1
-  `#rrggbbaa` / `#rgba` are refused (`bad color`); set opacity separately.
+  `#rrggbbaa` / `#rgba` are refused (`bad color "#ff000080"` from `paint.*`; Live Paint gap options say "`#ff000080` is not a colour"); set opacity separately.
 - **Hidden layers**: exports keep hidden layers, as SVG `data-*` attributes; `convert` has
   `--hidden-objects layer|omit|visible` for `.ai` output.
 

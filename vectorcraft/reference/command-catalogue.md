@@ -1,4 +1,4 @@
-# VectorCraft command catalogue (0.25.1) — 1641 ids
+# VectorCraft command catalogue (0.25.2) — 1641 ids
 
 Generated from `vectorcraft-cli commands` and this round's evidence (0.21.0, 2026-11-04); the fifteen ids new in 0.22.0 and the sixteen whose parameter docs changed were run on 2026-11-06. Status per id:
 **verified** = the same field read before/after (inspect + document model); **read-ok** = a read/list returned real data;
@@ -406,7 +406,7 @@ The params column is the first part of the command's own parameter doc; run `vec
 | `text.missingFonts` | ran | {} → {fonts: [{family, style, status: missing\|substitute, resolved: {family, style}}] (sorted by name; at most 1000), count, fontsNextToDoc… | no change in inspect/json; result={"count": 0, "fonts": []} |
 | `text.findFontFiles` | ran | {folder?: an absolute path, fonts?: [{family, style?}] (1 to 1000; default: the active document's missing fonts, as text.missingFonts lists … | no change in inspect/json; result={"fonts": [], "state": "idle"} |
 | `text.addFontFiles` | refused | {files: [paths the last text.findFontFiles search found] (1 to 1000)} copy the font files into VectorCraft's own Fonts folder (next to the p… | vectorcraft-cli: step 9 (text.addFontFiles): invalid parameters for `text.addFontFiles`: `/tmp/claud |
-| `text.thread.create` | refused | {} thread the selected area type and type on a path (and closed paths, which become area frames) in stacking order → {ids} | vectorcraft-cli: step 10 (text.thread.create): command `text.thread.create` is not available right n |
+| `text.thread.create` | verified | {} thread the selected area type and type on a path (and closed paths, which become area frames) in stacking order → {ids} | two area texts selected → `{ids:[2,3]}` (0.25.2); refused "not available right now" when the selection has no area type |
 | `text.thread.add` | refused | {from, to?, rect?: [x, y, width, height], at?: [x, y], before?} thread area type or type on a path `from` (a click on its out port) into one… | vectorcraft-cli: step 10 (text.thread.add): invalid parameters for `text.thread.add`: invalid object |
 | `text.thread.releaseSelection` | refused | {} take the selected frames out of their threads (the story re-flows through the rest) | vectorcraft-cli: step 10 (text.thread.releaseSelection): command `text.thread.releaseSelection` is n |
 | `text.thread.remove` | refused | {} break the selected frames' threads; each frame keeps the text it shows | vectorcraft-cli: step 10 (text.thread.remove): command `text.thread.remove` is not available right n |

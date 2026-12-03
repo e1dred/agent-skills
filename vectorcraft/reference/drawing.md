@@ -63,11 +63,22 @@ All verified with two overlapping rectangles selected:
 | `object.pathfinder.divide` | `{ids:[9]}` (several pieces) |
 | `object.pathfinder.trim` / `merge` / `outline` | `{ids:[9]}` |
 | `object.pathfinder.crop` | `{ids:[9]}` |
-| `object.pathfinder.trap` | refused: "no edges of different colours meet among the selected objects" |
+| `object.pathfinder.trap` | refused "no edges of different colours meet among the selected objects" when no differently colored edges touch; two overlapping red/blue rectangles succeed (`{ids:[5]}`) |
 | `object.pathfinder.options` | reads/sets precision, removeRedundantPoints, removeUnpainted |
 
 Commands default to the selection and also take `ids`. Results replace the inputs, so ids shift:
 re-read them from the result rather than reusing the old ids.
+
+**Divide limits (0.25.2).** When open paths are in the selection, `divide` refuses large maps with
+"Divide: the paths have too many segments or pieces to cut with the open paths; select fewer
+paths". The art and the undo history stay unchanged. Measured trip points: 65,537 segments across
+many open subpaths or paths (65,536 passes), a 256 × 256 grid of crossing open lines (255 × 255
+passes, about 2.5 GB), and 2^20 (1,048,576) pairs of segments with overlapping bounds (e.g. 1,449
+parallel diagonal lines). One huge open contour is not counted the same way: 140,000 segments
+crossing one rectangle passed. Closed-only selections are not limited. The guard does not cap
+memory: a 512 × 512 open grid passed 8 GB before it refused. 0.25.1 accepted all of these. Build
+big tests under a memory cap (`systemd-run --user --scope -p MemoryMax=8G`, plus `ulimit -v` to
+avoid the desktop's out-of-memory notice).
 
 ## Shape Builder and Shaper
 
@@ -75,6 +86,10 @@ re-read them from the result rather than reusing the old ids.
   and `source` ids (verified: two rectangles → two edges, one region).
 - `shapeBuilder.merge {points:[[x,y]…] | rect:[x,y,w,h]} → {ids, regions, edges, lines, merged}` —
   a drag path through the regions to merge (verified: merged 7 into the result).
+  Dense art (0.25.2): past about 131,072 pieces `shapeBuilder.regions` returns empty `regions`
+  with no error, and `merge` then says "Shape Builder: no region under the pointer". 400
+  near-coincident circles: 0.25.2 took 29 s / 4.8 GB; 0.25.1 built a 66,798-region map in 127 s /
+  6.1 GB and its merge did not finish in 5 minutes. Simplify the selection.
 - `shaper.scribble {points:[[x,y]…], ids?, tolerance?} → {id, regions, strokes}` — built-in
   Shaper tool; scribbling inside a region removes the fill (verified).
 - `shaper.select {point:[x,y]}`, `shaper.release → {ids}`, `shaper.expand → {id}` (verified),
@@ -83,11 +98,22 @@ re-read them from the result rather than reusing the old ids.
 ## Live Paint
 
 - `livePaint.make {ids?} → {id, faces, edges}` on the selected paths (verified: 2 faces).
-  Refuses type/images.
+  Refuses type/images: "Live Paint takes paths and compound paths: convert type, images and
+  other objects to paths first".
 - `livePaint.fill {group?, face, color?}`, `livePaint.strokeEdge`, `livePaint.gapOptions`,
   `livePaint.info {group}`.
 - `livePaint.merge` (add paths to a group), `livePaint.release → {ids}`,
   `livePaint.expand → {ids}` (verified: expands back to plain paths).
+
+**Live Paint limits (0.25.2).** `make`, `merge` and `gapOptions` refuse with "Live Paint: the
+paths have too many segments or pieces to paint" and leave the art unchanged. This is checked
+for every selection (open or closed paths). Two causes give the same message: more than 131,072
+pieces (131,072 dashes in one path pass, 131,073 fail) or the sweep's work budget, which crossing
+lines hit first (230 + 230 full-page crossing lines fail, 229 + 229 pass, about 2 GB). With
+`detect: true`, each line drawn across a gap counts as a piece, so a group right at the limit can
+fail in `gapOptions` alone. `livePaint.info` `edges` is not the piece count. Gap closing is slow on
+both versions (20,000 gaps took 250 s). The live Gap Options preview shows the same message in the
+status bar and puts the groups back. 0.25.1 accepted these inputs.
 
 ## Brushes
 

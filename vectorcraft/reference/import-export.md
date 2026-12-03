@@ -3,8 +3,14 @@
 ## Commands
 
 - `document.open {path|name|dataBase64, pages?|page?, cropTo?, …} → {fileInfoTitle, format, index,
-  missingLinks, modified, warnings}` — replaces the active document. Verified with SVG, PDF, AI,
+  missingLinks, modifiedLinks, updatedLinks, restored, title, warnings}` — replaces the active document. Verified with SVG, PDF, AI,
   EPS, PSD, DXF, EMF, WMF, templates and the native format.
+  `cropTo` (0.25.2): a plain PDF opens on its CropBox when `cropTo` is omitted. A PDF-compatible
+  .ai or a PDF saved with editing data restores its own trim-sized artboards (`restored: true`)
+  with `cropTo` omitted or set to any value except `"crop"`. An explicit `cropTo: "crop"` skips the
+  editing data and imports the PDF part at the CropBox (`restored: false`, with a warning). 0.25.1
+  still restored with `"crop"`. Read from the PDF part (`editingData: false`), an omitted `cropTo`
+  still gives the CropBox for a PDF; artboard rects are relative to the chosen box.
 - `file.open` is the same and verified; `file.new {preset?, width?, height?, units?, orientation?,
   artboards?, …} → {index}` starts a blank document; `file.newFromTemplate {path|name,dataBase64}`
   opens a template as untitled.
@@ -74,6 +80,12 @@ The same 19 formats were also produced by `vectorcraft-cli convert in.svg out.<e
   placed or written.
 - Templates: `file.saveAsTemplate` writes `.vctemplate` (or legacy `.ait` when `format:"ait"`);
   `file.newFromTemplate` opens one as a new untitled document.
+- Very large rasters (0.25.2): a 12,000 × 12,000 image exported to PDF is scaled down with the
+  warning "an image of 12000 × 12000 pixels is too large to write as it is: it is written at
+  11585 × 11585 pixels". 0.25.1 left the image out and warned that it "couldn't be decoded".
+- Dash patterns longer than six lengths (0.25.2): `.ai` export warns that such strokes "are written
+  as filled outlines … in the editing data for other apps". The dashes still draw the same.
+  Patterns of up to six lengths are unchanged.
 
 ## Print and package
 

@@ -5,11 +5,13 @@
 - `paint.setFill` / `paint.setStroke` take **one** of: `color:"#rrggbb"` (or [r,g,b],
   {c,m,y,k}, {gray}, {l,a,b}), `none:true`, `swatch:"Name"` (keeps the link to a global/spot
   swatch), `gradient:{…}`, `pattern:{…}`. Passing none of them refuses:
-  "give color, none, swatch or gradient". Both verified changing the selected objects.
+  "give color, none, swatch, gradient or opacity". Both verified changing the selected objects.
 - `paint.swap`, `paint.default`, `paint.toggleActive {fill|stroke}`, `paint.none`,
   `paint.invert` (verified: changed 2 objects), `paint.sampleColor`, `paint.lastColor`,
   `paint.lastGradient`, `paint.recent`, `paint.proxies`.
-- Stroke geometry: `stroke.set {width?, cap?, join?, dashes?, align?, arrowheads?, scale?}`,
+- Stroke geometry: `stroke.set {weight?, cap?, join?, miterLimit?, align?, dash?:[on,off…], dashOffset?,
+  alignDashes?, startArrow?, endArrow?, arrowAlign?, profile?}` (`width`/`dashes` are refused;
+  arrow scale is `arrowScale` in `stroke.setAdvanced`),
   `stroke.setAdvanced`, `stroke.widthProfile.list → {current, profiles}`, `stroke.widthPoint.set`,
   `.copy`, `.remove`, `stroke.widthProfile.set` — the width-point commands need a width profile
   and a variable-width stroke, which this round did not build.
@@ -32,7 +34,8 @@ shows the effective `fill`, `stroke`, `opacity` on each node.
   `effect.duplicate`, `effect.move {from, to}`, `effect.expandAppearance {ids} → {ids}`
   (verified: materialises the look and removes the live effect; it refuses with "select (or
   target) objects whose appearance isn't basic" when there is no live effect to bake).
-- `effect.lightingPreset {preset:"standard"|"diffuse"|"topLeft"|"right"}`.
+- `effect.lightingPreset {index, preset:"standard"|"diffuse"|"topLeft"|"right", item?, ids?}`
+  (`index` is required: "missing integer `index`").
 
 ## Transparency and blending
 
@@ -52,7 +55,8 @@ shows the effective `fill`, `stroke`, `opacity` on each node.
 
 - `swatch.new {name?, color?|colors?|swatch?|gradient?|pattern?, tint?, mode?} → {name, names}` —
   with no colour it uses the current fill (verified: named "R=255 G=255 B=255" when white).
-- `swatch.list → {groups, swatches}` (read-ok; includes the RGB/Grays groups and spot swatches);
+- `swatch.list → {groups, swatches}` (read-ok; a new document has the RGB swatches at top level,
+  groups `Grays` and `Brights`, and no spot swatches);
   `swatch.unused → {names}`, `swatch.addUsedColors`, `swatch.duplicate {name} → {name}` (verified
   "Red copy"), `swatch.delete {name|names} → {deleted, unlinked}` (verified deleting "Red"),
   `swatch.move`, `swatch.merge {names}`, `swatch.sortByName`, `swatch.sortByKind`,
@@ -85,7 +89,9 @@ shows the effective `fill`, `stroke`, `opacity` on each node.
 - While editing: `pattern.options {name?, newName?, tileType?, brickOffset?, width?, height?,
   copies?, dimCopies?, showTileEdge?…}`, `pattern.transform`, `pattern.list`.
   Finish with `object.pattern.done`, `object.pattern.saveCopy`, or `object.pattern.cancel`.
-- Outside editing mode these refuse ("not in pattern editing mode", "the document has no patterns").
+- Outside editing mode `pattern.options` refuses ("give `name` (or edit a pattern)") and
+  `pattern.transform` needs `matrix` [a,b,c,d,e,f]; `pattern.list` works and returns
+  `{editing: null, patterns: []}` in a document with no patterns.
 
 ## Graphic styles
 

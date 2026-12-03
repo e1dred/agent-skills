@@ -229,3 +229,14 @@ text or paint change.
 ### Traps
 - Many ids fail on the first missing parameter only. `object.mesh.*` needs `object.mesh.create {rows,cols}` first; `object.blend.setEasing` needs a blend made with `orientation:"path"`; `text.glyphCategories/similarFonts` need a family from `text.fontList` (Arial is not installed headless); `file.recovery.*` needs a Preferences setting.
 - Not run: `css.exportFile`, `file.export.png`, `ui.actionSet.load`, `ui.runScript` (native dialogs wedge the channel), `ui.installPlugin` (native chooser), `file.export.svg.browser` (launches a browser). Untested for want of a fixture: plug-ins (.wasm), library files, fonts, a second open document.
+
+## 0.25.2 (checked 2026-12-03, from 0.25.1)
+`vectorcraft-cli commands` lists **1641 ids**, the same as 0.25.1: 0 added, 0 removed, **6 changed** (parameter text only: `document.open`, `object.pathfinder.divide`, `livePaint.make`, `livePaint.merge`, `livePaint.gapOptions`, `ui.livePaintGapOptions`). The old-vs-new regression (5 scripted cases, 5 conversions, 30 sampled ids) was identical apart from timestamps, PDF IDs and a one-byte generator string, and the 5 exported PNGs had 0 differing pixels. Eight test tasks produced 187 result lines: 155 pass, 26 odd, 2 fail (stale skill statements, now fixed), 4 untested. A statement-by-statement check of the other reference files found 9 stale statements out of 530 (fixed). The work was done headless on both CLIs, plus live checks on a private hidden display, by four DeepSeek sessions; the boundaries were re-run here.
+
+### Changed behaviour
+- **`document.open` `cropTo: "crop"`** now skips the editing data of a PDF-compatible `.ai` or a PDF with editing data and imports the PDF part at the CropBox (`restored: false`, with warnings). See `import-export.md`.
+- **Divide limits** (only when open paths are selected) and **Live Paint limits** (always): new refusals, art and undo unchanged, exact trip points in `drawing.md`. 0.25.1 accepted every oversized input it was given, and its gap closing with 131,072 pieces did not finish in 300 s.
+- **Shape Builder on dense art** returns empty regions instead of building a huge map; `merge` then says "Shape Builder: no region under the pointer". See `drawing.md`.
+- **Export:** very large rasters are scaled down with a warning instead of dropped; dash patterns longer than six lengths are written as filled outlines in `.ai` editing data, with a warning. See `import-export.md`.
+- **Live app:** the Gap Options preview error goes to the status bar; `answer_dialog` with `set` and `action` in one call works but reports a false "no hosted dialog is open"; Ctrl+0 fits the artboard; zoom ids keep the view center. See `cli.md`.
+- No difference found for thin-stroke miters, gradient-mesh PDF joins, story-text variable bindings or normal dash patterns. Layered TIFF import, wheel zoom and panel docking were not tested (no layered TIFF fixture; the control channel has no wheel or drag).

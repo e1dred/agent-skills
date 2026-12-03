@@ -130,3 +130,4 @@ See `newer-commands.md`.
 
 - 2026-11-11: CLI refreshed (0.23.0 → 0.24.0; skill last tested on 0.22.0); +488 ids (443 desktop-UI only), 134 changed; regression 31/36 identical (CMYK display color, .ai editing data, EPS creator string). Headless ids run by DeepSeek with read-backs, spot-checked; notes in `newer-commands.md`.
 - 2026-11-30: CLI refreshed (0.24.1 → 0.25.1); +213 ids (86 live), 2 removed, 472 changed; 685 ids run, 626 pass / 22 odd / 37 untested / 0 fail. Headless by two DeepSeek sessions, live ids on a private hidden display; spot-checked; notes in `newer-commands.md`.
+- 2026-12-03: CLI refreshed (0.25.1 → 0.25.2); 0 added, 0 removed, 6 changed (text only), 1641 ids. Regression clean; 187 result lines over 8 tasks (155 pass / 26 odd / 2 fail / 4 untested); new Divide, Live Paint and Shape Builder limits measured old vs new; 9 stale statements fixed. Four DeepSeek sessions, boundaries re-run here; notes in `newer-commands.md`.
