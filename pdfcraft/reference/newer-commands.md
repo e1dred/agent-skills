@@ -38,7 +38,7 @@ Changed tools:
 - `fill_sign_add` takes `border`, `border_color` and `border_shape` for typed text (accepted; `comment_list` does not report the border back, only the FreeText rect).
 
 Worth knowing when driving OCR from a shell:
-- The default `engine` is `auto`, which picks **ocrs**, whose model files are absent from a hand-extracted CLI: it reports `skipped` with 0 words rather than an error. Pass `engine:"tesseract"` (a system tesseract on PATH) and set `PDFCRAFT_MODELS` only if you really have the ocrs models.
+- The default `engine` is `auto`, which picks **ocrs**, whose model files are absent from a hand-extracted CLI: it **errors** on an image-only page ("the text recognition models are not installed"; corrected 2026-12-02, same on 0.23.1). Pass `engine:"tesseract"` (a system tesseract on PATH) and set `PDFCRAFT_MODELS` only if you really have the ocrs models.
 - `ocr_status` now reports one entry per engine with `available` and the reason, plus its search dirs — read it before trusting a recognition result.
 
 ## 0.21.0 (checked 2026-11-11, from 0.19.0; 0.20.0 not tested on its own)
@@ -92,7 +92,7 @@ Worth knowing when driving OCR from a shell:
 
 ### Changed tools
 - **`doc_open`** and **`form_fill`** return `warnings` for form scripts that fail: a document script with a syntax error warns on open, and a form whose validate/calculate scripts throw warns on fill (the old CLI reported nothing). Field scripts and `js_enabled(false)` did not warn; the "scripts turned off" wording could not be reproduced.
-- **`doc_print`** takes `marks` (`all|trim|bleed|registration|color_bars|page_info`) and `marks_weight`; the old CLI refuses (`unknown argument "marks"`). Looked at a rendered page: trim marks, registration targets, colour bar and page info line are drawn.
+- **`doc_print`** takes `marks` as a **list** (`["trim","registration"]`; a single string is refused) from `all|trim|bleed|registration|color_bars|page_info` and `marks_weight`; the old CLI refuses (`unknown argument "marks"`). Looked at a rendered page: trim marks, registration targets, colour bar and page info line are drawn.
 - **`accessibility_autotag_apply`** now marks repeated running headers and footers as artefacts and returns `running_count` and `running_text` (37 tags with 3 headers removed, old: 40 tags). The old CLI already tagged H1/H2. Heuristic: a first body line that repeats across pages with only a page number changed can be marked as a Header (false positive seen with a CSS fixed footer).
 - `accessibility_set_alt` and `accessibility_mark_tag_artifact`: same results on both CLIs; only the rejection wording changed. Trap: `accessibility_figures`/`set_alt` use the object number as `figure`, not a 1-based index.
 - Regression on both CLIs: `info`, `text`, `render` (byte-identical PNG), `edit`, `combine`, `extract`, `split`, `check`, `audit`, `batch` all identical.
@@ -107,3 +107,11 @@ Worth knowing when driving OCR from a shell:
 - `ocr_status` on this machine lists tesseract 5.5.5 (from Homebrew) as available and only the ocrs models as missing: pass `engine:"tesseract"`.
 - `pdfa_convert` on a document with unembedded Helvetica declares PDF/A-2b but returns `compliant:false` (same on both): read `issues`.
 - Live app: 22 new UI commands, `drag` removed, `--control` now takes a port, `screenshot` timeouts: see `live-app.md`, "0.23.1 changes".
+
+## 0.23.2 (checked 2026-12-02, from 0.23.1)
+`pdfcraft-cli tools` and `--help` are unchanged (217 tools, identical JSON). A DeepSeek session ran all 217 tools on both CLIs (532 checks); the only behavior change is in `page_add_text`. I re-checked it and the command ids by hand.
+- **`page_add_text` takes Greek and Cyrillic** (`Καλημέρα κόσμε`, `Привет, мир`) and embeds the bundled **Inter** as a Type 3 font; `text` reads them back exactly. 0.23.1 refused them ("the standard fonts can't draw \"Κ\" (U+039A); only Western European characters can be added as text for now"). Bengali is still refused.
+- `command_list` has 237 ids (was 234): `optimize.audit`, `view.full_screen_with_menu_bar`, `view.rulers`.
+- Form-field focus, stamp placement and Czech Type 0 glyph fixes are GUI-path fixes: headless stamp rects and form values were identical on both CLIs, and a hand-built unembedded Czech Type 0 font rendered the same on both.
+- Live app: 3 new UI ids, `key` modifiers as an object: see `live-app.md`, "0.23.2 changes".
+- Corrected the same day (already true on 0.23.1): `ocr_status` and `text_word_count` shapes, OCR `auto` erroring, `bookmark_from_text_styles` levels, `doc_set_info` lower-case keys, `text_script` letters, `doc_print marks` list.

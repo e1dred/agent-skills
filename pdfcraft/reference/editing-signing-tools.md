@@ -41,7 +41,8 @@ returned real data; tools that could not be exercised are listed at the end with
   `text_fonts {page}`, `text_edit_layout {paragraph, text}` (measures a draft before committing): read-ok.
 - `text_edit {page, line:2, text:"Invoice total 9999"}` rewrites a line of the original text (re-read after save).
 - `text_script {page, paragraph, range:[40,44], script:"superscript"}` turns characters into super/subscript.
-  Digits work (`¹²⁰⁰`); **letters fail** — the bundled fallback font has no superscript letters.
+  Digits work (`¹²⁰⁰`) and so do lower-case letters the fallback font covers (`exp` → `ᴱˣᵖ`, survives save); some
+  capitals are missing (`I`, U+1D35) and the tool refuses: check the characters first.
 - `text_font_files {directories:["."]}` finds font files, but **only inside `--root`** ("outside the allowed directory"):
   copy the TTF into the root. `text_font_import {path:"MyFont.ttf"}` then embeds it (`text_fonts` shows `PCFull0`).
 
@@ -51,11 +52,12 @@ returned real data; tools that could not be exercised are listed at the end with
   `bookmark_export {doc}` returns the tree as JSON (`{bookmarks:[{title,page,open,view}]}`), and
   `bookmark_import {file:"bm.json"}` (or `bookmarks:[…]` inline; `replace`, `parent`, `position`) loads that shape back (0 → 2).
 - `bookmark_from_structure` builds bookmarks from tagged **H/H1–H6** headings (autotag output is paragraphs only:
-  retag a `P` to `H1` first); `bookmark_from_text_styles {levels:"Helvetica 12"}` builds them from a text style.
+  retag a `P` to `H1` first); `bookmark_from_text_styles {levels:[{font:"Helvetica",size:18}]}` builds them from text styles
+  (one `{font,size[,bold,italic]}` per level; a string is refused).
 - `links_from_urls` turns typed URLs into links (0 → 2); `links_remove` deletes them (2 → 0).
 - `action_list` names the built-in actions (Prepare for Distribution, Optimize Scanned Documents, Add Page Numbers,
   Mark as Confidential, Sanitize Documents); `action_run {action, paths, folder}` runs one over files into a folder.
-- `command_list` lists the app's UI command registry (212 ids, the same ids as `ui commands` in the live app);
+- `command_list` lists the app's UI command registry (237 ids on 0.23.2, was 212; the live app's `ui commands` count is in `live-app.md`);
   `command_run {id:"page.rotate", params:{degrees:90}}` runs one headless (page 612×792 → 792×612);
   `command_batch {steps:[…]}` runs several (`completed`/`failed` counts).
 - `js_set_document_script {name:"Helpers", script}` adds a document-level script; `js_document_scripts` lists them.
@@ -97,5 +99,5 @@ returned real data; tools that could not be exercised are listed at the end with
 
 - `layer_set` — needs a PDF with optional-content layers ("the document has no layers").
 - `xfa_to_static` — needs an XFA form. `link_open` — needs a GoToR (other-file) link; `link_add` makes only URL and GoTo links.
-- `ocr_recognize_files` — OCR models not installed (`ocr_status` → `available:false`).
+- `ocr_recognize_files` — not run; the ocrs models are absent from a hand-extracted CLI (use `engine:"tesseract"`).
 - `model_add` / `model_render` (new in 0.18.2, 3D annotations) — need a `.u3d` or `.prc` model.

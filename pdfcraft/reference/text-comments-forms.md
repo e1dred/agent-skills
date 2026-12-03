@@ -8,7 +8,8 @@ Part of the pdfcraft skill. The short front page is `../SKILL.md`; the sections 
 - `text_extract {"doc":1,"pages":[2,3]}` — per-page text in-session; `rect` narrows to a rectangle.
 - `text_find {"doc":1,"query":"total due"}` → `{count:1, matches:[{page:2, rects:[[x0,y0,x1,y1]], text:"total due"}]}`
   (page is 1-based; rects feed comments/redaction).
-- `text_word_count {"doc":1}` → per page `{characters, characters_without_spaces, words}`; verified pages 1–3:
+- `text_word_count {"doc":1}` → per page `{page, counts:{characters, characters_without_spaces, words}}` plus `total` and
+  `pages_without_text`; verified pages 1–3:
   0 / 12 / 5 words on a 3-page sample (the first page held only a heading).
 
 ## Comments and bookmarks
@@ -27,7 +28,8 @@ Every comment tool takes `doc`, `page` and the **1-based `index` from `comment_l
 - `comment_reply {"text":"thanks, fixed"}` → replies `[]` → `[{contents:'thanks, fixed', type:'Text'}]`.
 - `comment_set_status {"status":"completed"}` → status null → 'Completed' (stored capitalised).
 - `comment_mark {"marked":true}` → marked false → true; `comment_lock {"locked":true}` → locked false → true.
-- `comment_delete {}` → `comment_list` count 1 → 0 (removes the thread).
+- `comment_delete {}` → `comment_list` count 1 → 0 (removes the thread). A **locked** comment is refused ("the comment is
+  locked"): unlock it first.
 - `comments_summarize {"doc":1,"out":"comments.md"}` → a one-page summary of the comments (915 bytes).
 - `comment_image_preview` refuses ("choose an image signature or initials") unless the comment is an image signature.
 - `comments_hide {"hidden":true}` returns `{hidden:true}`, but `comment_list` has no hidden field — the change cannot be read back.

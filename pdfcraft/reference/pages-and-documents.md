@@ -18,7 +18,7 @@ JSON document (`{ok, steps:[{step,tool,status,result}]}`). The session holds one
 ```
 
 Verified results: `text_find` count 1 on page 2; `comment_add` made 1 annotation; `bookmark_add` 1 bookmark;
-`doc_set_info {"key":"Title"}` set the saved file's title (`"title"` is ignored — keys are case-sensitive);
+`doc_set_info {"key":"Title"}` set the saved file's title (`"title"` becomes a custom property instead — keys are case-sensitive);
 `doc_save` wrote 18,213 bytes; `info` of the result: annotations 1, bookmarks 1.
 
 - `doc_open {"path"}` returns `{doc, pages, editable, encrypted, path,…}`; `doc_info {"doc":1}` adds fields, fonts,
@@ -102,7 +102,8 @@ Rotation has no field in `info`: verify by rendering — A4 at 50 dpi is 414×58
 
 - `link_add {"doc":1,"page":1,"rect":[50,600,150,620],"url":"https://example.com"}` → `link_list` 0 → 1 link.
   Address links by the `index` from `link_list`: `link_edit {"page":1,"index":2,"url":…}` changed example.net →
-  example.org; `link_delete {"page":1,"index":1}` → 2 → 1 links.
+  example.org; `link_delete {"page":1,"index":1}` → 2 → 1 links. The indexes need not start at 1 (another annotation
+  on the page shifts them; `index 1` is then refused): re-read `link_list` after every add or delete.
 - `attachment_add {"doc":1,"path":"stamp.png","name":"stamp.png"}` → attachments `[{name,size:296}]`;
   `attachment_delete {"name":"stamp.png"}` → `[]`.
 - `measure_info {"doc":1,"page":1,"points":[[50,50],[250,50]],"type":"distance"}` → `{label:'2.78 in',
@@ -113,8 +114,8 @@ Rotation has no field in `info`: verify by rendering — A4 at 50 dpi is 414×58
   icon:'error'}],…}` — this is Acrobat JavaScript, not page script.
 - `doc_bates_multi {"files":[{"input":…,"output":…},…],"prefix":"ABC-","start_number":1,"digits":4}` numbers one
   continuous sequence across files (3-page file ends ABC-0001; the next starts ABC-0004). `dry_run` first returns the ranges.
-- `ocr_status` → `{available:false, search_dirs:[…]}` and `ocr_recognize` refuses ("the text recognition models are
-  not installed"); OCR is unusable on this machine.
+- `ocr_status` → `{available, engines:[{id:"ocrs",available:false,…},{id:"tesseract",available:true,path,version}],
+  languages, search_dirs}`. OCR works with `engine:"tesseract"`; the default ocrs engine errors without its models.
 
 ## Metadata, batch and checks
 

@@ -1,8 +1,8 @@
-# PdfCraft command catalogue (0.23.1)
+# PdfCraft command catalogue (0.23.2)
 
 Built 2026-11-06 from the skill's own text (SKILL.md, reference/ and tools/); no command was run and nothing was re-tested. Ids come from `pdfcraft-cli` 0.19.0 (195 ids); the skill's version label: last tested on PdfCraft 0.19.0; evidence sections cite 0.18.1-0.19.0.
 Status: **V** verified - the hit is under a heading naming verification or records an observed result (arrow, before/after, read-back, checked file, confirmed); **d** documented - named with parameters or usage, no recorded evidence; **n** named only - a bare list or command index; **s** skipped on purpose - the skill says skipped/not run/not tested/not exercised; **x** known no-op, broken or refused - the line says so; **V+** verified, but another line records a limit (refused or skipped in some state or version); the note quotes both. When a command has verified evidence anywhere, it counts as verified: a refusal or skip recorded elsewhere usually names a precondition or an older round.
-Counts: V 166, V+ 3, d 7, n 2, s 16, x 1 (0.19.0 tools); plus (0.23.1 added no tools; the 22 new live UI ids are in `live-app.md`) 13 tools new in 0.21.0: V 12, d 1, and 8 new in 0.22.0: V 7, d 1 (tables at the end).
+Counts: V 166, V+ 3, d 7, n 2, s 16, x 1 (0.19.0 tools); plus (0.23.1 and 0.23.2 added no tools; 2026-12-02 the 217 names here were matched 1:1 against `pdfcraft-cli tools` 0.23.2; new live UI ids are in `live-app.md`) 13 tools new in 0.21.0: V 12, d 1, and 8 new in 0.22.0: V 7, d 1 (tables at the end).
 These tool names have no dot; they are grouped by the part before the first underscore (the one without an underscore is in `other`).
 
 ## accessibility (18)
@@ -253,7 +253,7 @@ These tool names have no dot; they are grouped by the part before the first unde
 | `ocr_recognize` | V | reference/pages-and-documents.md#Links, attachments, measu…: …:[…]}` and `ocr_recognize` refuses ("the te… |
 | `ocr_recognize_files` | s | reference/editing-signing-tools.md#Not exercised (reason): - `ocr_recognize_files` — OCR models not inst… |
 | `ocr_review_apply` | V | reference/newer-commands.md#0.19.0 (checked 2026-11-06): - `ocr_review_apply {"doc":1,"review":1,"correc… |
-| `ocr_status` | V | reference/editing-signing-tools.md#Not exercised (reason): …installed (`ocr_status` → `available:false`). |
+| `ocr_status` | V | reference/editing-signing-tools.md#Not exercised (reason): …not run: ocrs models absent from a hand-extracted CLI. |
 | `ocr_words` | V | reference/newer-commands.md#0.19.0 (checked 2026-11-06): - `ocr_words {"doc":1,"engine":"tesseract","ret… |
 
 ## other (1)

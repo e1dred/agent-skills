@@ -1,6 +1,6 @@
 # PdfCraft reference: the live app (control channel)
 
-Part of the pdfcraft skill. The short front page is `../SKILL.md`. Verified 2026-11-04 on **PdfCraft 0.18.2** and re-checked 2026-12-01 on **0.23.1** (see "0.23.1 changes" at the end), with the
+Part of the pdfcraft skill. The short front page is `../SKILL.md`. Verified 2026-11-04 on **PdfCraft 0.18.2** and re-checked 2026-12-01 on **0.23.1** and 2026-12-02 on **0.23.2** (see the change sections at the end), with the
 app running on a private headless display (see "Running the app where the user cannot see it").
 
 ## Connecting
@@ -13,10 +13,10 @@ app running on a private headless display (see "Running the app where the user c
   - `state`: JSON of the window: `active` document (page, fit, layout, zoom, selection, find), `documents`, `dialog`,
     `notice`, `theme`, panels, `quick_tool`, `pending_opens`, `window`. `inspect [query=TEXT]`: widgets with ids, roles,
     labels and rects (176 on the start screen).
-  - `command id=<ui id>` runs one of the **235 UI command ids** (213 in 0.18.2) listed by `commands` (id, label, menu, shortcut, enabled).
+  - `command id=<ui id>` runs one of the **238 UI command ids** on 0.23.2 (235 in 0.23.1, 213 in 0.18.2) listed by `commands` (id, label, menu, shortcut, enabled).
     These are not the 189 engine tools; headless, the same registry is `command_list`/`command_run`.
   - `open path=/abs/file.pdf` opens a file **without a file chooser** — use it instead of `file.open`.
-  - `set key=theme value=light|dark|system` (lowercase). `key key=F modifiers=ctrl` (egui key names; `Ctrl+F` is
+  - `set key=theme value=light|dark|system` (lowercase). `key key=F 'modifiers={"ctrl":true}'` (an object on 0.23.2; `modifiers=ctrl` is refused; egui key names; `Ctrl+F` is
     refused as a key name). `click id=<widget id>` or `x= y=` — a `label=` must match exactly; get ids from
     `inspect query=Find`. `drag from=[x,y] to=[x,y]` (points), `resize width= height=` (320–8192), `type text=` needs a
     focused field. `screenshot --out x.png`.
@@ -103,3 +103,34 @@ Skipped on purpose: print, quit, help/website links, and the chooser commands ab
 - **Not verified live:** where the Custom reading colours editor sits (`a11y.reading_options` opens Document Properties > Advanced with no
   colour controls; the config has an empty `[view.reading_colors]`), a drawn or typed signature on a rotated page (the lock prompt blocked the save).
 - **MCP:** `pdfcraft-cli mcp` answers protocol 2025-06-18 with 217 tools; `doc_open`, `doc_info`, `text_extract`, `doc_close` returned correct content.
+
+## 0.23.2 changes (checked 2026-12-02 on a private mutter display, invented PDF, by DeepSeek sessions; screenshots looked at here)
+
+- **3 new UI command ids, none removed (235 → 238):** `view.rulers` (View › Rulers, Ctrl+R; rulers along the top and left edges),
+  `view.full_screen_with_menu_bar` (F11; full screen that keeps the menu bar, tools and page layout), `optimize.audit` (Audit space
+  usage…). All three ran with before/after reads. Control methods unchanged; `drag` is still gone.
+- **`key` modifiers are a JSON object:** `key key=R 'modifiers={"ctrl":true}'`; `modifiers=ctrl` answers "modifiers must be an object".
+- **`ui screenshot` still times out** (30 s). `import -window <id>` works, but the frame can be **stale**: send a control `move` first.
+- **Input only through the control channel:** XTest/Xlib clicks do not reach the app on the private display, so Preferences (its own
+  X11 window, invisible to `inspect`) cannot be operated; close it with `WM_DELETE_WINDOW`. The 110 %/115 % Interface sizes were not seen.
+- **`ui type` is lost when another field has focus** (e.g. the Find bar). Recipe: `edit.text` → control click on the page → `inspect`
+  shows the `MultilineTextInput` with `focused: true` → `type` → Done → `file.save`.
+- **Release items seen live:** Greek and Cyrillic Add Text drew and saved with the bundled Inter (headless `text` read them back);
+  choosing a document font that cannot encode them keeps the draft editable; clicking the current All tools tab brings a closed
+  Tools panel back. No page-size label widget was found.
+- **Forms:** click a field, type, click the next, type, Tab to a third, type, `file.save`: all three values were in the saved file.
+- **Stamp on a zoomed, offset page** (200 %, page top off-screen): the stamp is centred on the clicked point (saved `/Rect` checked
+  with qpdf). `comment_list` gives annotation rects top-down (y = page height − y), so compare with `/Rect`, not with it.
+- **Compress a PDF › Audit space usage** opens the Space Audit dialog (`state.dialog` = `space-audit`).
+- **Signature lock prompt answers a control click now** (coordinate click on "Lock and save"; 0.23.1 ignored it). The locked signature
+  sits upright for the reader on a rotated page. Fill & Sign **prefills the signer name with the OS login name**: clear the field
+  before typing, or the login name ends up in the signature. `state.dialog` still reports `null` for Create signature and the lock prompt.
+- **`quit` stops the app now** (`quitting: true`, port freed at once).
+- **The window does not repaint after control-driven changes** (open, tab switch, most commands) until an input event arrives;
+  send `move` or `wheel` before every capture, and trust `state` over a screenshot.
+- **`pick`** answers a pending native chooser: exactly one of `files`, `folder`, `save`, `cancel`; with none pending `pick cancel=true`
+  answers `{"answered":"next"}` and changes nothing. Not tried against a real chooser.
+- **Not reproduced:** selection actions staying after Highlight (the toolbar vanished within 0.3 s, twice); drag-selecting OCR words
+  (press `click hold=true` + `move` + `release` selected nothing, even on normal text; double-click selects a word on normal text only);
+  Bengali Add Text (only variable Noto Sans Bengali installed); the Custom reading colours editor (Preferences cannot be operated).
+  Add Text's font picker is now a dropdown whose search box ignored control clicks and typing.
