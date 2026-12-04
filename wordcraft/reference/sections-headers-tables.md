@@ -30,7 +30,7 @@ Result: page 1 "Head1…Foot1", page 2 "Head2…Foot2", and a THIRD section adde
 (`inspect` section props: `headers.default` / `footers.default` ids `[(1,2),(3,4),(3,4)]`). Rules learnt by failing first:
 - Run `layout.linkToPrevious` (once; twice gave the same result, reply `{"linked":true}`) with the caret in the new section BEFORE
   `insert.createHeader`; without it the new section shares section 1's header and your text lands in it ("H1H2" on every page).
-- Do NOT pass `"page"` to `insert.createHeader`/`createFooter`; the default is the caret's section.
+- Omit `"page"` on `insert.createHeader`/`createFooter` to work on the caret's section; `page` (0-based) picks the header or footer a given page shows (re-checked on 0.20.0: `insert.createFooter {"page":1}` after `layout.differentFirstPage` left page 1 blank).
 - `insert.header {"text"}` alone in section 2 REPLACES the shared header for all sections (every page showed "H2").
 - `insert.closeHeader` after each header/footer; verify with `pdftotext -f N -l N`.
 

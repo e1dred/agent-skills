@@ -9,7 +9,7 @@ description: Use when writing, formatting or converting Word documents (.docx), 
 
 **Start of a session:** run `../check-versions.sh` (read-only; app vs CLI versions, ONLYOFFICE flatpak updates; only present in a full clone of the repo, otherwise compare `wordcraft-cli --version` with the app's version in its About box or on its releases page by hand; `--version` on an AppImage can open the app). A CLI older than its app has caused real failures. In a full clone, `../coverage.sh` shows how much of the app this skill names.
 
-Field notes from real tasks, last tested on **WordCraft 0.19.1** (Linux AppImage). If `wordcraft-cli --version`
+Field notes from real tasks, last tested on **WordCraft 0.20.0** (Linux AppImage). If `wordcraft-cli --version`
 reports something newer, treat anything in this skill as "probably still true" and re-check it before relying on it.
 
 ## Updating this skill
@@ -37,14 +37,20 @@ Unverified hints from the docs: CharProps has a `link` field (URL or `#bookmark`
   Launching from the desktop menu does NOT enable it — add `--control PORT` to the launcher's `Exec=` line
   (app updates may reset the launcher). Only one window can own the port; a second instance gets none.
 - **Key:** the app writes a key to `<settings>/control-key.<instance>` (e.g. `~/.config/wordcraft/control-key.local-PORT`
-  on Linux); `wordcraft-cli mcp --connect 127.0.0.1:PORT` finds it by itself. Requests without it get `unauthorized`.
-- **MCP:** `claude mcp add wordcraft -- wordcraft-cli mcp --connect 127.0.0.1:PORT` (live) or
-  `... -- wordcraft-cli mcp --automation-read-root DIR --automation-write-root DIR` (headless, confined).
-  In bridge mode the root flags are rejected: a running app's file access is not confined.
-- **No MCP tools in the session?** `python3 tools/wcmcp.py` talks to the live window directly:
+  on Linux AppImage builds). Since 0.20.0 every connection must start with `{"method":"auth","params":{"token":KEY}}`;
+  anything else gets `authentication required` and the connection is closed (idle connections close after 30 s).
+- **The CLI bridge is gone in 0.20.0:** `wordcraft-cli mcp --connect` is refused (storytold/wordcraft#3695, #5819), and a
+  0.19.1 CLI connects but cannot sign in. The upstream fix is storytold/wordcraft#8415 (plain `wordcraft-cli mcp` reaching the
+  open window through the ArtCraft Launcher's agents switch); until it ships, use this skill's own server.
+- **MCP, live:** `claude mcp add wordcraft -e WORDCRAFT_PORT=PORT -- python3 -I <skill>/tools/wordcraft_live_mcp.py`
+  (Python standard library only; speaks the control protocol, re-reads the key on every connection, does not resend an
+  edit whose reply was lost). Same 18 tool names as the CLI's server, plus `screenshot`, `click`, `key`, `ui_inspect`.
+- **MCP, headless:** `claude mcp add wordcraft-files -- wordcraft-cli mcp --automation-read-root DIR --automation-write-root DIR`
+  (0.20.0 requires both roots; the same folder may be both).
+- **No MCP tools in the session?** `python3 tools/wcmcp.py` calls the same live tools from the shell:
   `WORDCRAFT_PORT=PORT python3 -I tools/wcmcp.py '[["get_text",{}],["ui_inspect",{}]]'` (set `LIM=` for longer output).
-  Bridge tools: list_commands, execute, batch, new_document, open_document, save_document, type_text,
-  select_text, get_text, inspect_document, render_page, parity, screenshot, click, key, ui_inspect.
+  Tools: list_commands, execute, batch, insert_table, new_document, open_document, save_document, type_text, select_text,
+  get_text, inspect_document, render_page, list_documents, parity, screenshot, click, key, ui_inspect (`full:true` for all).
 
 ## Where things are
 
@@ -52,20 +58,20 @@ Read the file that matches the task; each lists the sections it holds. Use `grep
 
 | File in `reference/` | Read it for | Sections |
 |---|---|---|
-| `live-editing.md` | Live editing through the control server or MCP bridge: connecting, typing, selecting, screenshots, what not to do to the user's open document | Live mode, verified |
+| `live-editing.md` | Live editing through the control server and the skill's live MCP server: connecting, typing, selecting, screenshots, what not to do to the user's open document | Live mode, verified |
 | `existing-documents.md` | Opening, comparing, templating and reformatting documents that already exist (résumés, review comments, template files) | Opening real résumés; Document comparison; Templates; Reformatting a real document with review comments |
 | `mail-merge-citations.md` | Mail merge, citations, bibliography and cross-references | Mail merge; Citations, bibliography, cross-references |
 | `sections-headers-tables.md` | Headers and footers per section, section breaks and orientation, designed table layouts, tables in depth, outline view, pictures and shapes | Headers and footers per section; Tables in depth, outline view, building blocks, pictures and shapes; Sections; Table layouts for designed pages |
 | `formatting-and-editing.md` | Paragraph, character and style formatting, lists, TOC and index, tracked changes, accessibility checker, ink, content controls | Accessibility checker; Paragraph formatting, lists and editing commands; Next-tier workflows; Styles management, index and TOC, equations, tracked changes in depth; Character effects, paragraph helpers, find, content controls, files and labels; Ink |
 | `document-formats.md` | Ready-made document styles and formats built with the builders in ../styles: eight styles, manuscript, screenplay, stage play, policy manual, whole novel | Document styles; Manuscript format for publishers; Screenplay format; Policy manual with a TOC, callouts, matrix and tracked-change log; A whole public-domain novel as a manuscript; A verse play from an ebook HTML |
 | `command-reference.md` | Property names and the verified command list, plus the sweep of every remaining command id; look up exact parameters here | Newer commands; Property names; Commands; Sweep of every remaining command id on a blank document; Verified in detail, WordCraft phase 2; Verified in detail, WordCraft phase 2, second pass; Verified in detail, WordCraft phase 2, third pass; Verified in detail, WordCraft table of authorities update; Verified in detail, WordCraft phase 2, fourth pass; Checked, no effect in this version; Verified in detail, WordCraft printing; Verified in detail, WordCraft windows and fonts; Verified in detail, the last four WordCraft ids |
-| `command-catalogue.md` | The status of every id in one place (656, by family): verified, verified with a limit, documented, skipped or broken, and where the skill records it | — |
+| `command-catalogue.md` | The status of every id in one place (679, by family): verified, verified with a limit, documented, skipped or broken, and where the skill records it | — |
 | `log.md` | Dated log of what was tested when | Log |
 
 ## Choosing live vs headless
 
-- **Live** (user watches): bridge MCP / `python3 tools/wcmcp.py`. Check `ui_inspect` first: `title`, `dirty`.
-  Never replace or close a document with unsaved changes (`file.close` without `force` refuses; keep it that way).
+- **Live** (user watches): `tools/wordcraft_live_mcp.py` as the MCP server, or `python3 tools/wcmcp.py`. Check `ui_inspect` first: `title`, `dirty`.
+  Never replace or close a document with unsaved changes (`file.close` without `save` or `force` refuses; keep it that way).
 - **Headless** (build, then show): `wordcraft-cli run --script s.json` → `render` pages → look → fix.
   Safer for big rebuilds; open the result for the user afterwards (launch the app with the file).
 - Editing a file that is open in a window: edit the file on disk, then tell the user to close the window
@@ -83,7 +89,8 @@ wordcraft-cli info f.docx         # pages, words, paragraphs, properties
 wordcraft-cli text f.docx
 wordcraft-cli render f.docx out.png --page N --scale S
 wordcraft-cli convert in.docx out.pdf
-wordcraft-cli commands [--json]   # ~670 commands; --json gives each command's params string
+wordcraft-cli commands [--json]   # 679 commands (0.20.0); --json gives each command's params string
+wordcraft-cli validate f.docx [--json]   # 0.20.0+: structural check; exit 0 pass, 1 fail, 2 incomplete, 3 usage/IO
 ```
 Script commands are `{"command": id, "params": {...}}` or a bare id string. Relative paths in the script's
 `save` list resolve against the script's folder, but paths inside command params resolve against the working
@@ -105,12 +112,13 @@ folder (per docs/mcp.md) — use absolute paths. A failing script command stops 
 - A table inserted inside a column layout keeps full-page-width columns and runs past the column; set widths.
 - **`edit.replaceAll` ignores case by default and does not keep it:** "colour"→"color" also turned "Colour" into
   "color". Use `"matchCase":true` and one call per capitalisation.
-- With tracked changes on, `inspect`/`text` show deleted text too ("graygrey"): runs carry `ins`/`del` ids.
+- With tracked changes on, `inspect` shows deleted text too ("graygrey"): runs carry `ins`/`del` ids. CLI `text` prints
+  only the accepted text ("gray").
 - Script failure message names the command index and the bad variant ("unknown variant `exact`, expected one of …"):
   read it, the allowed values are listed. Nothing is saved when a script command fails.
 - `inspect` shows a page-number field's cached text ("Page 1 of 1" in a 2-page document); `render` shows the
   real numbers. Check page numbers by rendering, not with `inspect`.
-- Different headers per section: SOLVED, see "Headers and footers per section" in `reference/sections-headers-tables.md`. The earlier failures came from passing `page` to `insert.createHeader` and from the call order.
+- Different headers per section: SOLVED, see "Headers and footers per section" in `reference/sections-headers-tables.md`. The earlier failures came from the call order. Omit `page` for the caret's section; `page` (0-based) picks the slot a given page shows, e.g. `insert.createFooter {"page":1}` after `layout.differentFirstPage`.
 - **A new paragraph inherits the previous paragraph's formatting** (indents, spacing, alignment, line spacing came along: a
   "Spaced" paragraph typed after a hanging-indent one still had the hanging indent). Set every property you care about on each
   paragraph, or call `para.reset` first.
@@ -118,7 +126,17 @@ folder (per docs/mcp.md) — use absolute paths. A failing script command stops 
   multi-word lines were left alone. `tools.autocorrect {"enabled":false}` as the first command keeps your text as typed.
 - **`\n` in `text.insert` does not start a paragraph** — "Line A\nLine B" stays one paragraph with a line break.
 - `--print` output from `run` shows each command's result; without it failures are easy to miss.
-- **Only the first `--save` on a `run --file` line is written** (0.18.1, no error shown): save the .docx, then `convert` it to PDF.
+- **Repeated `--save` (0.20.0+):** every `--save` is written in order, after a script's own `save` list. CLIs before 0.20.0
+  wrote only the first one, with no error.
+- **`file.save {"path":P,"copy":true}` before 0.20.0 was a Save As:** the old CLI ignored `copy`, so the document moved to P
+  and later saves went there. 0.20.0 writes a real copy (the document keeps its file); `copy` needs `path` and refuses `password`.
+- **`edit.replaceAll` curls typed quotes (0.20.0+)** when AutoFormat's smart quotes are on: `"Example"` → “Example”;
+  apostrophes follow the character before them (after a letter ’, after a space ‘). `regex:true`, `special:false`,
+  `^034`/`^039` keep them straight.
+- **`edit.paste` with a copied table and the caret in a table cell inserts the rows (0.20.0+);** use
+  `edit.pasteNestedTable` for a table inside the cell (it keeps its full width and can overflow the cell: set widths).
+- **`para.lineSpacing` takes `{"value":N}` (multiple), `{"atLeast":pt}` or `{"exactly":pt}`.** `{"rule":"exact","value":12}`
+  is accepted without error and sets 12× line spacing (`rule` is ignored).
 - Right tab must sit at the text width: page width − left − right margin (612 − 2×43.2 = 525.6 → use 525).
 
 ## Verify before reporting

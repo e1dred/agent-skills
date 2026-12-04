@@ -1,58 +1,64 @@
-"""Call WordCraft MCP bridge tools on the live app from the shell, when the MCP tools aren't loaded.
+#!/usr/bin/env python3
+"""Call the WordCraft live-MCP tools from the shell (no wordcraft-cli subprocess).
 
-    WORDCRAFT_PORT=7981 python3 -I wcmcp.py '[["ui_inspect",{}],["get_text",{}]]'
+    WORDCRAFT_PORT=47822 IMGDIR=DIR python3 -I wcmcp.py '[["ui_inspect",{}],["get_text",{}]]'
 
-Environment: WORDCRAFT_PORT (default 7981), WORDCRAFT_CLI (default: wordcraft-cli on PATH),
-LIM (characters of each result to print, default 4000), IMGDIR (folder where image results such as
-`screenshot` / `render_page` are saved as img_N.png; default: the current folder). The app must run with `--control PORT`.
-Can also be imported: `from wcmcp import tool` after setting the environment.
+Environment: WORDCRAFT_PORT (default 47822), WORDCRAFT_KEY_FILE (default: the app's
+control-key file for that port), WORDCRAFT_HOST (only 127.0.0.1 is accepted),
+LIM (characters of each text result to print, default 4000),
+IMGDIR (folder where image results such as `screenshot` / `render_page` are saved as
+img_N.png; default: the current folder).
+
+The tools and their arguments are the ones in wordcraft_live_mcp.py; the app must be
+running with `--control PORT`.
 """
-import base64, json, os, shutil, subprocess, sys
+import base64
+import json
+import os
+import sys
 
-CLI = os.environ.get("WORDCRAFT_CLI") or shutil.which("wordcraft-cli") or os.path.expanduser("~/AppImages/wordcraft-cli")
-PORT = os.environ.get("WORDCRAFT_PORT", "7981")
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import wordcraft_live_mcp as live  # noqa: E402
 
-p = subprocess.Popen([CLI, "mcp", "--connect", f"127.0.0.1:{PORT}"],
-                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
-n = [0]
-IMG = [0]
 
-def rpc(method, params):
-    n[0] += 1
-    p.stdin.write(json.dumps({"jsonrpc": "2.0", "id": n[0], "method": method, "params": params}) + "\n")
-    p.stdin.flush()
-    while True:
-        line = p.stdout.readline()
-        if not line:
-            sys.exit(f"wordcraft-cli exited (is WordCraft running with --control {PORT}?)")
-        m = json.loads(line)
-        if m.get("id") == n[0]:
-            return m
+def main(argv):
+    if len(argv) < 2:
+        sys.exit("usage: wcmcp.py '<json list of [tool, args]>'")
+    try:
+        calls = json.loads(argv[1])
+    except ValueError as e:
+        sys.exit("bad JSON call list: %s" % e)
+    if not isinstance(calls, list):
+        sys.exit("the call list must be a JSON array of [tool, args]")
+    limit = int(os.environ.get("LIM", "4000"))
+    img_dir = os.environ.get("IMGDIR", ".")
+    image_number = [0]
 
-rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "wcmcp", "version": "1"}})
-p.stdin.write(json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}) + "\n")
-p.stdin.flush()
+    for item in calls:
+        if not isinstance(item, list) or not item:
+            print("[?] ERROR: each call must be [tool, args]")
+            continue
+        name = item[0]
+        args = item[1] if len(item) > 1 else {}
+        result = live.call_tool(name, args)
+        parts = []
+        for content in result.get("content", []):
+            if content.get("type") == "image" and content.get("data"):
+                image_number[0] += 1
+                path = os.path.join(img_dir, "img_%d.png" % image_number[0])
+                with open(path, "wb") as f:
+                    f.write(base64.b64decode(content["data"]))
+                parts.append("<image saved to %s>" % path)
+            else:
+                parts.append(content.get("text", "<%s>" % content.get("type")))
+        text = "\n".join(parts)
+        if result.get("isError"):
+            text = "ERROR: " + (text or "tool failed")
+        print("[%s] %s" % (name, text[:limit]))
+    live.CLIENT.close()
 
-def tool(name, args=None):
-    r = rpc("tools/call", {"name": name, "arguments": args or {}})
-    res = r.get("result", {})
-    parts = []
-    for c in res.get("content", []):
-        if c.get("type") == "image" and c.get("data"):
-            IMG[0] += 1
-            path = os.path.join(os.environ.get("IMGDIR", "."), f"img_{IMG[0]}.png")
-            with open(path, "wb") as f:
-                f.write(base64.b64decode(c["data"]))
-            parts.append(f"<image saved to {path}>")
-        else:
-            parts.append(c.get("text", "<%s>" % c.get("type")))
-    t = "\n".join(parts)
-    if r.get("error") or res.get("isError"):
-        t = "ERROR: " + (t or json.dumps(r.get("error")))
-    return t
 
 if __name__ == "__main__":
-    lim = int(os.environ.get("LIM", "4000"))
-    for name, args in json.loads(sys.argv[1]):
-        print(f"[{name}]", tool(name, args)[:lim])
-    p.stdin.close()
+    main(sys.argv)
