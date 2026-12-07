@@ -46,3 +46,12 @@ differing; the inspect JSON differs only by the new `maintainPitch` field on eve
 - **`media.relink`** now refuses when a Script take uses the item ("Script marks require review…"); `confirmScriptSameFootage:true` relinks (`{relinked,needsReview,remaining}`). **`source.open`** accepts `focus:bool` (UI-only, not observable headless).
 - Odd: `transcript.inspect` gave identical output for `paragraphGapSeconds` 0.5 and 3.0 in the test setup; `graphics.list` localBounds stayed stale after `graphics.set`.
 - Full ids, all run on 0.21.0: `script.create` `script.importText` `script.inspect` `script.editLine` `script.splitLine` `script.mergeWithPrevious` `script.insertLine` `script.deleteLine` `script.pasteText` `script.copySection` `script.pasteSection` `script.addSlate` `script.deleteSlate` `script.shiftSlate` `script.addTake` `script.deleteTake` `script.moveTake` `script.rebindTake` `script.moveThumbnail` `script.setThumbnailTime` `script.setCoverage` `script.setTakeStyle` `script.setLabel` `script.addMark` `script.setMarkTime` `script.moveMark` `script.deleteMark` `script.cueMark` `script.cueLine`.
+
+## 0.21.1 (checked 2026-12-07, from 0.21.0)
+
+Still **748 commands**, no parameter text changed; headless only. One fix: a project file copied away from its media now finds it.
+
+- The project stores the media path relative to itself and now also the absolute location (`saved_media_paths`). A project copied alone to another folder shows `media.status` "online" in 0.21.1 and "missing" in 0.21.0.
+- The relative path is tried first and **uses whatever file is there**, even if size and fingerprint differ, with no warning.
+- The setting is `prefs.get {"key":"media.findMedia"}` → `relativeFirst` (or `savedLocationFirst`). A headless `prefs.set` did not persist and did not change which file was found.
+- 0.21.0 opens a 0.21.1 project, but saving it there drops the saved locations. A 0.21.1 save rewrites the relative path to the file it actually found.

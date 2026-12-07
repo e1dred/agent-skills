@@ -13,8 +13,9 @@
   alignDashes?, startArrow?, endArrow?, arrowAlign?, profile?}` (`width`/`dashes` are refused;
   arrow scale is `arrowScale` in `stroke.setAdvanced`),
   `stroke.setAdvanced`, `stroke.widthProfile.list → {current, profiles}`, `stroke.widthPoint.set`,
-  `.copy`, `.remove`, `stroke.widthProfile.set` — the width-point commands need a width profile
-  and a variable-width stroke, which this round did not build.
+  `.copy`, `.remove`, `stroke.widthProfile.set` — build a variable-width stroke
+  with `stroke.widthProfile.set {"ids":[2],"points":[[0,0.2,0.2],[0.5,1,1],[1,0.2,0.2]]}`, then `stroke.widthProfile.add {"name"}`
+  saves it (`.move`, `.rename` from 0.25.3). Headless `run` keeps no preferences, so saved profiles last only for that run.
 
 ## Appearance stack
 

@@ -240,3 +240,26 @@ text or paint change.
 - **Export:** very large rasters are scaled down with a warning instead of dropped; dash patterns longer than six lengths are written as filled outlines in `.ai` editing data, with a warning. See `import-export.md`.
 - **Live app:** the Gap Options preview error goes to the status bar; `answer_dialog` with `set` and `action` in one call works but reports a false "no hosted dialog is open"; Ctrl+0 fits the artboard; zoom ids keep the view center. See `cli.md`.
 - No difference found for thin-stroke miters, gradient-mesh PDF joins, story-text variable bindings or normal dash patterns. Layered TIFF import, wheel zoom and panel docking were not tested (no layered TIFF fixture; the control channel has no wheel or drag).
+
+## 0.25.3 (checked 2026-12-07, from 0.25.2)
+**1686 ids**: 45 added, 0 removed, 100 with changed parameter text. The scripted regression differed only in timestamps, version strings and one real change: stars are now saved as live shapes (`live: {shape:"star", points, r1, r2, xf}`).
+
+### Changed behaviour (old vs new)
+- **DWG:** `document.exportDxf {"format":"dwg"}` now writes a real DWG. 0.25.2 ignored `format` and **wrote DXF text into the `.dwg` file**: check old output for the `AC10..` magic. `document.export` and `convert` write `.dwg` and `.pct`; `exportDxf` takes `groupBlocks`.
+- **WebP** now embeds a color profile by default (larger file); `{"embedIcc":false}` gives the old size.
+- `document.export` takes `svg:{"units":"mm"|"px"}`. `file.new` takes `presetCategory` and refuses fractional `artboards`.
+- `file.print` takes `maxPages`: a job with more pages returns its count and writes no file.
+- New keys: `onLayer` on `shape.*` and `path.create`, `parent` on `text.create`, `fine` on nudge, `style` on `object.vectorHalftone`, `points`/`ratio` on `object.setLiveShape`, `fileAccess:false` on `command.batch`. `recolor.apply` now reports `swatchesNotFound` (0.25.2 silently ignored `swatch`).
+- Unknown keys: `text.create`, `shape.*` and `file.print` refuse them; `paint.setFill` and `object.rasterize` ignore them silently.
+- `shape.star` takes `cx, cy, radius1, radius2, points, rotation`.
+
+### New ids, headless
+- **addon.arrange:** `artboardGuides {offset}`, `groupRows`, `match {source,size,reference}`, `offset {gap,order}` (spaces by visual bounds, then whole points), `markBounds {style,color}`.
+- **addon, other:** `cleanup.releaseAll {groups|clipGroups|compoundPaths}` (all omitted does nothing; all false is refused), `color.randomFill {scheme,seed,min,max}`, `color.screenMarks`, `document.floodFillArtboards`, `select.editPointsOnly`, `type.fontSheet {families|filter,columns}`, `type.numbers`.
+- **Vinyl cutting:** `cut.machines`, `cut.preview {machine}` (returns geometry), `cut.dryRun` (returns the HPGL transcript), `cut.export {machine,path}` (writes that transcript; nothing is sent to a device).
+- **Objects, strokes, files:** `object.newGroup {compound?}`, `object.stepAndRepeat {rows,columns,gap}`, `stroke.widthProfile.move {name,to}` / `.rename {name,to}`, `clipboard.importCad {dataBase64,format}` then `edit.paste` (1 DXF unit = 1 mm), `document.setSaved {saved}`, `view.showMissingLinks {on}` then `links.marked`.
+- **Concept to Vector:** `conceptVector.providers` / `generate {styles,detail}` / `results` / `insert` / `cancel`, on one selected image; the only provider is offline Image Trace.
+- **Other:** `script.palettes`, `script.palette.event {palette,event,control}`, `proof.packs`. `proof.installPack` refuses (downloads are off); `proof.removePack` of a missing pack refuses. `plugin.panelEvent` needs a panel plug-in (not tested).
+
+### New ids, live
+`ui.cutDialog` opens the Cut dialog (cancel with `answer_dialog`); `tool.quickPen.arcLarger` / `arcSmaller` run with the Quick Pen selected; `view.curvatureComb` toggles (nothing to see on straight edges); `window.pluginPanel {id}` and `ui.conceptVector` refuse without a plug-in or an image. `prefs.agents` reads the agent settings. Not run: `ui.conceptVector.generate` / `.cancel`, `ui.cutDryRun`.

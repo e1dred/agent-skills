@@ -38,7 +38,7 @@ vectorcraft-cli run --commands steps.jsonl
 Each step is `{"command": "<id>", "params": {…}}`; the run prints one JSON result per step, and a failing step ends the run.
 
 **Live and MCP** — `vectorcraft-cli mcp` serves the same command set over stdio (with optional automation read/write roots). The skill's setup
-section documents the flags; the round that produced it was headless only.
+section documents the flags; live control has been tested on a hidden display.
 
 ## What the skill covers
 

@@ -2,13 +2,14 @@
 
 Part of the wordcraft skill. The short front page is `../SKILL.md`; the sections below are unchanged from the single-file guide.
 
-## Live MCP server for 0.20.0 (`tools/wordcraft_live_mcp.py`)
+## Live MCP server for 0.20.0 and later (`tools/wordcraft_live_mcp.py`)
 
 WordCraft 0.20.0 changed the control channel: a connection must open with `{"method":"auth","params":{"token":KEY}}`
 (reply `{"authenticated":true}`), later requests carry no key, and the app closes a connection that is idle for 30 s or
-sends anything else first (`authentication required`). The 0.20.0 CLI refuses `mcp --connect`; a 0.19.1 CLI still connects
-but sends the key inside each request, so every call fails with `authentication required`. Upstream plans to bring the
-live route back through the ArtCraft Launcher (storytold/wordcraft#8415); this server covers the gap.
+sends anything else first (`authentication required`). The 0.20.0 CLI refused `mcp --connect`; a 0.19.1 CLI still connects
+but sends the key inside each request, so every call fails with `authentication required`. 0.20.2 adds the upstream route
+(plain `wordcraft-cli mcp`, switched on in the ArtCraft Launcher; not testable here). This server still works on 0.20.2
+(checked 2026-12-07: 18 tools, read-backs, errors; `screenshot` can fail with two documents open).
 
 - Run: start the app with `--control PORT`, then `python3 -I tools/wordcraft_live_mcp.py` as an MCP server
   (`WORDCRAFT_PORT`, default 47822; `WORDCRAFT_KEY_FILE` overrides the key path; loopback only). Shell use:
@@ -17,7 +18,7 @@ live route back through the ArtCraft Launcher (storytold/wordcraft#8415); this s
   the 30 s idle close, a restart of the app (new key re-read), clear errors with the app stopped (`WordCraft is not running
   with --control PORT: start WordCraft with --control PORT, then retry`), a missing or corrupt key file, a wrong port.
   An edit whose reply is lost is not sent again: the tool answers `outcome unknown … inspect the document before retrying`.
-- `engine.commands` live lists 684 ids: the 679 of the CLI plus `ui.print`, `ui.printCancel`, `ui.printPage`,
+- `engine.commands` live lists 685 ids (0.20.2): the 680 of the CLI plus `ui.print`, `ui.printCancel`, `ui.printPage`,
   `ui.printSettings`, `ui.printSubmit`. `ui.inspect` is a method, not a command (`execute ui.inspect` → `unknown command`).
 - `file.close` live: `{"save":true}` saves, then closes; `{"force":true}` discards; neither on a dirty document →
   `unsaved changes: pass save or force (…)`, and the document stays open.

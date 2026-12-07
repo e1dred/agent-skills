@@ -1,19 +1,19 @@
 # CLI and headless modes
 
-Tested on `vectorcraft-cli` 0.21.0 (Linux), re-checked on 0.21.1. `vectorcraft-cli` with no arguments prints usage;
+First tested on `vectorcraft-cli` 0.21.0 (Linux); last on 0.25.3. `vectorcraft-cli` with no arguments prints usage;
 every subcommand below was exercised headless on 2026-11-04.
 
 ## Subcommands
 
 | Command | What it does | Verified |
 |---|---|---|
-| `vectorcraft-cli commands` | prints the command catalogue as JSON: `{id,label,menu,params,shortcut,enabled,disabled_reason}` | yes (918 entries in 0.21.1) |
-| `vectorcraft-cli run [--in FILE] [--cmd ID [--params JSON]]… [--commands FILE\|-] [--export FILE]… [--scale N]` | batch: open or create a document, run steps in order, export at the end | yes |
-| `vectorcraft-cli convert IN OUT …` | open IN, export OUT in the format the extension picks | yes (18 formats) |
+| `vectorcraft-cli commands` | prints the command catalogue as JSON: `{id,label,menu,params,shortcut,enabled,disabled_reason}` | yes (1686 entries in 0.25.3) |
+| `vectorcraft-cli run [--in FILE] [--cmd ID [--params JSON]]… [--commands FILE\|-] [--export FILE]… [--scale N] [--width N] [--height N] [--background V]` | batch: open or create a document, run steps in order, export at the end | yes |
+| `vectorcraft-cli convert IN OUT …` | open IN, export OUT in the format the extension picks | yes (24 writable formats in 0.25.3) |
 | `vectorcraft-cli info FILE` | JSON summary: warnings, title, colour mode, units, artboards, object counts, fonts | yes |
 | `vectorcraft-cli bench FILE [--size WxH] [--iters N]` | ms per frame (warm, multithreaded/single) | not run |
 | `vectorcraft-cli perf [--paths N] [--deep]` | performance budgets on a synthetic document | not run |
-| `vectorcraft-cli mcp [--connect ADDR \| --headless] [--automation-read-root DIR]… [--automation-write-root DIR]…` | MCP server on stdio | not run (needs a client) |
+| `vectorcraft-cli mcp [--headless] [--when-closed launch\|headless\|error] [--automation-read-root DIR]… [--automation-write-root DIR]…` | MCP server on stdio (`--connect ADDR` deprecated) | yes (0.25.3, 34 tools) |
 
 `--automation-read-root` / `--automation-write-root` confine the files commands may open, place,
 relink or write (save, export, package, library saves). Either one implies `--headless`. A live app
@@ -67,11 +67,18 @@ has no sandbox unless roots are given.
 
 Tested 2026-11-11 (0.24.0) and 2026-11-30 (0.25.1) on a hidden display: `vectorcraft --control PORT` (add
 `--automation-read-root DIR --automation-write-root DIR` to confine files), then
-`vectorcraft-cli mcp --connect 127.0.0.1:PORT` and its MCP tools `run_command`, `inspect_ui`,
-`doc_inspect`, `answer_dialog`, `press_key`, `screenshot`. The 530 `ui: true` ids run only here
+`vectorcraft-cli mcp --connect 127.0.0.1:PORT` and its MCP tools `command_run`, `ui_inspect`,
+`doc_inspect`, `answer_dialog`, `press_key`, `ui_screenshot` (the old names `run_command`, `inspect_ui`,
+`screenshot` still work). The 540 `ui: true` ids run only here
 (headless they refuse: "is a desktop UI command"). Ask before putting a window on the user's
 screen; for tests use a private headless compositor with its own D-Bus so dialogs stay hidden.
 
+- **0.25.3 (2026-12-07):** `--connect` still works (prints a deprecation notice; token in
+  `VECTORCRAFT_CONTROL_TOKEN`, 64 hex), also from the 0.25.2 CLI. The new plain-`mcp` route needs the
+  ArtCraft Launcher's AI agents switch and was **not tested** (no Launcher here): with the window open
+  but agents off, `mcp` silently works without a window, whatever `--when-closed` says.
+  `agent_folders` refuses on a `--control` window. `select_tool` takes `tool`, not `id` (a wrong key is
+  ignored). The save-changes dialog's `choice` is `save`, `dontSave` or `cancel`.
 - **Errors:** a refused `run_command` comes back as a tool result with `isError: true`, not as a
   JSON-RPC error. Check `isError`, or every refusal looks like success.
 - **Read-backs:** `inspect_ui` holds the window state (`view.zoom`, `view.center`, `ui.view.grid`,

@@ -52,6 +52,8 @@
 
 The same 19 formats were also produced by `vectorcraft-cli convert in.svg out.<ext>`.
 
+0.25.3 also writes **`.dwg`** (AC1032; `version:2000` gives AC1015; R12 refused) and **`.pct`** (PICT), and reads `.cgm`, `.dwg`, `.dwt`; `document.formats` lists 24 writable.
+
 **Open — every readable fixture opened with art intact:**
 
 | Read | Objects after open | Read | Objects |
@@ -96,10 +98,8 @@ document and its links as a ZIP (verified after saving: 210 410 bytes; without a
 
 ## Known headless gaps found
 
-- `document.pdfInfo` refused on the synthetic PDF our own exporter wrote ("PDF parser rejected the
-  document") even though `document.open` read the same file; use `document.open` + inspect for
-  PDF facts.
-- `document.dxfInfo` refused on our own DXF ("not a DXF drawing"); `document.open` read it fine.
+- `document.pdfInfo` and `document.dxfInfo` read our own exported PDF and DXF on 0.25.2 and 0.25.3 (an earlier
+  note here said they refused); 0.25.3 `dxfInfo` also reads DWG.
 - `file.recovery.*` refuses without Data Recovery folders configured in Preferences.
 - `file.close`/`file.closeAll` leave no document open, so the follow-up inspect errors
   ("no document open") — run them last in a script.

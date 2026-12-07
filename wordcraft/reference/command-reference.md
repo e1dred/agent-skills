@@ -2,6 +2,17 @@
 
 Part of the wordcraft skill. The short front page is `../SKILL.md`; the sections below are unchanged from the single-file guide.
 
+## 0.20.2 changes (verified 2026-12-07, from 0.20.1)
+
+- `edit.replaceAll` now replaces in the body, headers, footers, footnotes, endnotes and text boxes wherever the caret is (0.20.1: only the caret's story).
+- `styles.modify` refuses unknown keys, top level or nested (``unknown field `Boldd` ``), and nothing is saved; 0.20.1 ignored them.
+- `review.resolveComment` resolves the whole thread, also when given a reply's id.
+- `file.save {"ifUnchanged":true}` refuses if another program changed or removed the file since it was opened (checked live).
+- `select.all` selects the whole story even from inside a table; `{"whole":false}` grows cell, row, table.
+- `layout.pageSetup` keeps negative top and bottom margins; left and right become 0. `para.numbering` documents `lowerLetterDot` (it already worked).
+- New `view.textSmoothing {"value":"system"|"grayscale"|"subpixel"}` (screen only).
+- CLI: command warnings now print to stderr even without `--print` (e.g. from `insert.link`), `wrote …` moved to stdout, and `SOURCE_DATE_EPOCH` sets the saved dates. `ui.quit` refuses with unsaved work unless `{"force":true}`.
+
 ## Newer commands
 
 **0.20.0 (2026-12-04, from 0.19.1):** catalogue 674 → 679 ids (+5), none removed, 13 with changed parameter text; the app's interface was ported to the shared craft UI framework. Regression: 43 style documents built with both CLIs, all pass on both; 42 of 43 PDFs pixel-identical; every `.docx` part gains an `xmlns:w16du` declaration (also in `mc:Ignorable`); a picture in a two-column section is now capped at the column width (0.19.1 let a 300 pt chart run into the next column). New and changed ids were run headless on both CLIs with read-backs (two DeepSeek agents, spot re-runs by Claude). The live app's control channel now needs a per-connection `auth` line: see `live-editing.md`.

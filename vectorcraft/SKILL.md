@@ -5,11 +5,11 @@ description: Use when drawing, editing, tracing or converting vector artwork —
 
 # VectorCraft
 
-Field notes from the first full headless round, last tested on **VectorCraft 0.25.2**
+Field notes from the first full headless round, last tested on **VectorCraft 0.25.3**
 (Linux binary `vectorcraft-cli`). VectorCraft is a vector illustration app written in Rust; the
 CLI, the MCP server and the app's control channel run the same engine commands. If
 `vectorcraft-cli --version` reports a newer build, re-check the ids and params here before relying
-on them — the catalogue grows fast (0.17.0 had 811 ids, 0.21.0 911, 0.21.1 918, 0.22.0 933, 0.24.0 1421, 0.25.1 1641, 0.25.2 1641; see
+on them — the catalogue grows fast (0.17.0 had 811 ids, 0.21.0 911, 0.21.1 918, 0.22.0 933, 0.24.0 1421, 0.25.1 1641, 0.25.2 1641, 0.25.3 1686; see
 `reference/newer-commands.md`).
 
 ## Setup
@@ -22,18 +22,22 @@ on them — the catalogue grows fast (0.17.0 had 811 ids, 0.21.0 911, 0.21.1 918
   `{"command","result","step"}`. **An unknown or failing command aborts the whole run with exit 1**
   — there is no `--keep-going` here, so put risky commands last or run them alone.
 - **Convert one file:** `vectorcraft-cli convert IN OUT [--scale N] [--artboard I|--range R]
-  [--outline-text] [--decimals 1-7] [--hidden-objects layer|omit|visible]`.
+  [--outline-text] [--decimals 1-7] [--hidden-objects layer|omit|visible]`; 0.25.3 adds `--width N`,
+  `--height N`, `--background V` (also on `run`) and writes `.dwg` and `.pct`.
 - **Inspect a file:** `vectorcraft-cli info FILE` → warnings, title, colour mode, units, artboards,
   object counts, fonts. `bench FILE` and `perf` time the renderer.
-- **MCP:** `vectorcraft-cli mcp [--connect ADDR | --headless] [--automation-read-root DIR]
-  [--automation-write-root DIR]`. The roots confine what open/place/link saves can touch and imply
-  `--headless`.
-- **Live app:** `vectorcraft --control PORT`, then `vectorcraft-cli mcp --connect 127.0.0.1:PORT`
-  (tested on 0.25.2). The 530 `ui: true` ids (view, window, panels, align buttons, recent files…)
-  run only there. Refusals arrive as `isError` tool results; a native file dialog cannot be
+- **MCP:** `vectorcraft-cli mcp [--headless] [--when-closed launch|headless|error]
+  [--automation-read-root DIR] [--automation-write-root DIR]`. From 0.25.3, plain `mcp` is meant to
+  reach the open window while "AI agents" is on in the ArtCraft Launcher; with it off (or with no
+  Launcher) you get a session without a window. That Launcher route is untested here. The roots confine open, place and save.
+- **Live app:** the way tested is still `vectorcraft --control PORT --control-token-file FILE`, then
+  `vectorcraft-cli mcp --connect 127.0.0.1:PORT` with `VECTORCRAFT_CONTROL_TOKEN` set to that token
+  (exactly 64 hex characters). `--connect` is deprecated in 0.25.3 but works. The 540 `ui: true` ids
+  (view, window, panels, align buttons, recent files…) run only there. Refusals arrive as `isError` tool results; a native file dialog cannot be
   cancelled and blocks later commands (see `cli.md`). Do not open a window on the user's screen
   without being asked.
-- **Isolate state:** the CLI writes preferences/libraries under `$HOME`. For tests set
+- **Isolate state:** the CLI can write preferences/libraries under `$HOME` (headless `run` itself keeps
+  no preferences). For tests set
   `HOME`, `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME` to a scratch folder (this round
   did exactly that).
 
@@ -48,8 +52,8 @@ on them — the catalogue grows fast (0.17.0 had 811 ids, 0.21.0 911, 0.21.1 918
 | `layers-artboards-symbols.md` | Layers/sublayers, artboards, symbols and instances, datasets/variables, guides |
 | `transform-align.md` | move/rotate/scale/reflect/shear/transform, setBounds, align, distribute, pathfinder-style stacking |
 | `import-export.md` | open, save, export and convert in every readable/writable format, place, PDF, print, package |
-| `command-catalogue.md` | Every id (1641), grouped by family, with this round's status and the field that changed |
-| `newer-commands.md` | What 0.17.0 → 0.21.0 → 0.21.1 added and changed |
+| `command-catalogue.md` | Every id (1686), grouped by family, with this round's status and the field that changed |
+| `newer-commands.md` | What each version from 0.17.0 to 0.25.3 added and changed |
 | `log.md` | Dated log of what was tested when, and what is still unverified |
 
 ## The document model (verified)
@@ -69,7 +73,7 @@ on them — the catalogue grows fast (0.17.0 had 811 ids, 0.21.0 911, 0.21.1 918
 ## CLI essentials (verified)
 
 ```
-vectorcraft-cli commands                     # the whole catalogue as JSON (1641 entries)
+vectorcraft-cli commands                     # the whole catalogue as JSON (1686 entries)
 vectorcraft-cli info drawing.svg             # warnings, artboards, object counts, fonts
 vectorcraft-cli convert in.svg out.pdf --artboard 0
 # a script of steps, one JSON object per line:
@@ -123,9 +127,8 @@ Tested on 2026-11-04 against `vectorcraft-cli` 0.21.0, headless, isolated `HOME`
 911 ids attempted, results in `results.jsonl` (one line per id). Verified (same field read
 before/after): 366; read-ok: 53; ran (accepted, not a readable field): 291; refused: 238, each with
 its exact error. Refusals cluster in features that need preconditions this harness did not build
-(clip groups, envelopes, Live Paint groups, datasets/variables, model-less presets) and in two
-headless-absent features: Data Recovery (needs Preferences folders) and PDF/DXF inspection of
-synthetic fixtures. See `reference/log.md` for the per-family picture.
+(clip groups, envelopes, Live Paint groups, datasets/variables, model-less presets) and in one
+headless-absent feature: Data Recovery (needs Preferences folders). See `reference/log.md` for the per-family picture.
 
 0.21.1 (2026-11-05): old-vs-new regression clean; the 7 new ids run and checked (6 verified,
 1 read-ok), glyph alternates checked by render.

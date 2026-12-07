@@ -32,7 +32,7 @@ That links `~/.claude/skills/wordcraft` to this folder; Claude Code picks up ski
 (see **Setup** in `SKILL.md`): start the app with `--control PORT` and register the MCP server:
 
 ```sh
-claude mcp add wordcraft -- wordcraft-cli mcp --connect 127.0.0.1:PORT
+claude mcp add wordcraft -e WORDCRAFT_PORT=PORT -- python3 -I ~/.claude/skills/wordcraft/tools/wordcraft_live_mcp.py
 ```
 
 Other agents that support the Agent Skills format can use the folder the same way.

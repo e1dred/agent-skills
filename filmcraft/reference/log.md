@@ -29,3 +29,4 @@ Part of the filmcraft skill. The short front page is `../SKILL.md`; the sections
 - 2026-11-06 (fourth round, 0.17.1 -> 0.18.0): 717 ids (+`presets.scan`); demo-project round identical apart from the new `maintainPitch` field; `clip.speedDuration` maintainPitch and `file.exportMedia` H.264 High 10 / Intra verified.
 
 - 2026-11-28 (0.20.1 -> 0.21.0): 748 ids (+30: `script.*` family and `timeline.slipPreview`), 3 changed; all 34 ran headless (DeepSeek task B, spot-checked). Details in `newer-commands.md`.
+- 2026-12-07: 0.21.1 checked headless against 0.21.0 (748 ids unchanged); copied-project media fix confirmed old vs new.

@@ -4,6 +4,8 @@ Part of the filmcraft skill. The short front page is `../SKILL.md`; the sections
 
 ## Projects and media (verified 0.17.0, 2026-11-04)
 
+A project remembers each media file's relative path and, from 0.21.1, its absolute location too (see `newer-commands.md`).
+
 A JSONL script keeps one session; `--project` on later CLI calls reopens the saved project.
 
 ```jsonl
