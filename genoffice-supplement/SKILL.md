@@ -9,9 +9,9 @@ description: Use when editing .docx or other Office files with GenOffice (Docs e
 
 **Scope rule (strict):** this skill holds only things GenOffice's own bundled skills do not provide. It never copies or restates
 a GenOffice-provided skill (its generated `genoffice` skill, the ~45 recommended app skills). Read those first; this adds
-what running the app showed. Tested on GenOffice 0.14.96 (bundled skill 2.73.0, Linux AppImage), CLI and MCP, headless; the sweeps gave the same results from 0.12.117 to 0.14.96 (the last re-run compared 0.13.886 with 0.14.96 file by file). The live-editor checks were last run on 0.12.117.
+what running the app showed. Tested on GenOffice 0.14.559 (bundled skill 2.75.0, Linux AppImage), CLI and MCP, headless; the sweeps gave the same results from 0.12.117 to 0.14.559 (the last re-run compared 0.14.96 with 0.14.559 file by file; only the slides `zoomIn` animation XML and renderer pixels changed). The live-editor checks were last run on 0.12.117.
 
-When GenOffice's own skills start to say something written here, it is removed from this skill (checked 2026-12-02 against 2.73.0, which adds `slides prompt`, the `style.json` deck style and 13 Slides ops; content GenOffice now covers was removed).
+When GenOffice's own skills start to say something written here, it is removed from this skill (checked 2026-12-08 against 2.75.0; 2.73.0 added `slides prompt`, the `style.json` deck style and 13 Slides ops; content GenOffice now covers was removed).
 
 GenOffice has six editors: Docs, Sheets, Slides, Markdown, HTML and PDF. The Docs (.docx), Sheets (.xlsx) and Slides (.pptx ops and the page-spec build) are covered, plus the conversions that reach the Markdown, HTML and PDF editors. The live editor (`open`, `selection`, writes to an open file) is covered too.
 
@@ -23,7 +23,7 @@ Read the file that matches the task; each lists the sections it holds. Use `grep
 |---|---|---|
 | `docs-ops.md` | Docs ops (`docs apply`): the sweep results, gaps closed, and how far the op list was exercised | Docs-op sweep, 2026-10-27, GenOffice 0.12.117; Docs gaps closed; Coverage of the op lists; New in 0.13.18 |
 | `sheets.md` | Spreadsheet ops (`sheet apply`) | Sheets sweep |
-| `slides.md` | Presentation ops (`slides apply`), the 0.14.96 ops (SmartArt editing, hidden ops), the `style.json` deck build and `slides prompt` | Slides sweep; New and changed in 0.14.96; Staged deck build on 0.14.96 |
+| `slides.md` | Presentation ops (`slides apply`), the 0.14.96 ops (SmartArt editing, hidden ops), the 0.14.559 changes, the `style.json` deck build and `slides prompt` | Slides sweep; New and changed in 0.14.96; Staged deck build on 0.14.96; New in 0.14.559 |
 | `markdown-html-pdf.md` | Converting and creating Markdown, HTML and PDF with the CLI | Markdown, HTML and PDF through the CLI |
 | `live-editor.md` | `open`, `selection` and writing to a file that is open in the GenOffice editor | Live editor: `open`, `selection`, writing to a file that is open |
 | `document-styles.md` | Rebuilding the eight document styles in GenOffice, compared with WordCraft and ONLYOFFICE; headless vs app page counts | All eight styles x doc, report, resume and cv against WordCraft; Style rebuild: `modern` doc via GenOffice vs WordCraft vs ONLYOFFICE; All eight styles, doc kind, GenOffice vs WordCraft; Page count: headless `render` vs the app window |
@@ -40,7 +40,7 @@ Read the file that matches the task; each lists the sections it holds. Use `grep
 - `setFont` clears colour with `color:null`, but `bold:null` is refused ("bold must be a boolean"): send `false`.
 
 ## Not yet tested
-setImageProperties on a floating picture, insert_content formula render, the live editor on 0.14.96 (`reference/live-editor.md` was last run on 0.12.117), and the app-window page count (`reference/document-styles.md`). Tested since: `setFont` null, `insertField` IF (computes) and PAGEREF (cached "1", stays dirty), `--dry-run`, `--best-effort` (status partial).
+setImageProperties on a floating picture, insert_content formula render, the live editor on 0.14.559 (`reference/live-editor.md` was last run on 0.12.117), and the app-window page count (`reference/document-styles.md`). Tested since: `setFont` null, `insertField` IF (computes) and PAGEREF (cached "1", stays dirty), `--dry-run`, `--best-effort` (status partial).
 
 ## Updating this skill
 Rules for adding findings, fixing claims and logging: `reference/maintenance.md`.
