@@ -1,8 +1,8 @@
-# WordCraft command catalogue (0.20.0)
+# WordCraft command catalogue (0.21.0)
 
-Built 2026-11-06 from the skill's own text (SKILL.md, reference/ and tools/); no command was run and nothing was re-tested. Ids come from `wordcraft-cli` 0.16.0 (656 ids); the skill's version label: last tested on WordCraft 0.16.0; earlier evidence sections cite 0.11.0-0.15.2.
+Built 2026-11-06 from the skill's own text (SKILL.md, reference/ and tools/); no command was run and nothing was re-tested. The body lists the `wordcraft-cli` 0.16.0 ids (656), with evidence from 0.11.0-0.15.2; the "New in" sections add the later ids up to 0.21.0 (685 in all).
 Status: **V** verified - the hit is under a heading naming verification or records an observed result (arrow, before/after, read-back, checked file, confirmed); **d** documented - named with parameters or usage, no recorded evidence; **n** named only - a bare list or command index; **s** skipped on purpose - the skill says skipped/not run/not tested/not exercised; **x** known no-op, broken or refused - the line says so; **V+** verified, but another line records a limit (refused or skipped in some state or version); the note quotes both. When a command has verified evidence anywhere, it counts as verified: a refusal or skip recorded elsewhere usually names a precondition or an older round.
-Counts (the 656 ids of the 2026-11-06 build; the "New in" sections at the end add 23 later ids, all V or x): V 601, V+ 39, d 2, n 0, s 13, x 1.
+Counts (the 656 ids of the 2026-11-06 build; the "New in" sections at the end add 29 later ids, not counted here): V 601, V+ 39, d 2, n 0, s 13, x 1.
 
 ## arrange (15)
 
@@ -73,7 +73,7 @@ Counts (the 656 ids of the 2026-11-06 build; the "New in" sections at the end ad
 | `design.pageColor` | V | reference/command-reference.md#Verified in detail, WordCra…: `design.pageColor` `{"color": "DDEEFF"}` (s… |
 | `design.paragraphSpacing` | V | reference/formatting-and-editing.md#Styles management, ind…: … `minor`), `design.paragraphSpacing {"value… |
 | `design.scaleFontSizes` | V | reference/live-editing.md#Live mode, verified (WordCraft, …: …der_page`, `design.scaleFontSizes` (the car… |
-| `design.setDefault` | x | reference/command-reference.md#Verified in detail, WordCra…: …he mouse), `design.setDefault` (no effect h… |
+| `design.setDefault` | V | reference/command-reference.md#0.21.0 changes: takes `scope`; `new` refused headless, `document` changes nothing |
 | `design.styleSet` | V | reference/formatting-and-editing.md#Styles management, ind…: …elaxed"}`, `design.styleSet {"name":…}`. |
 | `design.theme` | V | reference/formatting-and-editing.md#Styles management, ind…: `design.theme {"name":"Studio"}` |
 | `design.themeColors` | V | reference/formatting-and-editing.md#Styles management, ind…: `design.themeColors {"name":"Studio"}` take… |
@@ -882,3 +882,14 @@ Counts (the 656 ids of the 2026-11-06 build; the "New in" sections at the end ad
 | `review.rejectAndNext` | V | reference/command-reference.md#Newer commands (0.20.0): 6 changes rejected step by step, original text restored |
 | `shape.rotation` | V | reference/command-reference.md#Newer commands (0.20.0): `a:xfrm rot="19800000" flipH="1"` for -30° + flipH |
 | `shape.size` | V | reference/command-reference.md#Newer commands (0.20.0): 120×60 → 240×120 with lockAspect; scale 50 → 60×30; also run live |
+
+## New in 0.20.2 and 0.21.0 (6, tested 2026-12-07 and 2026-12-09)
+
+| id | status | note |
+|---|---|---|
+| `view.textSmoothing` | d | reference/command-reference.md#0.20.2 changes (screen only) |
+| `format.setDefault` | V+ | reference/command-reference.md#0.21.0 changes: both scopes (`new` live only) |
+| `para.setDefault` | V+ | reference/command-reference.md#0.21.0 changes: `document` read back; `new` live not run |
+| `layout.setDefault` | V+ | reference/command-reference.md#0.21.0 changes: headless only; `new` live not run |
+| `styles.setDefault` | V+ | reference/command-reference.md#0.21.0 changes: headless only; `new` live not run |
+| `defaults.reset` | V | reference/command-reference.md#0.21.0 changes: live deletes Normal.dotx, headless refused |

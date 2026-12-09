@@ -9,7 +9,7 @@ description: Use when writing, formatting or converting Word documents (.docx), 
 
 **Start of a session:** run `../check-versions.sh` (read-only; app vs CLI versions, ONLYOFFICE flatpak updates; only present in a full clone of the repo, otherwise compare `wordcraft-cli --version` with the app's version in its About box or on its releases page by hand; `--version` on an AppImage can open the app). A CLI older than its app has caused real failures. In a full clone, `../coverage.sh` shows how much of the app this skill names.
 
-Field notes from real tasks, last tested on **WordCraft 0.20.2** (Linux AppImage). If `wordcraft-cli --version`
+Field notes from real tasks, last tested on **WordCraft 0.21.0** (Linux AppImage). If `wordcraft-cli --version`
 reports something newer, treat anything in this skill as "probably still true" and re-check it before relying on it.
 
 ## Updating this skill
@@ -39,9 +39,9 @@ Unverified hints from the docs: CharProps has a `link` field (URL or `#bookmark`
 - **Key:** the app writes a key to `<settings>/control-key.<instance>` (e.g. `~/.config/wordcraft/control-key.local-PORT`
   on Linux AppImage builds). Since 0.20.0 every connection must start with `{"method":"auth","params":{"token":KEY}}`;
   anything else gets `authentication required` and the connection is closed (idle connections close after 30 s).
-- **The CLI's own bridge (0.20.2):** plain `wordcraft-cli mcp` is meant to reach the open window while "AI agents" is on in
+- **The CLI's own bridge (since 0.20.2):** plain `wordcraft-cli mcp` is meant to reach the open window while "AI agents" is on in
   ArtCraft Launcher › Settings › AI agents. That route is **untested here** (no Launcher). `--connect HOST:PORT` is deprecated
-  and ignored; without the switch it is a headless session. This skill's own server works against 0.20.2.
+  and ignored; without the switch it is a headless session. This skill's own server works against 0.21.0.
 - **MCP, live:** `claude mcp add wordcraft -e WORDCRAFT_PORT=PORT -- python3 -I <skill>/tools/wordcraft_live_mcp.py`
   (Python standard library only; speaks the control protocol, re-reads the key on every connection, does not resend an
   edit whose reply was lost). The CLI's server has the same tools plus `agent_folders`
@@ -65,8 +65,8 @@ Read the file that matches the task; each lists the sections it holds. Use `grep
 | `sections-headers-tables.md` | Headers and footers per section, section breaks and orientation, designed table layouts, tables in depth, outline view, pictures and shapes | Headers and footers per section; Tables in depth, outline view, building blocks, pictures and shapes; Sections; Table layouts for designed pages |
 | `formatting-and-editing.md` | Paragraph, character and style formatting, lists, TOC and index, tracked changes, accessibility checker, ink, content controls | Accessibility checker; Paragraph formatting, lists and editing commands; Next-tier workflows; Styles management, index and TOC, equations, tracked changes in depth; Character effects, paragraph helpers, find, content controls, files and labels; Ink |
 | `document-formats.md` | Ready-made document styles and formats built with the builders in ../styles: eight styles, manuscript, screenplay, stage play, policy manual, whole novel | Document styles; Manuscript format for publishers; Screenplay format; Policy manual with a TOC, callouts, matrix and tracked-change log; A whole public-domain novel as a manuscript; A verse play from an ebook HTML |
-| `command-reference.md` | Property names and the verified command list, plus the sweep of every remaining command id; look up exact parameters here | 0.20.2 changes; Newer commands; Property names; Commands; Sweep of every remaining command id on a blank document; Verified in detail, WordCraft phase 2; Verified in detail, WordCraft phase 2, second pass; Verified in detail, WordCraft phase 2, third pass; Verified in detail, WordCraft table of authorities update; Verified in detail, WordCraft phase 2, fourth pass; Checked, no effect in this version; Verified in detail, WordCraft printing; Verified in detail, WordCraft windows and fonts; Verified in detail, the last four WordCraft ids |
-| `command-catalogue.md` | The status of every id in one place (679 ids as of 0.20.0, by family; `view.textSmoothing` is newer): verified, verified with a limit, documented, skipped or broken, and where the skill records it | — |
+| `command-reference.md` | Property names and the verified command list, plus the sweep of every remaining command id; look up exact parameters here | 0.21.0 changes; 0.20.2 changes; Newer commands; Property names; Commands; Sweep of every remaining command id on a blank document; Verified in detail, WordCraft phase 2; Verified in detail, WordCraft phase 2, second pass; Verified in detail, WordCraft phase 2, third pass; Verified in detail, WordCraft table of authorities update; Verified in detail, WordCraft phase 2, fourth pass; Checked, no effect in this version; Verified in detail, WordCraft printing; Verified in detail, WordCraft windows and fonts; Verified in detail, the last four WordCraft ids |
+| `command-catalogue.md` | The status of every id in one place (685 ids as of 0.21.0, by family): verified, verified with a limit, documented, skipped or broken, and where the skill records it | — |
 | `log.md` | Dated log of what was tested when | Log |
 
 ## Choosing live vs headless
@@ -90,7 +90,7 @@ wordcraft-cli info f.docx         # pages, words, paragraphs, properties
 wordcraft-cli text f.docx
 wordcraft-cli render f.docx out.png --page N --scale S
 wordcraft-cli convert in.docx out.pdf
-wordcraft-cli commands [--json]   # 680 commands (0.20.2); --json gives each command's params string
+wordcraft-cli commands [--json]   # 685 commands (0.21.0); --json gives each command's params string
 wordcraft-cli validate f.docx [--json]   # 0.20.0+: structural check; exit 0 pass, 1 fail, 2 incomplete, 3 usage/IO
 ```
 Script commands are `{"command": id, "params": {...}}` or a bare id string. Relative paths in the script's
@@ -99,8 +99,17 @@ folder (per docs/mcp.md) — use absolute paths. A failing script command stops 
 
 ## Traps (each one cost time)
 
-- **Unknown property keys are silently ignored** in most commands — no error (documented in docs/mcp.md);
-  `styles.modify` (0.20.2) is the exception and refuses them, stopping the run. Confirm every new key with `inspect`. Example: `para.set {"props":{"spaceAftr":12}}` succeeds and changes nothing.
+- **Most unknown keys are silently ignored.** Since 0.21.0 `para.set` and `format.set` refuse an unknown field directly inside
+  `props` (``bad parameters: unknown field `spaceAftr` in `props` ``; the run stops, nothing is saved), and `styles.modify`
+  refuses them inside `chr`/`para`. Still ignored without an error: keys beside `props` or on other commands, keys nested
+  deeper (`props.onPage.x`, a tab item, a border edge), and `format.setDefault`/`para.setDefault` props. Confirm with `inspect`.
+- **Set As Default (0.21.0) changes the user's other documents.** `format/para/layout/styles.setDefault` and `design.setDefault`
+  default to `scope:"new"`, which in the live app writes `Normal.dotx` into WordCraft's settings folder: every new document
+  starts from it. Never run it on the user's app unless asked; pass `"scope":"document"` otherwise. `defaults.reset` deletes
+  the Normal template (no undo). Headless refuses `new` (`this session has no Normal template …`) and never reads one, so
+  scripted builds are not affected by the user's Normal template.
+- **The default font is Inter since 0.21.0 (was Aptos).** Set the font explicitly when a document must look as before.
+- **An unknown `--template` name is not an error:** it writes a blank document and exits 0.
 - **`styles.create` also applies the new style to the current paragraph.** Reset with `para.style` afterwards.
 - **`format.bold {"value":false}` is direct formatting and overrides a style's bold.** For a bold label inside a
   line: `format.bold true` → insert → `format.resetChar` → insert the rest. Never set bold false "to be safe".

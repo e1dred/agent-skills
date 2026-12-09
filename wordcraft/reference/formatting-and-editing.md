@@ -35,7 +35,8 @@ Paragraph (one call each; `text.newParagraph` carries the settings forward, see 
   `moveUp/moveDown` (moved the caret's paragraph up one: untested otherwise), `para.reset`, `para.heading1…3`.
 - **`para.sort {"descending"?:true}` sorts only a real multi-paragraph selection**: `select.all`, or `caret.docStart` then
   `caret.docEnd {"extend":true}` worked (case-insensitive: Apple, mango, Pear). `caret.paraUp {"extend":true}` did NOT select
-  paragraphs, so the sort silently did nothing.
+  paragraphs, so the sort silently did nothing. A selection that contains a section break is refused (0.21.0: `select
+  paragraphs without section breaks to sort`): sort each section on its own.
 Editing:
 - `edit.copy`, `edit.cut`, `edit.paste {}` (the internal clipboard, kept after a cut), `edit.pasteText {"text"}` (plain),
   `edit.paste {"html":"<p><b>Bold</b> and <i>italic</i></p>"}` → real bold/italic runs, `edit.pasteSpecial {"as":"text",
@@ -58,7 +59,9 @@ Editing:
 - **Watermark**: `design.watermark {"text":"DRAFT"}` → a `PowerPlusWaterMarkObject` in the header part.
 - **Protection and encryption**: `review.restrict {"mode":"readOnly","password":"pw"}` writes `<w:documentProtection w:edit="readOnly" w:enforcement="1">` with a SHA-512 hash and salt (a speed bump, not security);
   `file.encrypt {"password":"…"}` produces a real Office-encrypted file (`CDFV2 Encrypted`). Opening it needs a password: `--password PASS`, `--password-file PATH` or the `WORDCRAFT_PASSWORD` environment variable (prefer the last two: a command-line password is visible to other processes); without it: "this document is protected with a password".
-  A file opened with a password is written back with it.
+  A file opened with a password is written back with it as .docx/.docm/.dotx/.dotm/.odt/.ott. Since 0.21.0 a `file.save`
+  to another format is refused (`… can't keep the document's password`; 0.20.2 wrote a plain file); `file.save
+  {"copy":true}` and `convert` still write a plain export.
 - **Spelling and grammar**: `review.spelling` / `review.issues` → items `{kind:"spelling|grammar",message,start,end,text,suggestions:["receive","relieve",…]}` ("recieve" → receive; a repeated "the the" is reported as grammar); `review.suggestions`, `review.applySuggestion`, `review.addToDictionary`, `review.ignoreAll`, `review.language`, `review.thesaurus`, `review.wordCount`.
 - **Table of figures**: `references.tableOfFigures {"label":"Figure","title":"List of figures"}`, captions with `references.caption {"label":"Figure","text":"Attendance by session"}`, then `references.updateFigures` → a line "Figure 1: Attendance by session … 1" with a page number.
 - **Table formulas and sort**: `table.formula {"formula":"=SUM(ABOVE)"}` in the last cell → 42; `table.sort {"column":1,"order":"ascending","header":true}` sorted the body rows and kept the header and total rows in place (the total sorted last by name, so check totals when sorting).
