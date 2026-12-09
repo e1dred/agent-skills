@@ -9,7 +9,7 @@ description: Use when editing, converting or batch-processing images, layers, se
 
 **Start of a session:** run `../check-versions.sh` (read-only; app vs CLI versions, ONLYOFFICE flatpak updates; only present in a full clone of the repo, otherwise compare `photocraft-cli --version` with the app's version in its About box or on its releases page by hand; `--version` on an AppImage can open the app). A CLI older than its app has caused real failures. In a full clone, `../coverage.sh` shows how much of the app this skill names.
 
-Field notes from real tasks, last tested on **photocraft-cli 0.24.3** (headless sweep) (Linux AppImage). PhotoCraft is an early-alpha,
+Field notes from real tasks, last tested on **photocraft-cli 0.24.4** (headless sweep) (Linux AppImage). PhotoCraft is an early-alpha,
 Photoshop-style editor in Rust: layers, masks, adjustment layers, layer styles, type, vector shapes, PSD read/write.
 Everything the UI does is an *engine command*, and the CLI, the MCP server and the app's control channel all run
 the same commands. If `photocraft-cli --version` is newer, re-check anything in this skill before relying on it.
@@ -90,12 +90,12 @@ photocraft-cli commands --json --filter <text>               # find ids; each ha
   Destructive versions: `image.adjustments.levels|desaturate|brightnessContrast`.
 - Layer props: `layer.setProps {"layer":4,"opacity":0.6,"name":"Sun","blend":"Multiply","visible":true}`
   (opacity is 0–1 here; drop-shadow opacity is 0–100). Select: `layer.select {"name":"Sun"}`; delete:
-  `layer.delete {"layer":id}`; reorder: `layer.moveTo {"layer":id,"target":id,"position":"above|below|into"}`.
+  `layer.delete {"layer":id}`; reorder: `layer.moveTo {"layer":id|name|{"name":str}|{"background":true},"target":id,"position":"above|below|into"}` (a name shared by two layers moves the first in document order; an unknown name is refused).
 - Image: `image.imageSize {"width":400}` (keeps aspect: 800×500 → 400×250), `image.canvasSize`,
   `image.crop {"x","y","width","height"}`, `filter.blur.gaussianBlur {"radius":2}`, `filter.sharpen.sharpen {}`.
 - Selection: `select.lasso`, `select.refineEdge`, `select.subject`, `select.object`, `select.focusArea`, `select.quick`,
   `edit.fill {"contents":"black|white|color","layer":id,"target":"pixels|mask"}` all ran live: see the background-removal
-  section for which ones worked. `select.rect {"x","y","width","height","feather"}` is still unrun.
+  section for which ones worked. `select.rect {"x","y","width","height","feather"}` ran on 0.24.4 (feathered edge alpha matches `select.modify.feather`; `ellipse` and `mode` still unrun).
 
 ## Traps
 
@@ -111,7 +111,7 @@ photocraft-cli commands --json --filter <text>               # find ids; each ha
   reused after deletes: re-read `info` before targeting a layer in a long chain.
 - Automation is fail-closed: commands that read or write arbitrary paths (`file.open`, `file.saveAs`, …) are refused
   over MCP/control; use `doc_open`/`doc_save` MCP tools or the CLI `--out`.
-- 1037 commands exist (0.24.3); do not guess ids: `commands --json --filter <word>` and read the `params` string
+- 1037 commands exist (0.24.4); do not guess ids: `commands --json --filter <word>` and read the `params` string
   (ranges and defaults are in it, e.g. `"radius":0.1..1000=1`).
 
 ## Verify before reporting

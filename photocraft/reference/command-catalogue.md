@@ -632,7 +632,7 @@ Counts: V 910, V+ 49, d 1, n 0, s 31, x 2.
 | `layer.new.artboardFromLayers` | V+ | reference/everyday-edits.md#Newer commands and options (ve…: - `layer.new.artboardFromLayers {"name","… · limit: everyday-edits.md: Not run … - Not run: `layer.new.artboardFromLayers`, `layer.new.frameF… |
 | `layer.new.backgroundFromLayer` | V | reference/everyday-edits.md#Layer management, edit and fil…: …t":true}`, `layer.new.backgroundFromLayer`,… |
 | `layer.new.frame` | V | reference/everyday-edits.md#Layer management, edit and fil…: …00,200]}`, `layer.new.frame {"x","y","width… |
-| `layer.new.frameFromLayers` | V+ | reference/workflows-and-tools.md#0.21.0 changes: frames, O…: `layer.new.frameFromLayers` needs a selecti… · limit: everyday-edits.md: Not run … - Not run: `layer.new.artboardFromLayers`, `layer.new.frameF… |
+| `layer.new.frameFromLayers` | V+ | reference/workflows-and-tools.md#0.21.0 changes: frames, O…: `layer.new.frameFromLayers` uses the selection or… |
 | `layer.new.group` | V | reference/everyday-edits.md#Newer commands and options (ve…: …*Groups: `layer.new.group`, `layer.groupL… |
 | `layer.new.groupFromLayers` | V | reference/everyday-edits.md#Newer commands and options (ve…: …upLayers`, `layer.new.groupFromLayers` take… |
 | `layer.new.layer` | V | reference/everyday-edits.md#Everyday layer and edit comman…: …yer first (`layer.new.layer`). |
