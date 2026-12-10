@@ -9,7 +9,7 @@ description: Use when editing, converting or batch-processing images, layers, se
 
 **Start of a session:** run `../check-versions.sh` (read-only; app vs CLI versions, ONLYOFFICE flatpak updates; only present in a full clone of the repo, otherwise compare `photocraft-cli --version` with the app's version in its About box or on its releases page by hand; `--version` on an AppImage can open the app). A CLI older than its app has caused real failures. In a full clone, `../coverage.sh` shows how much of the app this skill names.
 
-Field notes from real tasks, last tested on **photocraft-cli 0.24.4** (headless sweep) (Linux AppImage). PhotoCraft is an early-alpha,
+Field notes from real tasks, last tested on **photocraft-cli 0.24.6** (headless sweep) (Linux AppImage). PhotoCraft is an early-alpha,
 Photoshop-style editor in Rust: layers, masks, adjustment layers, layer styles, type, vector shapes, PSD read/write.
 Everything the UI does is an *engine command*, and the CLI, the MCP server and the app's control channel all run
 the same commands. If `photocraft-cli --version` is newer, re-check anything in this skill before relying on it.
@@ -45,7 +45,7 @@ Read the file that matches the task; each lists the sections it holds. Use `grep
 |---|---|---|
 | `live-mode.md` | The running app: background removal on a portrait, and on a photo of two people in light clothes on a light wall (hand-traced outline, holes, thin straps and cords); live session, pointer and tool use, marquees, lasso, crop, pen, type, clone stamp | Live mode and removing a background; Live session and wider toolbox; Live UI tools; More live tools; Two people, light clothes on a light wall: measured outline method |
 | `everyday-edits.md` | Everyday headless edits, 0.16.0 notes, retouching, compositing and selections, layer and image commands with full ids, export | Everyday photo edits; Version 0.16.0 notes; Newer commands and options; Retouching, compositing and selections; Layer management, edit and file/export commands; Image commands, selections, tools, actions, timeline and type styles; Everyday layer and edit commands, full ids; Layer arrangement, shape combining, rasterize, channels, warps, masks, data sets |
-| `workflows-and-tools.md` | Workflows by feature: paths and channels, brushes, filters, layer styles, adjustment layers, type, smart objects, slices, presets, photomerge and HDR | Next-tier workflows; Paths and channels; Brushes and paint tools; Filter families, layer comps, history and smart filters; Filter Gallery, every layer style, all adjustment layers; Type, transforms, swatches, smart objects, vector masks, video, view and preferences; Slices, preset libraries, count tool, clone source, path editing; Smart-object leftovers, video layers and preferences; Photomerge, HDR merge, auto-align and auto-blend on real phone photos; New in 0.19.0: path to selection, SVG smart objects; New in 0.20.1: arrow lines, adjustment-layer opacity, action sets; 0.21.0 changes: frames, OpenType stylistic sets, named adjustment layers; 0.23.1 changes; 0.24.2 changes: 27 new ids, changed defaults, silent-ignore traps; 0.24.3 changes: symmetry modes, channel Selected Areas polarity, layer comp export |
+| `workflows-and-tools.md` | Workflows by feature: paths and channels, brushes, filters, layer styles, adjustment layers, type, smart objects, slices, presets, photomerge and HDR | Next-tier workflows; Paths and channels; Brushes and paint tools; Filter families, layer comps, history and smart filters; Filter Gallery, every layer style, all adjustment layers; Type, transforms, swatches, smart objects, vector masks, video, view and preferences; Slices, preset libraries, count tool, clone source, path editing; Smart-object leftovers, video layers and preferences; Photomerge, HDR merge, auto-align and auto-blend on real phone photos; New in 0.19.0: path to selection, SVG smart objects; New in 0.20.1: arrow lines, adjustment-layer opacity, action sets; 0.21.0 changes: frames, OpenType stylistic sets, named adjustment layers; 0.23.1 changes; 0.24.2 changes: 27 new ids, changed defaults, silent-ignore traps; 0.24.3 changes: symmetry modes, channel Selected Areas polarity, layer comp export; 0.24.6 changes: Vibrance method, stricter parameters, shape attributes, RAW save |
 | `photo-restoration-and-colorization.md` | Use when a photo must be restored or enlarged, graded to match a reference, colorized (with or without a color version), grey hair or skin comes out wrong, or a hero image needs non-destructive retouching (Smart Objects, masked group, frequency separation) | Which recipe; A. Non-destructive retouch; B. Restore to match a reference; C. Colorize from a color reference; D. Colorize by hand |
 | `command-sweeps.md` | How every command id was smoke-tested and verified, in batches; look here to see exactly what one id does | Round: every remaining command id swept on a scratch document; The last 28 command ids; Verified in detail, PhotoCraft phase 2 batch; Verified in detail, PhotoCraft phase 2 batch 3; Verified in detail, PhotoCraft background jobs; Verified in detail, PhotoCraft linked smart objects; Verified in detail, PhotoCraft plug-ins and .grd import; Verified in detail, PhotoCraft migratePresets; Verified in detail, PhotoCraft printing; Verified in detail, PhotoCraft artboard guides |
 | `painting-a-portrait.md` | The portrait painted from code: passes, tools and lessons | Painting a portrait from code |
@@ -85,6 +85,8 @@ photocraft-cli commands --json --filter <text>               # find ids; each ha
   px; paragraph text with `"box":[x,y,w,h]`); returns the layer id and bounds.
 - Layer style: `layer.layerStyle.dropShadow {"color":"#000000","opacity":60,"distance":8,"size":12}` applies to the
   active layer (the one just created) or `{"layer":id,…}`. Other styles exist as `layer.layerStyle.*`.
+- Same script, new picture since 0.24.6: a Vibrance adjustment layer (add `"useLegacy":true` for the old render) and
+  `layer.exportAs` on a clipping group (now the whole group). See "0.24.6 changes" in `reference/workflows-and-tools.md`.
 - Adjustment layers: `layer.newAdjustmentLayer.hueSaturation {"hue":0,"saturation":10,"lightness":0}`,
   `…brightnessContrast {"brightness","contrast"}`; ids for the other 14 via `commands --filter newAdjustmentLayer`.
   Destructive versions: `image.adjustments.levels|desaturate|brightnessContrast`.
@@ -111,7 +113,7 @@ photocraft-cli commands --json --filter <text>               # find ids; each ha
   reused after deletes: re-read `info` before targeting a layer in a long chain.
 - Automation is fail-closed: commands that read or write arbitrary paths (`file.open`, `file.saveAs`, …) are refused
   over MCP/control; use `doc_open`/`doc_save` MCP tools or the CLI `--out`.
-- 1037 commands exist (0.24.4); do not guess ids: `commands --json --filter <word>` and read the `params` string
+- 1040 commands exist (0.24.6); do not guess ids: `commands --json --filter <word>` and read the `params` string
   (ranges and defaults are in it, e.g. `"radius":0.1..1000=1`).
 
 ## Verify before reporting

@@ -115,7 +115,7 @@ A seven-step batch (duplicate layer, vibrance, high-pass, Overlay blend, radial 
 - High-pass on a duplicate set to Overlay (the sharpening recipe) looks flat grey in the Layers thumbnail; that is normal.
 - The live document becomes dirty; the user's file is untouched until `doc_save`. Do not save over the user's source image — export a copy.
 
-**Unknown parameter names are silently ignored** (unlike GridCraft/DeckCraft, which error): `select.modify.expand {"pixels":6}` returned `{selected:true}` but used the default radius 1 — the parameter is `radius`.
+**Check parameter names: some commands refuse an unknown key, others silently ignore it.** `select.modify.expand {"pixels":6}` is refused on 0.24.4 and 0.24.6 (`unknown parameter` … expected `radius`; an earlier version ran it with the default radius 1), while `paint.historyBrush` and `paint.dodge` still ignore extra keys.
 Always read the `params` doc from `commands --json` and confirm the effect.
 
 Headless batch checked on a photo: `select.colorRange {"select":"sampledColors","color":"#c89670","fuzziness":60}` → `select.modify.expand {"radius":6}` → `edit.contentAwareFill {}` (→ `{filled:186639,…}`) →
