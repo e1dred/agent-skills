@@ -51,3 +51,25 @@ Catalogue 389 → 392 ids (+3), 4 parameter docs changed. Two recipes (demo deve
 - **Renamed labels:** `geometry.guides` is "Perspective Guides" (was "Guided Upright Guides"), `geometry.upright` "Perspective Correction" (was "Upright"). Same ids and params (`mode=auto|full|guided|off`), result adds `"note"`; the auto correction numbers differ (old near-identity, new a real skew matrix on the same synthetic photo).
 - **Library format v14:** 0.22.0 writes v14, which 0.21.x refuses; upgrading a v13 library leaves `catalog.snap.v13-1` beside it.
 - Full ids: `aiDefringe.status` `aiDefringe.toggle` `aiDefringe.make` `aiDefringe.clear` `aiDefringe.models.inspect` (ran); `aiDefringe.pump` `aiDefringe.retry` `aiDefringe.models.install` `aiDefringe.models.remove` (untested, need a model); `print.template.folder.create` `print.template.folder.rename` `print.template.folder.delete` `print.template.move` (ran).
+
+## 0.23.0 (checked 2026-12-14, from 0.22.0)
+
+434 ids (407): 27 added, none removed, 24 with changed parameter text. 148 develop controls (122). The interface was
+rebuilt on the shared Craft framework.
+
+- **Library format v17, one way:** 0.22.0 refuses an upgraded library (*"written by a newer version of LightCraft
+  (catalog.snap is catalog format v17; this version reads catalog format v14 and older)"*) and changes nothing.
+  The upgrade leaves `catalog.snap.v14-16`, a copy of the old catalogue.
+- **Rendering:** already-edited photos render byte-identical; new photos use process 19. On the same settings only
+  Whites, tone curves and brush masks differed.
+- **New ids:** `crop.box` `develop.mixerSwapRB` `develop.mixerNeutralPick` `denoise.photo.info` `denoise.photo.model`
+  `lens.profiles` `photo.chooseLensProfile` `photo.setGps` `photo.removeGps` `photo.clearGps` `photo.vectorscope`
+  `photo.waveform` `map.cacheInfo` `map.clearCache` `map.filterPhotos` `map.location.add` `map.location.photos`
+  `map.location.remove` `map.location.update` `map.locations` `map.providers` `map.savedLocations.create`
+  `map.savedLocations.delete` `map.savedLocations.list` `map.setEsriKey` `map.tileSource` `map.trackLog`.
+- **Now refused or honoured instead of silently ignored:** unknown keys in `prefs.setBackgroundPrep`, a bad
+  `regionFrame`, `crop.straighten from`, the `virtualCopy` rule. Old scripts that "worked" may now differ.
+- `profile.import` of the same `.cube` returns `existing:true` instead of adding a duplicate.
+- `develop.copy` default groups: `lensBlur` dropped, `channelMixer` and `negative` added.
+- `merge --max-megapixels`, `run --script -`, `mcp --when-closed/--headless/--command-tools` are new.
+- **Not tested:** a lens database, AI models, `photo.convertToDng` reuse, map tiles with a real Esri key.

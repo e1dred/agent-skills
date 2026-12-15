@@ -8,11 +8,12 @@
 - `library.importPreview {paths}` lists candidates with duplicate info and adds nothing (Local photos).
   `photo.addToLibrary {ids?}` adopts browsed Local photos.
 - `library.browse {path, subfolders?}` → `{new:0, …}` for a folder already imported (verified).
-- `library.folders` returns the tree of imported folders (`name`, `path`, `count`, `own`, `children`).
-  Folder commands take that path.
+- `library.folders` returns an **array of volume roots** (each tree starts at `/`); nodes have `name`, `path`,
+  `count`, `own`, `children`, `selectable`, `volume`. Folder commands take a node's `path`.
 - `folder.label {path,label}`, `folder.rename {path,name}`, `folder.move {path,into}`, `folder.scanChanges
   {path,disk?}`, `folder.synchronize {path,disk?,scanned?,importNew?,relinkMoved?,removeMissing?}`,
-  `folder.create {parent,name}` — all verified on the test library. `folder.synchronize` returned
+  `folder.create {parent,name}` — all verified on the test library. 0.23.0: `folder.scanChanges` also returns
+  `changed:[{id,path}]` (files whose byte length changed; pass them to `photo.reload`). `folder.synchronize` returned
   `{imported:3, relinked:0, removed:0, failed:[]}`.
 - **A folder imported only through the CLI's startup `--import` was not recognised by `folder.label`,
   `folder.removeFolder` or `folder.scanChanges`** — error *"no photo in the library was imported from it"*.
@@ -26,7 +27,10 @@
 - `library.smartPreviews {ids?,discard?,background?}` failed on the library's JPEG/TIFF test photo
   (`failed:[[1, …]]`) — it is for raw files; `library.smartPreviewsLocation {path,reset?,existing?}` set a
   custom folder (`custom:true`).
-- `library.missing`/`library.findMissing {folder}` — `findMissing` cleared a real missing list (4 → 0) after the
+- `library.import backup:DIR` (0.23.0) also copies each original to a mirror folder → `backups:[{path,to}]`
+  (0.22.0 silently ignored it).
+- `library.emptyRecentlyDeleted` returns `filesKept`/`keptPaths` for originals left on disk (0.23.0).
+- `library.missing`/`library.findMissing {folder}` (0.23.0 marks each found file `verified` by content) — `findMissing` cleared a real missing list (4 → 0) after the
   photos were found again.
 - `library.forgetLocal {dryRun,days}`, `library.compact`, `library.devices` (`[]` with none), `library.memory`,
   `library.retrySidecars` (`{waiting:0,written:0}`), `library.refreshLensProfiles {ids|all}`,
@@ -37,7 +41,8 @@
 - `album.create {name,parent?,folder?,addSelected?}` → `{id,skipped}`; in the demo library the next id was 8
   (2…7 exist). `albums.list` returns the tree with per-album `count` and `cover`.
 - `album.createSmart {name,rules?}` — rules use a Filter: `{rating:4, ratingOp:"atLeast"}` (`atLeast|exactly|atMost`),
-  or `ruleSet:{match:all|any|none, rules:[{field,op,value}|{group:ruleSet}]}`; `album.ruleFields` lists the fields.
+  or `ruleSet:{match:all|any|none, rules:[{field,op,value}|{group:ruleSet}]}`; `album.ruleFields` lists the fields
+  (0.23.0 adds `gpsArea` `{south,west,north,east}` and `gpsRadius`).
   Without rules it saves the current view.
 - `album.setRules {id,rules?,replace?,fromView?,name?}` — only on a smart album ("not a smart album" otherwise).
 - `album.addPhotos {id,ids?}`, `album.removePhotos {id?,ids?}` (`{removed,album}`), `album.rename`, `album.move
@@ -69,7 +74,7 @@
   `visibleCount`, `undo`/`redo` labels, `clipboard`, `activeMask`, `activeSpot`.
 - `library.source {kind: all|recentlyAdded|album|recentlyDeleted|picks|missing|libraryFolder, id?, path?}`.
 - `library.filter {text,rating,ratingOp:atLeast|exactly|atMost,flag,flags,label,kind,edited,date,keyword,person,
-  camera,libraryFolder}` — `{rating:3}` cut visibleCount 24 → 15; `library.clearFilter` restored it;
+  camera,libraryFolder,labels:[…],unlabeled,virtualCopy}` (`unlabeled`/`virtualCopy` were silently ignored in 0.22.0) — `{rating:3}` cut visibleCount 24 → 15; `library.clearFilter` restored it;
   `library.toggleFilters` sets a filter aside and brings it back.
 - `library.sort {key:captureDate|importDate|editDate|fileName|rating|fileSize|random,ascending,group,seed}`;
   `library.shuffle {seed}` sets key `random` with that seed.
@@ -78,5 +83,5 @@
   `library.up/down {rows?}`, `library.next/previous`, `library.holdView`, `library.groups {by}`.
 - `library.findSimilar {id,similarity?,filter?}` filters the view to similar photos (0 found for the synthetic
   gradient test photo).
-- `library.preferences` (import presets, per-camera presets, cacheMb…), `library.xmpPreferences {autoWrite,naming}`,
+- `library.preferences` (import presets, per-camera presets, cacheMb…), `library.xmpPreferences {autoWrite,naming,regionFrame:detect|stored}`,
   `library.toggleAutoWriteXmp`.

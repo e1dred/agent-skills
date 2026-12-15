@@ -30,8 +30,17 @@
   (verified `develop.orientation` Normal → Rotate90/270).
 - `photo.setRegion {id,index,rect}` / `photo.removeRegion {id,index}` only resize/remove **existing face or pet
   regions**; with none: *"no such region"*.
-- `photo.autoTagTracklog {path|gpx,ids?,offset?,maxGap?,replace?,dryRun?}` — GPX track → GPS (verified run with a
+- `photo.autoTagTracklog {path|gpx|loaded:true,ids?,offset?,maxGap?,replace?,dryRun?}` — GPX track → GPS (verified run with a
   2-point GPX we made; the demo date is outside the track by default, use `offset`/`dryRun`).
+
+## GPS, map and scopes (0.23.0)
+
+- `photo.setGps {ids?,lat,lon}`, `photo.removeGps` (alias `photo.clearGps`); `meta.gps` is `[lat,lon]` or null.
+- `map.trackLog {path}` loads a GPX for the session (`offset` as `+02:00`); `loaded:true` above uses it.
+- `map.location.add/update/remove/photos`, `map.locations`, `map.savedLocations.create/list/delete`,
+  `map.filterPhotos`, `map.cacheInfo/clearCache`, `map.providers`, `map.tileSource`, `map.setEsriKey`
+  (Esri tiles need the user's own ArcGIS key; never enter a key for them unasked).
+- `photo.vectorscope` and `photo.waveform` return scope data (`size` 64–2048).
 
 ## Keywords
 

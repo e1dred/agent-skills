@@ -19,3 +19,7 @@
 - 2026-11-06: 0.19.0 checked headless against 0.18.1 (389 ids, +6 control/prefs/recipe/profile ids); demo + library + render round ok on both, renders differ slightly with process 6; new ids and the built-in-denoise change recorded in `newer-commands.md` and `command-catalogue.md`.
 
 - 2026-11-28 (0.21.1 -> 0.22.0): 407 ids (+15: AI Defringe, burst, print template folders, `segment.settings`), 2 labels renamed; 11 pass, 2 odd, 4 untested (needs a defringe model). Details in `newer-commands.md`.
+
+- 2026-12-14 (0.22.0 -> 0.23.0): headless old-vs-new on all 27 added and 24 changed ids, library upgrade, render and
+  merge comparison; first live-app test on a hidden display. Sample re-checked by hand. Details in `newer-commands.md`
+  and `live-app.md`.

@@ -6,6 +6,8 @@
   shortEdge|width|height|megapixels|percent, fit?, dontEnlarge?, ppi?, quality?, jxl*, limitKb?, colorSpace?:
   srgb|displayP3|adobeRgb|proPhoto|rec2020, bitDepth?, hdr?, sharpen?, metadata?, removeLocation?, naming?,
   startNumber?, conflict?, tiffCompression?, dngCompression?, watermark?: text|{…}, addToPhotos?, photosAlbum?}`
+- 0.23.0 adds `rights:{creator,copyright,copyrightStatus,usageTerms,copyrightUrl}` (written into the exported XMP;
+  library metadata unchanged) and `pngCompression:none|fast|default|best` (same pixels, smaller file).
 - Verified on the demo photo at `longEdge=800`: jpeg/png/tiff/webp/psd/jxl/avif each wrote a file (psd 2.5 MB,
   jxl 37 KB, avif 35 KB; PIL reads jpeg/png/tiff/webp/psd-header only — check sizes for jxl/avif).
 - `dng` and `original` need a real source file: *"LC01207.JPG is a generated demo photo: it has no original file

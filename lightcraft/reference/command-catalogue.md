@@ -1,6 +1,6 @@
-# LightCraft command catalogue (0.21.0)
+# LightCraft command catalogue (0.23.0)
 
-Every id from `lightcraft-cli commands` (389 in 0.19.0; the 0.18.1 sweep covered 376 here and left out the 5 beforeAfter.* and 2 pointColor.* ids; the 6 ids new in 0.19.0 are added below with their 0.19.0 evidence). Status is the evidence in results.jsonl: **V** verified (same field read before/after), **R** read-ok, **r** ran (accepted, no read-back field), **x** refused (error in REPORT.md), **s** skipped. Parameters live in `commands` / commands.json.
+Every id from `lightcraft-cli commands` (434 in 0.23.0). Most rows carry the 0.18.1 sweep's evidence; ids added later are listed with the version that tested them. Status is the evidence in results.jsonl: **V** verified (same field read before/after), **R** read-ok, **r** ran (accepted, no read-back field), **x** refused (error in REPORT.md), **s** skipped. Parameters live in `commands` / commands.json.
 
 ## activity (2)
 
@@ -581,3 +581,35 @@ Every id from `lightcraft-cli commands` (389 in 0.19.0; the 0.18.1 sweep covered
 | `lensBlur.brushReset` | V | reference/newer-commands.md#0.21.0: develop.get after brushReset mode=focus shows blur_strokes:1 and no focus_strokes; a second run with {} clears |
 | `lensBlur.brushStroke` | V | reference/newer-commands.md#0.21.0: develop.get after the stroke returns the stored focus stroke with the exact points/size |
 | `lensBlur.findSubject` | x | reference/newer-commands.md#0.21.0: error: The SAM 3 model is not installed. Download it (about 3.4 GB, SAM License (Meta)) when LightCraft offers |
+
+## Added in 0.23.0 (27)
+
+| id | status | note |
+|---|---|---|
+| `crop.box` | V | 0.23.0 |
+| `denoise.photo.info` | V | 0.23.0 |
+| `denoise.photo.model` | V | 0.23.0 |
+| `develop.mixerNeutralPick` | V | 0.23.0 |
+| `develop.mixerSwapRB` | V | 0.23.0 |
+| `lens.profiles` | R | 0.23.0 |
+| `map.cacheInfo` | R | 0.23.0 |
+| `map.clearCache` | R | 0.23.0 |
+| `map.filterPhotos` | V | 0.23.0 |
+| `map.location.add` | V | 0.23.0 |
+| `map.location.photos` | V | 0.23.0 |
+| `map.location.remove` | V | 0.23.0 |
+| `map.location.update` | V | 0.23.0 |
+| `map.locations` | V | 0.23.0 |
+| `map.providers` | R | 0.23.0 |
+| `map.savedLocations.create` | V | 0.23.0 |
+| `map.savedLocations.delete` | V | 0.23.0 |
+| `map.savedLocations.list` | V | 0.23.0 |
+| `map.setEsriKey` | V | 0.23.0 |
+| `map.tileSource` | V | 0.23.0 |
+| `map.trackLog` | V | 0.23.0 |
+| `photo.chooseLensProfile` | x | 0.23.0; refused without the lens database |
+| `photo.clearGps` | V | 0.23.0 |
+| `photo.removeGps` | V | 0.23.0 |
+| `photo.setGps` | V | 0.23.0 |
+| `photo.vectorscope` | V | 0.23.0 |
+| `photo.waveform` | V | 0.23.0 |

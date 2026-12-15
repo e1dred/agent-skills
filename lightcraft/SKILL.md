@@ -5,7 +5,7 @@ description: Use when managing a photo library or developing raw/JPEG photos: im
 
 # LightCraft
 
-Field notes from a first full headless round, last tested on **LightCraft 0.22.0** (Linux AppImage
+Field notes from headless rounds and a first live-app test, last tested on **LightCraft 0.23.0** (Linux AppImage
 `lightcraft-cli`). LightCraft is a non-destructive photo library and raw developer in Rust; the CLI, the MCP
 server and the app's control channel run the same engine commands. If `lightcraft-cli --version` is newer,
 re-check anything here before relying on it.
@@ -22,9 +22,12 @@ re-check anything here before relying on it.
 - **Single render:** `lightcraft-cli render IN -o OUT --set control=value … --size N --quality Q --opt key=value`.
 - **Merges from the shell:** `lightcraft-cli merge hdr|panorama|hdr-panorama|hdr-batch FILES…` (writes
   `<first>-HDR.dng` / `-Pano.dng` beside the first file); `synth-merge hdr|panorama -o DIR` makes test inputs.
-- **MCP:** `lightcraft-cli mcp [--demo|--library DIR] [--compact]`, stdio JSON-RPC; every command stays reachable.
-- **Live app:** `--connect` / `lightcraft --control` — not exercised in this round; do not open windows on the
-  user's screen without being asked.
+- **MCP:** `lightcraft-cli mcp [--headless] [--demo|--library DIR] [--command-tools]`, stdio JSON-RPC. 16 tools;
+  every command runs through `command_run {id, params}` (`--command-tools` adds a `cmd_*` tool per command).
+- **Live app:** `lightcraft --control PORT`, then `run --connect 127.0.0.1:PORT` or `mcp --connect`; see
+  `reference/live-app.md`. Do not open windows on the user's screen without being asked.
+- **Upgrading is one-way.** 0.23.0 rewrites a library (format v17) and 0.22.0 then refuses it; it leaves
+  `catalog.snap.v14-16` beside it. Copy the user's library before the first 0.23.0 open, and say so.
 
 ## Where things are
 
@@ -32,21 +35,22 @@ re-check anything here before relying on it.
 |---|---|---|
 | `cli.md` | Subcommands, run/script forms, output shape, demo vs library, render/merge/synth-merge, what is headless | Commands worth running from a shell; Modes; Output |
 | `library-and-import.md` | Import, folders, auto-import, previews, albums (incl. smart), stacks, versions, history/undo, view state (filter/sort/source/selection) | Import and folders; Albums; Stacks and versions; View, filter, selection |
-| `develop.md` | Develop sliders (122 controls), crop/straighten, curves, white balance, targeted adjustments, before/after, point colour, HDR | Develop values; Controls; Crop and geometry; Curves; White balance; Before/after |
+| `develop.md` | Develop sliders (148 controls), crop/straighten, curves, white balance, targeted adjustments, before/after, point colour, HDR | Develop values; Controls; Crop and geometry; Curves; White balance; Before/after |
 | `masks-and-repair.md` | Masks (brush, linear, radial, sky, subject, background, range), mask effects, spot removal, red eye | Masks; Mask effects; Spot removal; Red eye |
 | `metadata-keywords-labels.md` | Ratings/flags/labels, titles/captions/copyright/GPS, keywords and keyword sets, metadata presets, filter presets, find similar | Per-photo metadata; Keywords; Labels; Metadata presets; Filter presets |
 | `export-print-slideshow.md` | Export formats and options, export presets, contact sheets, print layouts/templates/PDF, slideshows and their export | Export; Export presets; Print; Slideshow |
 | `merge-and-models.md` | HDR/panorama merges, denoise, faces, segmentation, lens database, GPU/memory, background tasks | Merge; Denoise; Faces; Segmentation; Profiles; App |
-| `command-catalogue.md` | Every id (389), grouped by family, with the evidence status and the field that changed | — |
-| `newer-commands.md` | What each version added or changed | 0.18.1; 0.19.0 |
+| `command-catalogue.md` | Every id (434), grouped by family, with the evidence status and the field that changed | — |
+| `newer-commands.md` | What each version added or changed | 0.18.1 to 0.23.0 |
+| `live-app.md` | The open window: `--control`, `--connect`, UI-only ids, `ui.*` methods, MCP with the window, Settings › AI Agents | Start and connect; UI methods; MCP; AI Agents; Traps |
 | `log.md` | Dated log of what was tested when | Log |
 
 ## CLI essentials (verified)
 
 ```
-lightcraft-cli --version                          # 0.19.0
-lightcraft-cli commands --json                    # every id + params (389 ids)
-lightcraft-cli controls --json                    # every develop control with min/max/default (122)
+lightcraft-cli --version                          # 0.23.0
+lightcraft-cli commands --json                    # every id + params (434 ids)
+lightcraft-cli controls --json                    # every develop control with min/max/default (148)
 lightcraft-cli run --demo catalog.query limit=3   # {"command":"catalog.query","ok":true,"result":{"photos":[…]}}
 lightcraft-cli run --library ~/lc-lib --import ~/Pictures --keep-going library.info
 lightcraft-cli run --library ~/lc-lib library.select ids=[12] develop.set control=light.exposure value=0.7 app.export path=/tmp/x.jpg longEdge=1600
@@ -58,6 +62,7 @@ lightcraft-cli synth-merge panorama -o /tmp/panels    # view-0.png … for testi
 - `run` words without `=` start the next command; a value is JSON when it parses (`1`, `true`, `[1,2]`, `{}`),
   else a string — so `aspect="1x1"` (quoted in a shell) stays a string.
 - Without `--keep-going` the run stops at the first failed command.
+- Objects and lists must be strict JSON: `labels=["red"]`, not `labels=[red]` (that is a string and is refused).
 - Read state back with a real field, e.g. `photo.inspect id=N` returns the whole develop tree and `meta`;
   `develop.get id=N` returns settings only; `library.state` returns view/filter/sort/selection.
 - Commands addressed to "the selection" or "the active photo" need `library.select ids=[…]` first in the same script.
@@ -95,6 +100,10 @@ lightcraft-cli synth-merge panorama -o /tmp/panels    # view-0.png … for testi
 - **`export.addToPhotos` is macOS-only** ("Apple Photos is only available on macOS").
 - **`denoise.toggle` applies to raw photos only**; JPEGs are refused.
 - **Attach the background task id**: `slideshow.export`/`activity.cancel` use task ids from `activity.list`.
+
+- **Exporting several photos ignores the file name in `path`** and writes each photo's own name into the
+  current directory; use `dir=`.
+- **The live Map view downloads OpenStreetMap tiles.**
 
 ## Verify before reporting
 

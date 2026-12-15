@@ -6,8 +6,8 @@ All of this is non-destructive and undoable; read `photo.inspect` (`develop.*`, 
 ## Develop values
 
 - `develop.set {control, value, ids?}` or `{values:{control:value,…}}` — sets one or many sliders on the
-  selection. Every one of the 122 controls was set once and read back from `develop.controls` (see
-  `develop-controls.tsv`: id, section, min, max, default, value).
+  selection. Each of the 122 controls in 0.18.1 was set once and read back from `develop.controls` (see
+  `develop-controls.tsv`: id, section, min, max, default, value). 0.23.0 has 148 (see Controls).
 - `develop.adjust {control,delta}`, `develop.quickAdjust {control,delta,ids?}` — relative change (verified:
   exposure 0 → 0.5; contrast 0 → 10).
 - `develop.get {id?}` returns the settings tree; `develop.controls {section?}` returns every slider with
@@ -23,18 +23,23 @@ All of this is non-destructive and undoable; read `photo.inspect` (`develop.*`, 
 - `develop.targeted {target:curve|hue|sat|lum, x, y, delta, channel?}` — targeted adjustment at a normalized
   point (verified: mixer orange hue +10, red sat 2.84 under the point).
 - `develop.updateProcess {ids?}` — migrates photos to the current processing version; refused
-  (*"already on the current process (version 2)"*) when there is nothing to do.
+  (*"already on the current process (version 19)"*) when there is nothing to do. New photos use process 19 (new tone
+  curve, Whites and brush Flow/Feather); photos already edited keep their look until this command (verified:
+  pixel-identical before, different after).
 - `develop.profile {id,amount?}` — ids from `profiles.list` (`lc.color`, `lc.neutral`, …, verified amount
   100 → 50); `profiles.menu` gives the grouped menu; `profile.favorite`, `profile.import {paths: .cube|zip}`,
   `profile.deleteImported {id: "lut:…"}` (verified with a 2³ LUT we wrote ourselves).
 - `develop.hdr {enabled?,maxEv?}` — result `{enabled,maxEv}`; `photo.inspect.develop.hdr` exists but the toggle
   only showed as `edited`/`history` in the demo. `hdr.*` SDR controls exist in `light` and `detail`.
 
-## Controls (122, by section)
+## Controls (148 on 0.23.0, by section)
 
 | Section | n | ids |
 |---|---|---|
 | profile | 1 | `profile.amount` |
+| channelMixer | 9 | `channelMixer.{red,green,blue}.{red,green,blue}` (−200…200; diagonal 100) |
+| negative | 13 | film-negative conversion (`negative.exposure`, `.brightness`, `.contrast`, `.temp`, `.tint`, `.saturation`, …; see `controls`) |
+| lensBlur | 3 | `lensBlur.{amount,boost,transition}` |
 | color | 4 | `wb.temp` `wb.tint` `color.vibrance` `color.saturation` |
 | light | 13 | `light.exposure` `light.contrast` `light.highlights` `light.shadows` `light.whites` `light.blacks` `hdr.maxEv` `hdr.sdrBrightness` `hdr.sdrContrast` `hdr.sdrHighlights` `hdr.sdrShadows` `hdr.sdrWhites` `hdr.sdrClarity` |
 | curve | 8 | `curve.highlights` `curve.lights` `curve.darks` `curve.shadows` `curve.splitShadows` `curve.splitMid` `curve.splitHighlights` `curve.refineSaturation` |
@@ -45,7 +50,7 @@ All of this is non-destructive and undoable; read `photo.inspect` (`develop.*`, 
 | vignette | 5 | `vignette.amount` `vignette.midpoint` `vignette.roundness` `vignette.feather` `vignette.highlights` |
 | grain | 3 | `grain.amount` `grain.size` `grain.roughness` |
 | detail | 11 | `enhance.denoise` `detail.sharpen{Amount,Radius,Detail,Masking}` `detail.nr{Luminance,Detail,Contrast,Color,ColorDetail,ColorSmoothness}` |
-| optics | 13 | `optics.{distortion,vignetting,vignettingMidpoint,profileDistortion,profileVignetting}` `optics.defringe{Purple,Green}*` `optics.caRed` `optics.caBlue` |
+| optics | 14 | `optics.aiDefringe` `optics.{distortion,vignetting,vignettingMidpoint,profileDistortion,profileVignetting}` `optics.defringe{Purple,Green}*` `optics.caRed` `optics.caBlue` |
 | geometry | 8 | `geometry.{vertical,horizontal,rotate,aspect,scale,offsetX,offsetY}` `crop.angle` |
 | calibration | 7 | `calibration.{shadowsTint,redHue,redSat,greenHue,greenSat,blueHue,blueSat}` |
 
@@ -60,7 +65,11 @@ is refused.
   (verified `1x1` shrank the crop to a square; `2x3` set `crop.aspect` 300×200).
 - `crop.rotateAspect` swaps the locked ratio (verified 2:3 → 3:2), `crop.straighten {angle}` (−45…45; verified
   5°), `crop.drag {handle,from,to,start?,keepRatio?}` (verified topLeft 0,0 → 0.2,0.2), `crop.reset`,
-  `crop.autoStraighten` (refused on the synthetic gradient: *"no dominant horizontal or vertical lines"*).
+  `crop.autoStraighten` (0.23.0: with no usable lines it succeeds with `changed:false` and *"no dominant
+  horizontal or vertical lines"*, so read `changed`).
+- `crop.box {from:[x,y], to:[x,y], keepRatio?}` draws a new crop box (verified; `from` outside the photo is refused).
+- `develop.mixerSwapRB` swaps the red and blue channel-mixer rows (twice = identity);
+  `develop.mixerNeutralPick {x,y}` balances the mixer on a neutral point (it accepted x=−0.2: check your own bounds).
 - `geometry.upright {mode:off|auto|guided|level|vertical|full}` (verified `level`), `geometry.guides
   {guides:[[x0,y0,x1,y1]…], add?}` (verified one guide; adding a guide switched upright to `guided`).
 
@@ -78,7 +87,8 @@ is refused.
 ## White balance
 
 - `develop.wb {mode:asShot|auto|daylight|cloudy|shade|tungsten|fluorescent|flash|custom, temp?, tint?}` —
-  verified `cloudy` (temp 6500 → 5500, tint 0 → 10, mode asShot → cloudy).
+  verified `cloudy` on a demo photo: 0.23.0 reads back `temp 6500, tint 10` (0.22.0 and earlier: temp 5500), so
+  do not assert a temperature.
 - `develop.wbPick {x,y}` — normalised point of a neutral; refused without `x`/`y`.
 - `develop.hdr {enabled,maxEv}`, `develop.treatment` (B&W toggle).
 

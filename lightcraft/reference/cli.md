@@ -9,9 +9,9 @@
 | `render IN -o OUT [--set ctl=v]… [--settings FILE] [--preset ID] [--size N] [--quality Q] [--opt k=v]…` | develop one file and write .jpg/.png/.tif/.webp/.avif/.jxl/.psd/.dng |
 | `merge hdr\|panorama\|hdr-panorama\|hdr-batch FILES…` | writes `<first>-HDR.dng` / `-Pano.dng` next to the first file; options `--deghost`, `--projection`, `--auto-crop`, `--preview OUT.png` |
 | `synth-merge hdr\|panorama -o DIR` | writes synthetic inputs: `bracket-0..2.dng` (verified 3 files) / `view-0..4.png` (verified 5 files) |
-| `commands [--json]`, `controls [--json]` | 389 command ids (0.19.0) with params; 122 develop controls with min/max/default |
-| `snapshot [--demo\|--library DIR] -o OUT.png --script FILE` | full app UI rasterised offscreen through the control protocol (NOT exercised here: it drives the UI, not the engine) |
-| `mcp [--demo\|--library DIR] [--compact]` | MCP server over stdio, same commands as tools |
+| `commands [--json]`, `controls [--json]` | 434 command ids (0.23.0) with params; 148 develop controls with min/max/default |
+| `snapshot [--demo\|--library DIR] -o OUT.png --script FILE` | full app UI rasterised offscreen through the control protocol (`--script` with `ui.screenshot` wrote a PNG of the whole window) |
+| `mcp [--headless] [--when-closed launch\|headless\|error] [--connect ADDR] [--demo\|--library DIR] [--command-tools]` | MCP server over stdio; `--compact` is accepted and is now the default. `--when-closed` is refused unless the app's AI-agent connection is available (`live-app.md`) |
 | `calibrate`, `denoise-serve` | camera profiles from raws; remote denoise tiles (not exercised) |
 
 ## Modes
@@ -47,6 +47,8 @@
 ## merge from the shell
 
 - `synth-merge hdr -o DIR` wrote 3 bracketed DNGs (~4–5 MB each); `synth-merge panorama -o DIR` wrote 5 PNG views.
-- `merge panorama` on the 5 synthetic views wrote a 7.8 MB `view-4-Pano.dng` and added it to the library.
+- `merge panorama` on the 5 synthetic views wrote `<first file>-Pano.dng` (6.3 MB in 0.23.0, 7.9 MB in 0.22.0, same
+  pixels) and added it to the library. `--max-megapixels N` caps the panorama size (1 → 1719×584).
+- `run --script -` reads the JSON lines from stdin.
 - `merge hdr-batch` on the 3 synthetic brackets merged one set and reported the rest as `failed` (see
   `reference/merge-and-models.md`).

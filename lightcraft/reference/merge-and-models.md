@@ -8,7 +8,7 @@
   then run the command.
 - `merge.panorama {ids?,projection:auto|spherical|cylindrical|perspective,boundaryWarp?,autoCrop?,fillEdges?,
   autoSettings?,stack?,maxMegapixels?,preview?,previewPath?}` — verified: 5 synthetic views wrote
-  `view-4-Pano.dng` (7.8 MB) next to the first file and added it to the library (`photos.length` 8 → 9).
+  `<first file>-Pano.dng` (6.3 MB in 0.23.0) next to the first file and added it to the library (`photos.length` 8 → 9).
   Non-overlapping photos are refused with *"the photos don't overlap enough to be stitched"*.
 - `merge.hdr {ids?,align,deghost:none|low|medium|high,autoSettings,stack,preview,previewPath?}` — verified:
   3 bracketed DNGs wrote `bracket-0-HDR.dng` (3.0 MB) and added it (photos 9 → 10). Photos of different sizes are
@@ -37,6 +37,14 @@
   from their sensor data"*).
 - `denoise.models.download {id,acknowledged:true}` — a model download; not run here.
 - `denoise-serve` runs tiles for other computers over TCP (not exercised).
+
+- 0.23.0: `denoise.photo.info` reports the photo's model (built-in available); `denoise.photo.model {model}` sets
+  it, raw photos only.
+
+## Lens profiles (0.23.0)
+
+- `lens.profiles` → `{profiles,chosen,database}`; `photo.chooseLensProfile` needs the downloaded lens database
+  (not run here).
 
 ## Faces
 

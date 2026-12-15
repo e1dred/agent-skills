@@ -9,11 +9,14 @@ description: Use when editing .docx or other Office files with GenOffice (Docs e
 
 **Scope rule (strict):** this skill holds only things GenOffice's own bundled skills do not provide. It never copies or restates
 a GenOffice-provided skill (its generated `genoffice` skill, the ~45 recommended app skills). Read those first; this adds
-what running the app showed. Tested on GenOffice 0.14.559 (bundled skill 2.75.0, Linux AppImage), CLI and MCP, headless; the sweeps gave the same results from 0.12.117 to 0.14.559 (the last re-run compared 0.14.96 with 0.14.559 file by file; only the slides `zoomIn` animation XML and renderer pixels changed). The live-editor checks were last run on 0.12.117.
+what running the app showed. Tested on GenOffice 0.14.835 (bundled skill 2.76.0, Linux AppImage), headless; the sweeps
+gave the same statuses from 0.12.117 to 0.14.835. The last re-run compared 0.14.559 with 0.14.835 file by file: 127 of
+128 outputs matched apart from ids and times (the other is the `setTableStyle` change below). The live-editor checks
+were last run on 0.12.117.
 
-When GenOffice's own skills start to say something written here, it is removed from this skill (checked 2026-12-08 against 2.75.0; 2.73.0 added `slides prompt`, the `style.json` deck style and 13 Slides ops; content GenOffice now covers was removed).
+When GenOffice's own skills start to say something written here, it is removed from this skill (checked 2026-12-14 against 2.76.0, which added whiteboard only; 2.73.0 added `slides prompt`, the `style.json` deck style and 13 Slides ops; content GenOffice now covers was removed).
 
-GenOffice has six editors: Docs, Sheets, Slides, Markdown, HTML and PDF. The Docs (.docx), Sheets (.xlsx) and Slides (.pptx ops and the page-spec build) are covered, plus the conversions that reach the Markdown, HTML and PDF editors. The live editor (`open`, `selection`, writes to an open file) is covered too.
+GenOffice has seven editors: Docs, Sheets, Slides, Whiteboard, Markdown, HTML and PDF. The Docs (.docx), Sheets (.xlsx) and Slides (.pptx ops and the page-spec build) are covered, plus Whiteboard traps and the conversions that reach the Markdown, HTML and PDF editors. The live editor (`open`, `selection`, writes to an open file) is covered too.
 
 ## Where things are
 
@@ -24,12 +27,15 @@ Read the file that matches the task; each lists the sections it holds. Use `grep
 | `docs-ops.md` | Docs ops (`docs apply`): the sweep results, gaps closed, and how far the op list was exercised | Docs-op sweep, 2026-10-27, GenOffice 0.12.117; Docs gaps closed; Coverage of the op lists; New in 0.13.18 |
 | `sheets.md` | Spreadsheet ops (`sheet apply`) | Sheets sweep |
 | `slides.md` | Presentation ops (`slides apply`), the 0.14.96 ops (SmartArt editing, hidden ops), the 0.14.559 changes, the `style.json` deck build and `slides prompt` | Slides sweep; New and changed in 0.14.96; Staged deck build on 0.14.96; New in 0.14.559 |
+| `whiteboard.md` | `.whiteboard` boards (`whiteboard read` / `apply`): grouping, deleting, connector colour | Traps |
 | `markdown-html-pdf.md` | Converting and creating Markdown, HTML and PDF with the CLI | Markdown, HTML and PDF through the CLI |
 | `live-editor.md` | `open`, `selection` and writing to a file that is open in the GenOffice editor | Live editor: `open`, `selection`, writing to a file that is open |
 | `document-styles.md` | Rebuilding the eight document styles in GenOffice, compared with WordCraft and ONLYOFFICE; headless vs app page counts | All eight styles x doc, report, resume and cv against WordCraft; Style rebuild: `modern` doc via GenOffice vs WordCraft vs ONLYOFFICE; All eight styles, doc kind, GenOffice vs WordCraft; Page count: headless `render` vs the app window |
 
 ## Traps (each one tripped the sweep)
 - Things defined or created earlier in a batch are NOT visible to later ops of the same batch for: `define_style` type table then `setTableStyle`; `wrap_content_control` then `unwrap_content_control`. Split into two `apply` calls. (define_style paragraph then applyStyle in one batch works.)
+- **0.14.835: `setTableStyle` removes the table's own borders and first-row cell fills** (0.14.559 kept them). A style
+  that defines none leaves a bare table: put borders in the style, or set the cells again afterwards, and render.
 - `define_style` for a new style needs paragraph or run formatting (or basedOn), and basedOn must already exist. A new document has no table styles to base one on, so a new table style takes a run property and a second `apply` before it can be used.
 - `setTableCellFormat` fill does not change text colour: a dark header fill keeps black text. Set white text separately with `setMatchedFont` (it reaches table cells); `setFont` on the table block does not.
 - Comment ids are small positional strings ("1", "2").
@@ -40,7 +46,8 @@ Read the file that matches the task; each lists the sections it holds. Use `grep
 - `setFont` clears colour with `color:null`, but `bold:null` is refused ("bold must be a boolean"): send `false`.
 
 ## Not yet tested
-setImageProperties on a floating picture, insert_content formula render, the live editor on 0.14.559 (`reference/live-editor.md` was last run on 0.12.117), and the app-window page count (`reference/document-styles.md`). Tested since: `setFont` null, `insertField` IF (computes) and PAGEREF (cached "1", stays dirty), `--dry-run`, `--best-effort` (status partial).
+The live editor on 0.14.835 (`reference/live-editor.md` was last run on 0.12.117), and the app-window page count (`reference/document-styles.md`). Tested since: `setFont` null, `insertField` IF (computes) and PAGEREF (cached "1", stays dirty), `--dry-run`, `--best-effort` (status partial), `setImageProperties` on a floating picture (width scales it; `align`
+is ignored), `insert_content` formula (renders).
 
 ## Updating this skill
 Rules for adding findings, fixing claims and logging: `reference/maintenance.md`.

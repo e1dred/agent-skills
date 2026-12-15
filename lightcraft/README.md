@@ -13,7 +13,7 @@ The version it was last tested on is at the top of `SKILL.md`. Unofficial: not a
 | Path | What it is |
 |---|---|
 | `SKILL.md` | The skill's front page: setup, headless modes, CLI essentials, traps, verification, and a table of the reference files |
-| `reference/` | The detailed sections (CLI, library and import, develop, masks and repair, metadata and keywords, export/print/slideshow, merges and models, the full command catalogue with per-id evidence, version changes, log) |
+| `reference/` | The detailed sections (CLI, library and import, develop, masks and repair, metadata and keywords, export/print/slideshow, merges and models, the full command catalogue with per-id evidence, version changes, live app, log) |
 
 ## Install (Claude Code)
 
@@ -39,7 +39,7 @@ lightcraft-cli merge panorama a.jpg b.jpg c.jpg
 
 Commands can also be written as a JSON-lines script (`--script -`), and `--keep-going` keeps a batch running past a failed step.
 
-**MCP** — `lightcraft-cli mcp` serves the same commands over stdio; the round that produced the skill did not drive the live app.
+**MCP** — `lightcraft-cli mcp` serves the same commands over stdio. The open app is driven with `lightcraft --control PORT` and `--connect` (`reference/live-app.md`).
 
 ## What the skill covers
 

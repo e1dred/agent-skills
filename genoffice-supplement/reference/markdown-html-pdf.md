@@ -3,7 +3,7 @@
 Part of the genoffice-supplement skill. The short front page is `../SKILL.md`; the sections below are unchanged from the single-file guide.
 
 ## Markdown, HTML and PDF through the CLI (2026-10-27, GenOffice 0.12.117, headless)
-The CLI has no edit ops for Markdown, HTML or PDF (`genoffice guide` lists docs, sheets and slides only). What exists: `convert`, `create --type docx|pdf --from`, `pdf read`, and `merge`.
+The CLI has no edit ops for Markdown, HTML or PDF (`genoffice guide` lists docs, sheets, slides and whiteboard only). What exists: `convert`, `create --type docx|pdf --from`, `pdf read`, and `merge`.
 Method: one Markdown file with a heading, bold/italic/strike/inline code/link, a nested list and a numbered list, a block quote, a right- and centre-aligned table, a fenced code block, inline math, a footnote, a picture, a rule and CJK/accented text, converted along every route and read back (`docs read`, the XML, `pdf read`, renders).
 - **md to html** is faithful: real `h1/h2`, `strong/em/s/code`, nested `ul`, `blockquote`, a table with `text-align` on cells, `<pre><code class="language-python">`, an `<img>`, `<hr>`. Extras: a `div.tableWrapper` and `colgroup` around tables, `target/rel` on links, math as an empty `<span data-latex="E=mc^2" data-type="inline-math">`, and the footnote as a `[^1]` superscript plus a definition div.
 - **md to pdf** is the best-looking route (GitHub-like styling, shaded code block, styled table, real typeset math). The footnote is not a real footnote: the `[^1]` marker stays as superscript text and the definition prints at the foot of the same page under a short rule.

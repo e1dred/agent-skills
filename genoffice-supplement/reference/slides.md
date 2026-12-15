@@ -37,3 +37,10 @@ Traps found:
 - The audit does not catch a unit wrapping onto a second line ("1,940 kg") or a lone last word in a title: look at the render (`"fit":"shrink"` on the text fixes the first).
 - MCP `deck_start` takes `style` as an object or a JSON string and writes `style.json`; deck_page / deck_build / deck_replace work as before.
 - **`slides prompt <request.json> --stage style|outline|page|repair`**: `style`, `spec` and `issues` must be JSON *strings*. An object `spec` crashes (exit 3, "spec.trim is not a function"); an object `style` or `issues` prints `[object Object]` into the prompt. `pageIndex` is 1-based. Page requests take `canvasW, canvasH, style, coreHook, pageIndex, totalPages, title, layout, brief` (+ `prev`, `next`, `variant:"flat"`); repair adds `spec`, `issues`, `notes`.
+
+## New in 0.14.835: theme colours (not in `guide slides`)
+
+- `setFont` `font:{colorScheme:{scheme:"accent2"}}` now writes the theme colour; 0.14.559 answered ok and wrote nothing.
+- `setFill` `fill:{scheme:"accent1",lumMod:80000,lumOff:20000}` writes a theme fill; 0.14.559 refused it. `lumMod` and
+  `lumOff` are **0 to 100000**: `lumMod:80` is accepted and writes 0.08%.
+- Slots: `bg1 tx1 bg2 tx2 accent1`…`accent6`.
