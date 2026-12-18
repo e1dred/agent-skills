@@ -11,10 +11,10 @@ in the named way.
 |---|---|---|
 | `shape.rectangle` | `{x, y, width, height, radius?, rotation?}` | x/y is the top-left |
 | `shape.ellipse` | `{x, y, width, height, rotation?}` | |
-| `shape.polygon` | `{cx, cy, radius, sides=6, rotation?}` | |
-| `shape.star` | `{cx, cy, radius1, radius2, points=5, rotation?}` | |
+| `shape.polygon` | `{cx, cy, radius?, edgeLength?, sides=6, rotation?}` | 0.26.0: `edgeLength` (pt between adjacent corners) sets the size instead of `radius` |
+| `shape.star` | `{cx, cy, radius1?, radius2?, edgeLength?, points=5, rotation?}` | 0.26.0: `edgeLength`, `radius2` defaults to half `radius1` |
 | `shape.line` | `{x1, y1, x2, y2, fill?}` | |
-| `shape.arc` | `{x1,y1,x2,y2,closed?,slope?}` or `{x,y,lengthX,lengthY,reference?,baseAlong?,…}` | |
+| `shape.arc` | `{x1,y1,x2,y2,closed?,slope?,easeEnds?}` or `{x,y,lengthX,lengthY,reference?,baseAlong?,…}` | 0.26.0: `easeEnds` (default: prefs easeArcEnds) |
 | `shape.spiral` | `{cx, cy, radius, decay=80, segments=10, clockwise?}` | |
 | `shape.flare` | `{cx, cy, diameter=100, …, rays=15}` | all params have defaults |
 | `shape.rectangularGrid` / `shape.polarGrid` | `{x,y,width,height, rows=5, columns=5, …}` | |

@@ -8,12 +8,12 @@ leave the original in place. Coordinates are document points.
 | Command | Params | Verified effect |
 |---|---|---|
 | `object.move` | `{ids?, dx, dy, copy?, objects?, patterns?}` | translates |
-| `object.rotate` | `{ids?, angle (deg counter-clockwise), absolute?, origin?[x,y], copy?}` | rotate 30° changed the bounds 200×120 → 233.2×203.9 (origin defaults to the bbox centre) |
+| `object.rotate` | `{ids?, angle (deg counter-clockwise), absolute?, origin?[x,y], pivot?:"shape"|"box", copy?, guideBox?, guideLines?}` | rotate 30° changed the bounds 200×120 → 233.2×203.9 (origin defaults to the bbox centre); 0.26.0 `pivot` (default "shape") |
 | `object.scale` | `{ids?, sx:%, sy?:%, origin?, copy?, strokes?}` | `sx:150` on 200×120 gave 300×180 — **sy defaults to sx** |
 | `object.reflect` | `{ids?, axis:"vertical"|"horizontal"|deg, origin?, copy?}` | |
 | `object.shear` | `{ids?, angle, axis?:"horizontal"|"vertical", origin?, copy?}` | |
 | `object.transform` | `{matrix:[a,b,c,d,e,f], copy?, ids?, …}` | `[1,0,0,1,10,10]` moved the layer bounds by (10,10) |
-| `object.setBounds` | `{x?, y?, width?, height?, reference?:0..8, proportional?, strokes?, corners?, copy?, patterns?, typeAreas?}` | `{width:300,height:50}` resized the object to 300×50 |
+| `object.setBounds` | `{x?, y?, width?, height?, reference?:0..8, basis?:"box"|"page", origin?[x,y], clampPreview?, proportional?, strokes?, corners?, copy?, patterns?, typeAreas?, guideBox?, guideLines?}` | `{width:300,height:50}` resized the object to 300×50; 0.26.0 `basis:"page"` + `origin` gave different bounds than 0.25.3 (which ignored the keys) |
 | `object.transformEach` | transform every selected object about its own centre | |
 | `object.resetBoundingBox` | recompute the bounds after anchor edits | |
 | `object.transformAgain` | repeat the previous transform | refuses "no previous transform" until one exists |

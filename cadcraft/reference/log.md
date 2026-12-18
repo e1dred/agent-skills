@@ -31,3 +31,4 @@ Part of the cadcraft skill. The short front page is `../SKILL.md`; the sections 
 - 2026-11-09: model-space background colour is Options → Model background (user confirmed).
 
 - 2026-11-28 (0.20.1 -> 0.21.0): 483 ids (+26: UCS, block libraries, pdfimport, ...), 26 changed; 46 pass, 6 odd. Details in `newer-commands.md`.
+- 2026-12-17 (0.21.0 -> 0.22.1; 0.22.0 skipped by the CLI): 495 ids (+12: justifytext, scaletext, hatch.capture, attout, attin, document.next/prev, refedit.levels, whohas, -hatch, -pagesetup, -plot), 24 changed; 109 headless checks (101 pass, 6 odd, 2 untested, 0 fail). Details in `newer-commands.md`; live-only items untested.

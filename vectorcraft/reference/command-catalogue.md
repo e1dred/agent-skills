@@ -1,6 +1,6 @@
-# VectorCraft command catalogue (0.25.3) — 1686 ids
+# VectorCraft command catalogue (0.26.0) — 1719 ids
 
-Generated from `vectorcraft-cli commands` and this round's evidence (0.21.0, 2026-11-04); the fifteen ids new in 0.22.0 and the sixteen whose parameter docs changed were run on 2026-11-06. Status per id:
+Generated from `vectorcraft-cli commands` and this round's evidence (0.21.0, 2026-11-04; ids new or changed in 0.22.0 to 0.26.0 are in newer-commands.md); the fifteen ids new in 0.22.0 and the sixteen whose parameter docs changed were run on 2026-11-06. Status per id:
 **verified** = the same field read before/after (inspect + document model); **read-ok** = a read/list returned real data;
 **ran** = accepted, effect not a readable field; **refused** = the exact error is quoted in `results.jsonl`.
 The params column is the first part of the command's own parameter doc; run `vectorcraft-cli commands` for the full text.

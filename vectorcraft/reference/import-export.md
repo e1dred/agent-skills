@@ -52,7 +52,7 @@
 
 The same 19 formats were also produced by `vectorcraft-cli convert in.svg out.<ext>`.
 
-0.25.3 also writes **`.dwg`** (AC1032; `version:2000` gives AC1015; R12 refused) and **`.pct`** (PICT), and reads `.cgm`, `.dwg`, `.dwt`; `document.formats` lists 24 writable.
+0.25.3 also writes **`.dwg`** (AC1032; `version:2000` gives AC1015; R12 refused) and **`.pct`** (PICT), and reads `.cgm`, `.dwg`, `.dwt`; `document.formats` lists 24 writable. 0.26.0 reads `.jfif`, `.jfi` and `.jif` (JPEG aliases) and `convert` takes `--compress` (gzip native `.vectorcraft`/`.drawcraft` output).
 
 **Open — every readable fixture opened with art intact:**
 

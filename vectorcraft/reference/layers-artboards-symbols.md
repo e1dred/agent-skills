@@ -28,7 +28,7 @@ A new document has one layer ("Layer 1", id 1). Layers and sublayers are rows in
   (0-based index; verified name "A2" at x=700).
 - `artboard.setProps {index | artboards:[{index, name?, color?, x?, y?, width?, height?, …}…]}`
   — one artboard, or several in one undo step.
-- `artboard.move {index|indices, dx, dy, moveArt?, copy?, patterns?} → {indices, moved}`,
+- `artboard.move {index|indices, dx, dy, moveArt?, matchedArt?, copy?, patterns?} → {indices, moved}` (0.26.0 `matchedArt`: additional id carried by the first artboard when moveArt and not copy),
   `artboard.reorder {index, to}`, `artboard.rearrange {columns?, rows?, spacing?} → {artboards, rows, columns}`
   (verified), `artboard.fitToArt`, `artboard.fitToSelection` (both verified).
 - `artboard.delete {index}`, `artboard.deleteEmpty → {deleted}`, `artboard.duplicate → {ids, index}`,
@@ -65,7 +65,7 @@ A new document has one layer ("Layer 1", id 1). Layers and sublayers are rows in
 
 ## Guides
 
-- `guide.add {vertical: bool, pos: pt, artboard?, layer?} → {index}` (`x`/`angle` are refused) (verified), `guide.list` (read-ok),
+- `guide.add {vertical: bool, pos: pt, artboard?, layer?} → {index}` (`x`/`angle` are refused on input; 0.26.0 `guide.list` returns `angle?` for angled guides) (verified), `guide.list` (read-ok),
   `guide.select → {selected}`, `guide.remove {index}`, `guide.move`, `guide.setLayer`.
 - Removing/moving needs a selected guide ("no guide selected", "no guide 0"); add one first in the
   same script.

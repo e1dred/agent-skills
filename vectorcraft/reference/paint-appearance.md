@@ -73,9 +73,9 @@ shows the effective `fill`, `stroke`, `opacity` on each node.
 - `gradient.presets.list → {presets:[{name, builtIn, gradient}]}` (read-ok; 0.21.0's new preset
   system), `gradient.presets.apply {name}`, `gradient.presets.save {name} → {name}` (verified),
   `gradient.presets.delete`.
-- `paint.editGradient {kind:"linear"|"radial"|"freeform", stroke?, mode?, method?, …}` — verified
+- `paint.editGradient {kind:"linear"|"radial"|"conic"|"diamond"|"freeform"|"contour", stroke?, mode?, method?, stop?:{index, color?, swatch?, tint?, colorMode?, opacity?, offset?}, contour?:{direction:"inward"|"outward", distance?}, …}` — verified; 0.26.0 `stop` edits a stop in place (0.25.3 accepted and ignored it), `kind:"contour"` needs the `showContourGradient` preference (`prefs.set`), old kinds refused it as an unknown gradient kind — verified
   with the selected objects and kind linear/radial; it switches the paint to a gradient.
-  `paint.setGradientGeom`, `gradient.selectStop {index} → {index}`.
+  `paint.setGradientGeom {…, typePath?}` (0.26.0 `typePath` edits only that selected type path's gradient; OLD accepted and ignored the key), `gradient.selectStop {index} → {index}`, `gradient.selectMidpoint {index|null} → {index}`.
 - Verified way to make a gradient from scratch:
   `paint.setFill {gradient:{type:"linear", stops:[{offset:0,color:"#ff0000"},
   {offset:1,color:"#0000ff"}]}}`; the inspect paint becomes `"fill": "Linear gradient"`.

@@ -38,7 +38,7 @@ vectorcraft-cli run --commands steps.jsonl
 Each step is `{"command": "<id>", "params": {…}}`; the run prints one JSON result per step, and a failing step ends the run.
 
 **Live and MCP** — `vectorcraft-cli mcp` serves the same command set over stdio (with optional automation read/write roots). The skill's setup
-section documents the flags; live control has been tested on a hidden display.
+section documents the flags; live control has been tested on a hidden display. Plain `vectorcraft-cli mcp` drives the open window when Preferences › AI Integrations is on (tested on 0.26.0; the switch is in `agents.json`, see `reference/cli.md`), with the window's requests confined to the agent folders.
 
 ## What the skill covers
 

@@ -55,6 +55,17 @@ case, outlines, scale/step, ruby, smart punctuation). Character and paragraph st
   `text.findFontFiles → {state, fonts}` then `text.addFontFiles {files}`,
   `text.replaceFont {from:{family, style?}, to:{family, style?}, selectionOnly?}` (a nested
   `from.family` is required).
+- Font design (0.26.0, headless): `document.importFontOutlines {path, characters}` (or `name` +
+  `dataBase64`) opens a drawing with one `U+XXXX` artboard per character and saves font settings
+  under `document.json` → `unknown.vectorcraftFontDesign` (family = source font's name);
+  `document.setFontSettings {family, sequence?, baseline?, pairs?, sample?, autoSpace?, margin?,
+  features?}` replaces them and omitting `features` clears `glyphMetrics`/`trueTypeBearings`;
+  `pairs` is a string `"AV -60, To -30"`. `document.groupKerning {left, right, adjustment, pairs?,
+  sequence?}` is a pure calculation (no save, no undo step) — pass its `pairs` to `setFontSettings`.
+  `document.suggestKerning`, `document.fontCoverage` (`glyphs` = the whole mapping, `missing` =
+  requested unmapped, `unsupported` = control chars), `document.exportFont {format, family?, path?,
+  acknowledgeLoss?}` (ttf/otf/woff/woff2/svg/ufoz/png; `family` is required unless saved; writing
+  over the imported source needs `acknowledgeLoss:true`; an explicit `family` does not save it).
 
 ## Styles
 

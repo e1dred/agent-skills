@@ -50,6 +50,21 @@ note = "" if cli in ("?", ver) else "; CLI is %s, feed %s (re-extract the AppIma
 print("%-12s feed %-8s cli %-8s %s%s" % ("genoffice", ver, cli, st, note))
 PYEOF
 fi
+# Newest release per app (no app is launched): compare each AppImage's SHA-256 with the digest GitHub lists for the latest
+# release's linux-x86_64 AppImage. Catches apps that --version cannot be run on (lightcraft, effectcraft) and CLIs that skipped a release.
+# Needs `gh` and network; skipped silently without them. Override the list with DIGEST_APPS.
+if command -v gh >/dev/null 2>&1 && command -v sha256sum >/dev/null 2>&1; then
+    for app in ${DIGEST_APPS:-wordcraft gridcraft deckcraft photocraft cadcraft pdfcraft filmcraft lightcraft vectorcraft designcraft soundcraft effectcraft}; do
+        img="$dir/$app.appimage"
+        [ -f "$img" ] || continue
+        rel=$(timeout 30 gh api "repos/storytold/$app/releases/latest" --jq '.tag_name + " " + ([.assets[] | select(.name | test("linux-x86_64.AppImage$")) | .digest] | first // "")' 2>/dev/null) || continue
+        tag=${rel%% *}; want=${rel#* }; want=${want#sha256:}
+        [ -n "$want" ] || { printf '%-12s latest %-8s no digest listed\n' "$app" "$tag"; continue; }
+        have=$(sha256sum "$img" | cut -d' ' -f1)
+        if [ "$have" = "$want" ]; then st="AppImage is the latest release"; else st="NEWER RELEASE (or a different build): update the AppImage, then the CLI"; fi
+        printf '%-12s latest %-8s %s\n' "$app" "$tag" "$st"
+    done
+fi
 if command -v flatpak >/dev/null 2>&1 && flatpak info org.onlyoffice.desktopeditors >/dev/null 2>&1; then
     v=$(flatpak info org.onlyoffice.desktopeditors | sed -n 's/^ *Version: *//p')
     up=$(timeout 60 flatpak remote-ls --updates --columns=application,version 2>/dev/null | grep -i onlyoffice)
