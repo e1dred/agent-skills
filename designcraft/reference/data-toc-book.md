@@ -1,6 +1,6 @@
 # Data merge, table of contents, index and books
 
-> **Versions:** DesignCraft 0.17.2 (Linux AppImage, `designcraft-cli`), 2026-11-05, headless unless stated.
+> **Versions:** last checked on DesignCraft 0.23.0 (2026-12-20), first written on 0.17.2; headless unless stated.
 
 ## Data merge from a CSV
 
@@ -71,6 +71,14 @@ toc.update {}
 document.inspect {}
 ```
 
+## 0.23.0: several TOCs, TOC styles, index sort, CSV variants
+
+- **Restyle a TOC or index** by editing the paragraph styles the generator creates: `TOC Title`, `TOC Level 1`…, `Index Title`, `Index Section Head`, `Index Level 1`… (`style.paragraph.edit {"name":"TOC Level 1","chars":{…},"para":{…}}`).
+- **Saved TOC styles:** `toc.style.save {"name":"Main TOC","styles":["Head"],"title":"Contents"}` → `{"name":"Main TOC","styles":1}` (`styles` is the number of saved TOC styles, not entries; saving the same name replaces it); `toc.styles {}` → `[{name, title, entries:[{style, level, pageNumber, …}], pageNumbers, …}]`; `toc.style.delete {"name":"Main TOC"}` → `{"name":"Main TOC","styles":0}` (a TOC made from it keeps its settings and stops naming the style); `toc.sourceStyles {}` → `{styles:[…], bookAvailable:false, bookError:…}`. Generate from one with `toc.generate {"style":"Main TOC","page":1,"rect":[45,300,351,560]}` (`page` is 1-based; `entries`/`styles` may then be left out; other params override the style). Errors: "give `entries` or `styles`", "no TOC style `NoSuch`".
+- **Several TOCs in one document: pass `"replace":false`** on the second `toc.generate`; without it the first TOC is regenerated in place. The new TOC keeps the selection, so move the selection out of it (`text.select {story,…}`) before a `toc.update {}` that should refresh them all. With two TOCs, 0.23.0 `toc.update {}` returns `{entries, story, tocs:[{entries, story}, …]}` and updates every TOC (0.22.0 updated one and returned `{entries, story}`); put the selection inside one TOC and it updates only that one. `toc.generate {"scope":"entireBook", …}` and `toc.entries {"scope":"entireBook"}` need an open Book containing the active document (`Entire Book requires an open Book containing the active document`) and a saved document (`Save this document before creating an Entire Book Table of Contents.`); `allowOutside:true` lets it rewrite chapters outside the book folder. A 0.23.0 file keeps its TOC settings in `tocs`; do not re-save it with 0.22.0 (the settings are lost).
+- **Index sort text:** `index.addReference {"topic":"Trees","sort":"key 1"}` (or `"Alpha > First"`, keys split on `" > "`); `index.list` rows carry `"sort":["key 1"]` and entries sort by it (0.22.0 accepted the string and ignored it).
+- **Data merge reads more CSV shapes:** tab- and semicolon-separated files are detected from the file itself (`data.fields {"path":"tabs.csv"}` on `Name\tCity…` → fields `Name`, `City`; same for `Name;City…`; 0.22.0 returned one field `"Name\tCity"`), and an Excel CSV in UTF-16LE with a BOM is read (`Name,City`; 0.22.0: `utf16.csv is not UTF-8`). `data.source.select` also takes `delimiter:"comma|tab|semicolon"` explicitly.
+
 ## Book (chapters, pagination, one PDF)
 
 ```
@@ -108,6 +116,17 @@ document.inspect {}
    updating the book"*. `file.close {"index":1}` first (index comes from `file.open`'s return).
 4. `book.add` **both links and opens** a document — after adding chapters the list is complete, but
    pagination needs them closed.
+5. **0.23.0 books:** `book.list` adds `numberingNeedsUpdate` and `file` (path resolved against the book folder);
+   `book.move {"from":0,"to":2}` → `{moved:true, numberingNeedsUpdate:true}` (manifest only, then `book.paginate`);
+   `book.openDocument {"index":0}` opens a chapter; `book.exportPdf` takes `pages` and the `file.exportPdf`
+   options and returns `warnings`, and **refuses while numbering is out of date** (`The Book's page numbering is
+   out of date: … Run Update Numbering before exporting.`), which `book.paginate` clears. `book.paginate` and
+   `book.syncStyles` refuse when a chapter lies outside the book's folder (`a chapter outside the book's folder
+   may be rewritten: <path>; pass {"allowOutside": true} to update it`) unless `allowOutside:true`;
+   `book.outsideFolder {"command":"book.paginate|book.syncStyles|book.refreshToc"}` lists them first and both
+   returns carry `outsideFolder:[…]`. `book.refreshToc {"allowOutside":true}` stabilizes an Entire Book TOC (close
+   every chapter first); `book.tocFreshness {"check":true}` → `{configured, fresh, reason?}`. `book.close` closes
+   the book itself (book.* then say "no book open"); close chapters with `file.close {"index":N}`.
 5. TOC placeholders are real text (`Section One\t2`); the tab separates entry and page number,
    and `toc.update` reflows them, so don't type into that tab.
 6. Index topics are hierarchical with `" > "` (`"Sections > One"`); `index.generate` writes a

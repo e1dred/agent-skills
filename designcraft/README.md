@@ -13,7 +13,7 @@ The version it was last tested on is at the top of `SKILL.md`. Unofficial: not a
 | Path | What it is |
 |---|---|
 | `SKILL.md` | The skill's front page: setup, headless and live use, traps, how to verify, and a table of the reference files |
-| `reference/` | The detailed sections (CLI and error → setup recipes, layout/text/tables, colour and export, data merge/TOC/books, the live app, the full command catalogue with per-id evidence, version changes, log) |
+| `reference/` | The detailed sections (CLI and error → setup recipes, layout/text/tables, color and export, data merge/TOC/books, the live app, the full command catalogue with per-id evidence, version changes, log) |
 
 ## Install (Claude Code)
 
@@ -38,14 +38,16 @@ designcraft-cli validate-pdf out.pdf
 Each script line is `command.id {json}`; `"$N.field"` passes a value from an earlier step's result.
 
 **Live and MCP** — start the app with `--control PORT`; `designcraft-cli app --port PORT …` and
-`script FILE --connect PORT` drive the open window, and `designcraft-cli mcp` serves the same command set over stdio.
+`script FILE --connect PORT` drive the open window. `designcraft-cli mcp` serves the same command set over stdio:
+headless inside two folder roots, or in the open window once the user allows AI agents in Preferences and the app
+was started without `--control` (a `--control` window never takes agents).
 
 ## What the skill covers
 
 - Documents, pages, parent pages, automatic page numbers, margins, bleed, facing pages
 - Text frames, threading, paragraph and character styles, baseline grid, text wrap, notes, cross-references
 - Tables: from text, merging, cell and table styles, alternating fills, row heights and column widths
-- Swatches (CMYK, spot), tints, colour themes
+- Swatches (CMYK, spot), tints, color themes
 - Export: PDF/X-4, PDF/X-1a, PDF/A-2b, plain PDF with bleed and marks, IDML (round trip), EPUB, fixed EPUB, PPTX,
   HTML, PNG, JPG; PDF/X validation
 - Data merge from CSV, table of contents, index, books

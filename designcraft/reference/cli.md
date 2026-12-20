@@ -1,6 +1,6 @@
 # CLI, scripts and error → setup recipes
 
-> **Versions:** DesignCraft 0.17.2 (Linux AppImage, `designcraft-cli`), 2026-11-05, headless unless stated.
+> **Versions:** last checked on DesignCraft 0.23.0 (2026-12-20), first written on 0.17.2; headless unless stated.
 
 ## Subcommands
 
@@ -8,23 +8,29 @@
 designcraft-cli run [--in FILE|--sample] [--cmd ID[=JSON]]... [--page N] [--scale S] [--pdf-options JSON] [--export OUT] [--all-pages DIR]
 designcraft-cli script [FILE|-] [--in FILE|--sample] [--connect PORT] [--save OUT] [--export OUT] [--keep-going]
 designcraft-cli app [--port PORT] COMMAND [JSON] | --method METHOD [JSON]
-designcraft-cli mcp [--connect PORT] [--sample] [--automation-read-root DIR]... [--automation-write-root DIR]...
-designcraft-cli commands [FILTER]        # JSON array: id, label, menu, params, shortcut, enabled
+designcraft-cli mcp --connect PORT | [--sample] [--headless] [--when-closed launch|headless|error] --automation-read-root DIR --automation-write-root DIR
+designcraft-cli commands [FILTER]        # JSON array: id, label, menu, params, shortcut, enabled (612 ids in 0.23.0)
 designcraft-cli describe COMMAND         # one entry; the params doc is the only parameter reference
 designcraft-cli validate-pdf FILE.pdf [--standard x4|x1a]
 designcraft-cli thumbnail FILE.designcraft OUT.png [SIZE]
-designcraft-cli links | perf | bench FILE | --version
+designcraft-cli links | perf [--dump DIR] | bench FILE | --version   # -V/--version works on each subcommand (0.23.0)
 ```
 
 - `--export` picks the type from the extension: `.png/.jpg`, `.pdf`, `.designcraft`, `.idml`, `.epub`, `.pptx`,
-  `.html`, `.rtf/.txt`. An unknown extension is an error and nothing runs. `--export` may repeat.
-- `--page` / `--scale` bind to the exports **after** them: `run --in F --scale 2 --all-pages DIR`, not the reverse
-  ("--scale has no --export or --all-pages after it"). `run --page N` is **0-based**; `file.exportPdf {pages}` is 1-based.
-- `enabled` in `commands` is computed for "no document open": 517 of 547 ids say `false` there. Ignore it.
+  `.html`, `.rtf/.txt`. An unknown extension is an error (exit 2 in 0.23.0) and nothing runs. `--export` may repeat.
+- `--page` / `--scale` / `--pdf-options` bind to the exports **after** them: `run --in F --scale 2 --all-pages DIR`,
+  not the reverse (0.23.0: `--scale is read by no export after it (--export of a .png, .jpg or .jpeg, or --all-pages)…`,
+  exit 2). `run --page N` is **0-based**; `file.exportPdf {pages}` is 1-based.
+- `enabled` in `commands` is computed for "no document open": 574 of 612 ids say `false` there (0.23.0). Ignore it.
+- 0.23.0 usage errors exit **2** with clap's `error: …` on stderr (0.22.0 exited 1 with `designcraft-cli: …`); runtime
+  failures stay exit 1 with `error: …`. Repeated non-repeatable flags (`--keep-going`, `--standard`, `--pages`,
+  `--strict`, `--connect`, `--port`) are errors; `--page/--scale/--cmd/--in/--export/--sample` may repeat (last wins).
+  `commands --json` is now a usage error (0.22.0 printed `[]`); `help SUB` prints that subcommand's help (`help bogus` exits 2).
 
 ## Script files
 
-One step per line: `command.id {"param": 1}` (also `command.id={json}`, JSON Lines or a JSON array). `#` and `//`
+One step per line: `command.id {"param": 1}` (also `command.id={json}` or `command.id` alone; a JSON Lines or
+JSON array step is `{"command": "command.id", "params": {...}}`, a bare `{"file.new": {...}}` is refused). `#` and `//`
 lines and blank lines are skipped and are **not steps**.
 
 - `"$N.path"` = a value from the result of step N (0-based, counting every command line, including ones that
@@ -42,7 +48,10 @@ lines and blank lines are skipped and are **not steps**.
   `margins`, …): check names with `describe` and verify the effect with a read-back.
 - Output: `{"completed": n, "results": [...]}`; without `--keep-going` the first failure stops the run and
   reports `failedIndex` / `failedCommand` / `error`; with it, failures become `{"error": …}` and the exit code
-  is non-zero.
+  is non-zero. 0.23.0 `run` also writes one JSON line per `--cmd` result and per file written on stdout
+  (`{"bytes","pages","warnings","wrote"}` for PDF, `{"saved":true,"wrote"}` for .designcraft, PNG with
+  `glyphs/height/ms/width`); the human `wrote PATH (…)` line stays on stderr. `script` prints only its JSON
+  object, with no `wrote` lines for `--save`/`--export`.
 - Byte offsets: `text.select {story, anchor, focus}` counts UTF-8 bytes (— is 3). `focus: 99999` past the end is
   accepted and selects to the end of the story.
 
@@ -58,8 +67,9 @@ lines and blank lines are skipped and are **not steps**.
 ## Isolate state in tests
 
 Set `HOME`, `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME` (and `DESIGNCRAFT_CONFIG_DIR`) to a scratch folder;
-the real `~/.config/designcraft` stayed byte-identical through a full 547-id sweep run that way. In an isolated
-HOME `font.list` is empty, but the bundled families (Source Serif 4, Source Sans 3) still resolve.
+the real `~/.config/designcraft` stayed byte-identical through a full 547-id sweep run that way (0.17.2). In an isolated
+HOME `font.list` lists only the fonts the document references (text, or unused styles with `inStylesOnly:true`;
+characters 0); the bundled families (Source Serif 4, Source Sans 3) still resolve without it.
 
 ## Error → setup recipes
 
@@ -87,7 +97,7 @@ Step references are 0-based (`$N` = result of step N): a `frame.create` on step 
 - `no book open` → `book.new {"path":...}` then `book.add {"path": saved.designcraft}` in the same session; book.remove needs `{"index":0}`.
 - `give a parent spread id` / `no such parent page` (layout.parentPageSize, layout.selectParentPage) → no id form works (parent spread id from inspect or from layout.parents.new, name or index all refused).
 - `invalid ICC profile ... missing 'acsp'` → color.loadProfile needs a real ICC profile file; none can be generated here.
-- `Choose an available replacement font family` → `font.list` returns [] in an isolated HOME; font.replace cannot be exercised.
+- `Choose an available replacement font family` → the replacement family must be one the document can see; in an isolated HOME `font.list` is still `[]` while bundled families resolve, so `font.replace {"family":"Source Serif 4","toFamily":"Liberation Sans"}` works (`{"changed":1}`, text reads `Liberation Sans`), and 0.23.0 adds `font.loadDocumentFonts {files:[{path|base64}]}` to give the document fonts of its own.
 - `no changes since the last save` (file.revert) → save first, then modify in setup; revert then restores (object removed, dirty false).
 - `no recovery folder` → file.recovery.* need `{"dir":".../recovery"}`; without a crash folder list is [] and open returns {"opened":[]}.
 - `no recent files` → open a saved file in the same session before file.recentFiles / file.openRecent / file.clearRecent.
@@ -98,14 +108,14 @@ Step references are 0-based (`$N` = result of step N): a `frame.create` on step 
 - `a document needs at least one layer` / `no such layer` → `layer.new {"name":"Layer 2"}` first; layer commands act on `id` (not ids).
 - `no color group X` → `swatch.newColorGroup {"name":"ProbeGroup"}` then move swatches in; ungroup/rename take `name`.
 - `isn't a spot ink` (ink.options) → create the swatch with `spot:true`.
-- `special swatches are already listed` (swatch.addToSwatches) → set an object's colour with `object.color` first, then `swatch.addToSwatches {}`.
+- `special swatches are already listed` (swatch.addToSwatches) → set an object's color with `object.color` first, then `swatch.addToSwatches {}`.
 - `unknown parameter index` on path.* → path.setAnchor/deleteAnchor/convertAnchor take `anchor` (index), path.split takes `at:[x,y]`, path.erase/smooth take `points:[[x,y],...]`.
 - `select two or more paths/shapes` → create two `path.create` objects (or two frames for pathfinder), select both.
 - `the object isn't in a Flex Layout` → group two frames (`object.group`), then `flex.convert {"ids":["$3.id"]}`; reorder a member by its own id.
 - `no gap there` (gap.move) → `at` must sit in the gap between two objects on the same spread (`[240,120]` for frames at 60–220 and 260–420).
-- `text frames can't be anchored yet` / `no item N` → anchor a graphic frame with a placed image: create the image frame, `file.place {"frame":"$2.id"}`, then `anchored.insert {"ids":["$2.id"],"story":"$1.story","pos":0}`.
+- `no item N` → anchor a frame at the insertion point: `anchored.insert {"ids":["$2.id"],"story":"$1.story","pos":0}`; text frames anchor too (0.22.0 and 0.23.0 — the old "text frames can't be anchored yet" error is gone). 0.23.0 adds `anchored.select {story,index}` (selection.anchored), `anchored.resize {from,to,content}`, `anchored.contentTransform {dx,dy,scale}`, `anchored.linkCaption {image,caption}`.
 - `select one placed raster image` (color.extractTheme) → place test.png into a frame and select the frame, not a text frame.
 - `select a data source` (data.placeholder.add) → `data.source.select {"path":"...csv","name":"data"}` first; placeholders then report from `data.fields`? add returns an id used by data.placeholder.remove.
 - XML export stays empty → `xml.tag {"tag":..., "ids":[frame id]}`; `xml.tagText` alone never reaches `file.exportXml`.
-- `table.merge does nothing` on a whole-table selection → pass `{"rows":[0,1],"cols":[0,1]}`; unmerge needs a merged table first.
+- `table.merge does nothing` → with no selection in the table it is a no-op; select cells first (`table.select` or pass `{"rows":[0,1],"cols":[0,1]}`): a whole-table selection merges to one cell (0.22.0 and 0.23.0). Unmerge needs a merged table first.
 - `no such parent page` → see layout parent line above; treat as a gap.

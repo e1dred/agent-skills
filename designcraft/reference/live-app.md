@@ -1,7 +1,7 @@
 # Live app: control channel, MCP, screenshots
 
-> **Versions:** DesignCraft 0.17.2 (Linux AppImage), 2026-11-05. Tested on a private hidden display and in a
-> window the user had opened themselves.
+> **Versions:** re-checked on DesignCraft 0.23.0 (2026-12-20) on a private hidden X11 display; first written on 0.17.2,
+> where it was also used in a window the user had opened.
 
 ## Starting and talking to the app
 
@@ -14,8 +14,7 @@
   - one engine command: `designcraft-cli app --port PORT file.new '{"preset":"Letter"}'`
   - one app method: `designcraft-cli app --port PORT --method ui.inspect`
   - a whole script in the open document: `designcraft-cli script FILE --connect PORT --keep-going`
-  - MCP bound to the app: `designcraft-cli mcp --connect PORT` (the read/write roots cannot be combined with
-    `--connect`; they confine only the in-process headless server).
+  - MCP uses another port, not this one: see "MCP and agents in the open window" below.
 - Check first what the user has open: `--method ui.inspect` → `activeDocument`, `documents:[{title, dirty}]`,
   `window`, `currentPage`, `perf`. Work in a new document (`file.new`) rather than in theirs.
 - App-side document indices are **0-based** (`file.new` → `{index:0}`); headless `file.open` returned 1.
@@ -33,10 +32,10 @@
 | `app.save {"path": ABS}` / `app.export {"path": ABS.pdf}` | `app.export` writes the **spread**, not one page: use `file.exportPdf` for pages |
 
 | `ui.tool.select {"tool":"type"}` | `ui.inspect.tool` = type; unknown tool = error |
-| `ui.pointer {"events":[{"kind":"down","x":60,"y":60},{"kind":"up",…}]}` | **canvas** points by default (`space:"screen"` to change); kinds down/drag/up/move/doubleclick; returns `{selection, tool, cursor}`. With the type tool a click placed the caret; a down/drag/up on a frame moved it exactly +50,+50 |
+| `ui.pointer {"events":[{"kind":"down","x":60,"y":60},{"kind":"up",…}]}` | **page** points by default (`space:"screen"` to change); kinds down/drag/up/move/doubleclick (dragging needs `drag` events, `move` does not drag); returns `{selection, tool, cursor}`. A down/drag/up (with `drag` events) on a frame moved it +50,+48 on 0.23.0 (+50,+50 on 0.17.2). On 0.23.0 a type-tool click on an empty page places no caret: use `frame.create {caret:true}` or `text.placeCaret` |
 | `ui.text {"text":"…"}` | types at the caret (story length read back); no caret → "no valid text insertion point" |
-| `ui.key {"key":"Enter"}` / `{key, text, shift, alt, ctrl, cmd}` | Enter split the paragraph (paragraphs 1→2); names: egui keys or enter/esc/delete/backspace/arrows/space/tab |
-| `ui.ime {"preedit":"…","active":[0,2]}` then `{"commit":"…"}` | marked text, then commit replaces it. CJK draws as boxes unless the font has the glyphs |
+| `ui.key {"key":"Enter"}` / `{key, text, shift, alt, ctrl, cmd}` | Keys go to the active tool: with the **Type** tool active Enter split the paragraph (paragraphs 1→2) and Backspace deleted a character; with the Selection tool the same keys did nothing to the story while `Delete` removed the selected frame. Names: egui keys or enter/esc/delete/backspace/arrows/space/tab |
+| `ui.ime {"preedit":"…","active":[0,2]}` then `{"commit":"…"}` | marked text, then commit replaces it (needs the Type tool active; with the Selection tool it did nothing). CJK draws as boxes unless the font has the glyphs |
 | `ui.paste {"text":"…"}` | pasted into the edited text (SVG markup pastes as paths) |
 | `ui.click {x,y,button?,count?}` / `ui.move {x,y}` | **screen** points, through egui widgets; `ui.move` over an icon showed its tooltip |
 | `ui.drag {"x":500,"y":300,"toX":700,"toY":450,"steps":12}` | **screen** points, `x,y,toX,toY` (not from/to). With the rectangle-frame tool it drew a new frame |
@@ -44,14 +43,16 @@
 | `ui.dialog.*` | see "Dialogs" below |
 | `app.open {"path": ABS}` | opened as a second document `{index:1, warnings:[]}` |
 | `app.quit` | quits **without** the unsaved-changes prompt |
-| `ui.resize {width,height}`, `ui.focus` | accepted, no visible effect on a maximized window |
+| `ui.resize {width,height}`, `ui.focus` | `ui.resize` resized the window on 0.23.0 when it was not maximized (1440×900 → 1200×800; `ui.inspect` `window` and `canvasRect` changed); `ui.focus` returned null |
 
 Input events (`ui.click`, `ui.drag`, `ui.key`, `ui.text`, `ui.ime`, `ui.paste`) are queued: read back on the next
 frame (wait ~0.5–1 s). Screenshots differ by ~15 px between frames from the caret blink.
 
-**The live app has 734 commands, the CLI 547.** `engine.commands` (app method) lists 187 more: `app.*` (73),
-`window.*` (47), `view.*` (44), `help.*`, a few `color.*`/`fit.*`/`effects.*`. Unknown top-level parameter keys
-are refused, live and headless alike.
+**The live app has 219 commands the CLI does not have** (0.23.0: 831 in the app, 612 in the CLI; 187 more in 0.17.2):
+`app.*` 88, `window.*` 58, `view.*` 47, `help.*` 8, `color.*` 6, `fit.*` 5, `effects.*` 1, `links.*` 2, `objectStyle.*` 1,
+`ui.*` 2, `edit.*` 1. List them with `designcraft-cli app --port PORT --method engine.commands` and keep the entries whose
+`"ui"` field is `true`; `live-commands.md` says which were run and what they did. Unknown top-level parameter keys are refused,
+live and headless alike.
 
 ## Dialogs (no file choosers)
 
@@ -59,17 +60,26 @@ are refused, live and headless alike.
 shows it under `dialog`. `ui.dialog.set {field, value}` fills one field, `ui.dialog.confirm` runs its Apply
 command, `ui.dialog.cancel` closes it with no change.
 
-- Worked: `documentSetup` (`pages` 2→4 on confirm; set `pages` 6 then cancel left 4), `paragraphStyleOptions
-  {new:true}` (**the new style's name comes from the `rename` field, not `name`**), `insertTable` (needs a text
-  caret first; without one, confirm is refused and the dialog **stays open**, the error only in the status bar).
+- Worked on 0.17.2: `documentSetup` (`pages` 2→4 on confirm; set `pages` 6 then cancel left 4) and `insertTable` (needs a text
+  caret first; without one, confirm is refused and the dialog **stays open**, the error only in the status bar). On 0.23.0
+  `paragraphStyleOptions {new:true}` works: it returns `{new:true, section:"general"}` and the `rename` field (`"Paragraph Style 1"`)
+  appears in `ui.inspect` after one frame (**the new style's name comes from the `rename` field, not `name`**); `marginsAndColumns`
+  likewise fills `_margins` after a frame.
 - `ui.dialog.open` accepts **any** id (a typo opens an empty dialog): check `fields` is non-empty.
 - Ids seen in the source: documentSetup, marginsAndColumns, createGuides, insertPages, goToPage, insertTable,
   cellOptions, textFrameOptions, paragraphStyleOptions, characterStyleOptions, swatchOptions, layerOptions,
   fittingOptions, footnoteOptions, frameSize, hyphenation, justification, paragraphRules, numberingSection,
   fileInfo, findChange, newDocument, … Never open `pdfImport`, `print`, `pdfExport`, `epubExport`, `updateLink`,
   `loadStyles`, `importOptions` (they lead to file choosers or printers).
-- Document Setup's confirm wants the full field set (intent, pages, startPage, facingPages, binding, width, height,
-  bleed[4], slug[4], adjustLayout, margins): open it, change one field, confirm; don't build it from scratch.
+- **Document Setup through `ui.dialog.open` opens with empty fields on 0.23.0**, and confirm refuses (`marginTop: not a
+  measure`); `adjustLayout` opens empty too. Open Adjust Layout with `ui.menu.invoke {"command":"layout.adjust"}`: it
+  returns `{dialog:"adjustLayout"}` with 39 populated fields (`width:"51p0"`, `origPageWidth:612.0`, margins, bleed…),
+  and confirm applies them (set `width` to `"34p0"` → page 408 pt wide). `layout.adjust {}` run as a command only returns
+  the current layout values; with parameters it resizes directly (`layout.documentSetup` likewise).
+- The release notes say dialogs open in their own windows; on the X11 test display they stayed inside the main window and
+  `ui.screenshot` showed them.
+- Overlays are not dialogs: `app.palette` (Quick Apply) and `help.about` open in-window panels that do not appear under `dialog`
+  in `ui.inspect`; `ui.dialog.cancel` does not close them (use Escape or click Close).
 
 ## Selection and document commands that need the window
 
@@ -80,6 +90,9 @@ activates the new layer), `edit.preview {label, command, params}` then `edit.can
 
 **`file.close` on a document with unsaved changes closes it with no prompt and discards the changes.** Save
 first (`app.save {path}`, then `dirty:false` in `ui.inspect`).
+
+**Saving refuses (`onDiskChanged`) when the file changed on disk**, and there is no force flag: `file.revert` loads the
+disk version (the edits are lost), `file.saveAs` to another path keeps them.
 
 **Never send a command that opens a dialog or file chooser without an explicit path** (open, place, import,
 export, save-as without `path`): it opens on the user's screen even from a hidden display unless the app runs on
@@ -137,14 +150,39 @@ env -u WAYLAND_DISPLAY DISPLAY="$N" GDK_BACKEND=x11 XAUTHORITY="$AUTH" DBUS_SESS
 - Stop: quit through the control channel, then `kill` mutter (`$MUT`), the `setsid` shell and the private `dbus-daemon`
   by exact PID; never `pkill -f`, `systemctl` or `fusermount` on the user's services.
 - After every run: `mount | grep ' /run/user/'$(id -u)'/doc '` must still show `fuse.portal`, `/tmp/.X11-unix` must be
-  back to the sockets that were there before, and `$D/run` must be empty.
+  back to the sockets that were there before, and `$D/run` must hold no sockets (on 0.23.0 an empty `dconf/` folder
+  created by mutter stayed behind).
 - Even so, do not send commands that open a native file chooser unless the run needs it.
 - One harmless warning: `org.a11y.Bus: Permission denied` on the private bus.
 
-## MCP tools (`designcraft-cli mcp`)
+## MCP and agents in the open window (`designcraft-cli mcp`, 0.23.0)
 
-`list_commands`, `execute`, `batch` (commands or script text, `$N.path` refs, stops at the first error with
-`failedIndex`), `inspect_document`, `get_story`, `set_story_text`, `new_document`, `place_image`, `render_page`,
-`export_png`, `screenshot` (connected only), `select_tool`, `pointer`, `key`, `type_text`, `ime`. JSON-RPC 2.0 over
-stdio. `--automation-read-root DIR` / `--automation-write-root DIR` (repeatable) confine every read and write; a
-kind left out grants no access of that kind.
+JSON-RPC 2.0 over stdio, 27 tools: `list_commands`, `execute`, `batch` (commands or script text, `$N.path` refs, stops
+at the first error with `failedIndex`), `inspect_document`, `get_story`, `set_story_text`, `new_document`,
+`open_document`, `save_document`, `place_image`, `render_page`, `export_png`, `agent_folders`, `select_tool`, `pointer`,
+`key`, `type_text`, `ime`, and for the open window only `screenshot`, `click`, `drag`, `menu_list`, `ui_inspect`,
+`ui_set`, `dialog_set`, `dialog_confirm`, `dialog_cancel`.
+
+**Headless:** `mcp --headless --automation-read-root DIR --automation-write-root DIR`. Both roots are required (0.22.0
+started without them); anything outside is refused: `automation path rejected: outside the write root …`.
+
+**In the window the user sees:**
+
+1. The user turns on *Let AI agents use this window* in *Preferences › AI Agents*. Only a person can: clicks sent
+   through the control channel are refused. It is stored as `connectAgents` in `$XDG_CONFIG_HOME/designcraft/agents.json`
+   (the test wrote that file itself, in an isolated HOME; the app reads it only at launch, so a change needs a restart).
+   Do not edit the user's file; ask them to use the switch.
+2. The app must be started **without** `--control`: a `--control` window never takes agents (`app.agentSettings` shows
+   `launchFlags:true` and no connection file is written). Started plainly, it listens on a free local port (Control Port 0)
+   and writes `agent-connection.json` (`{version, pid, port, tokenFile, app}`) and the token file `agent-control.token`
+   (mode 600, 64 hex characters) next to `agents.json`.
+3. Plain `mcp` with both roots uses the window only when the window's agent folder (default
+   `~/Documents/ArtCraft/Agents/DesignCraft`) lies inside both roots; otherwise it works headless and says so on stderr.
+   `mcp --connect PORT` needs no roots, but PORT is the port in `agent-connection.json`, not a `--control` port.
+4. `agent_folders` tells where files may go; a save or screenshot elsewhere is refused.
+
+DesignCraft closed: `--when-closed headless` works inside the roots, `error` stops (`DesignCraft isn't running: open it,
+then try again.`), `launch` could not start the AppImage in the test (`DesignCraft isn't running, and this install can't
+start it from here: open DesignCraft, then try again.`). Without the flag plain `mcp` follows the app's saved choice
+`whenAppClosed` in `agents.json`; `--when-closed` overrides it. **`app.quit` works over this channel and does not ask
+about unsaved documents.**

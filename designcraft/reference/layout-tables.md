@@ -1,6 +1,6 @@
 # Documents, parent pages, text, styles and tables
 
-> **Versions:** DesignCraft 0.17.2 (Linux AppImage, `designcraft-cli`), 2026-11-05, headless unless stated.
+> **Versions:** last checked on DesignCraft 0.23.0 (2026-12-20), first written on 0.17.2; headless unless stated.
 
 ## New document with a parent page and automatic page numbers
 
@@ -34,16 +34,24 @@ Read-back: every page `parent:"A-Parent"`, sides 1 right / 2 left / 3 right / 4 
    referenced `$5.story` for the second frame, but the frame was step 6 → error
    "`$5.story`: no `story` in null". Count steps carefully; comments/blank lines do not count.
 3. **`--scale` / `--page` bind to the *following* export.** `run ... --all-pages DIR --scale 1`
-   errors: "--scale has no --export or --all-pages after it". Put `--scale 1 --all-pages DIR`.
+   errors: "--scale is read by no export after it …" (exit 2). Put `--scale 1 --all-pages DIR`.
 4. **A new document already has parent `A-Parent` (id 4).** `layout.parents.new` makes `B-Parent`.
    Use the built-in one (apply with `parent:"A"`, prefix accepted).
 5. `focus: 9999` past the end is accepted and selects the whole story (no need to know byte length).
 6. `frame.create` rect is **spread coordinates** on the parent spread: left page x 0–396,
-   right page x 396–792 (facing parent is two pages side by side, height 612).
+   right page x 396–792 (facing parent is two pages side by side, height 612). The same holds for the document's own
+   spreads: left page 0…W, right page W…2W; a spread with a single page (page 1, or a last left page) starts at x 0.
 7. **A different page size on a parent page**: `layout.parentPageSize {"parent":4,"page":0,"width":700,
    "height":700}`. `parent` is the **numeric** spread id from `document.inspect .parents[].id` (a name such as
    "A-Parent" or "A" is refused), `page` is 0-based inside that parent spread. Read back
    `document.json .parents[0].pages[0].width` (612 → 700). `layout.selectParentPage` takes the same pair.
+
+## 0.23.0: Adjust Layout, splitting spreads, moving pages between documents
+
+- **Rescale a whole document:** `layout.adjust {"width":800,"height":1200,"autoAdjustMargins":true,"adjustFontSize":true,"minFontSize":6,"maxFontSize":324}` → the document setup. On a 400x600, 2-page document with margins 40/60/50/30 and 10 pt/12 pt text: page 800x1200, margins 80/120/100/60, unlocked items and ruler guides scaled, text became direct 20 pt/24 pt character overrides (the paragraph style definition stays 10/12). `adjustLockedContent:true` includes locked items; `bleed` is NOT rescaled unless passed in the call (it stayed [10,10,10,10] while the page doubled). Errors: `width: page size out of range (0 < size <= 216 in)`, `minFontSize must not exceed maxFontSize`. Lines can rewrap (a one-line headline took two lines), so render and look afterwards. **Tab stops and table column widths are not rescaled** (Letter → A4): the right tab of a TOC fell outside the narrower frame and every entry wrapped (`text.select`, `type.tabs.clear {}`, `type.tabs.add {"position":490,"align":"right","leader":". "}`), and a full-width table stuck out past the margin.
+- **Split a spread into single pages:** `layout.pages.splitSpread {"page":2}` → `{"spreads":4}`; each page becomes its own spread keeping side, margins, objects, applied parent and guides, and PDF bleed then sits on all four sides.
+- **Move or copy pages to another open document** (the active document is the source): `file.open {"path":"/scratch/a.designcraft"}` (index 1), `file.open {"path":"/scratch/b.designcraft"}` (index 2), `file.activate {"index":1}`, then `layout.pages.moveToDocument {"pages":"2-3","document":2}` → `{document:2,page:1,pages:2}` (`pages` is 0-based indices or a 1-based range string; `before`/`after` place them; `deleteAfterMoving:false` copies instead); `layout.pages.copyFromDocument {"document":2,"pages":[0],"before":0}` → `{page:0,pages:1}`. Pages arrive with the styles, swatches, graphics, layers and parents they use that the target lacks. Errors: `` `document` names this document: use layout.pages.move ``, `no page 9 (the document has 3 pages, indices are 0-based)`.
+- **Other 0.23.0 page calls:** `layout.pages.move {"pages":[0],"after":2}` (old `{from,to}` still works); `layout.pages.duplicateSpread {"spreads":[0,1],"atEnd":true}` → `{page:6}`; `layout.pages.applyParent {"pages":"1-3","parent":"A"}` takes range strings too (`"all"`, `"5-"`, `"8"`, or a list of indices).
 
 ## Paragraph and character styles, baseline grid, threaded frames, text wrap
 
@@ -126,13 +134,28 @@ table.get {}
    Overwrite with `table.setCell {rows:[6,6], cols:[0,0], text:"Section B"}` (target the first row
    of the span; `rows:[6,7]` targets the whole span and is refused as a range in some commands).
 4. **Row selector is 0-based including the header row.** `setRowHeight {rows:[0,12]}` covers all 13.
-5. **Cell style is the way to colour label text white+bold.** `type.char` at the table anchor does
+5. **Cell style is the way to color label text white+bold.** `type.char` at the table anchor does
    not reach cell text (selection at story byte 0 is the U+E009 anchor, style `[Basic Paragraph]`).
    Put `fontStyle:"Bold"` and `fill:"[Paper]"` in the cell style's `paragraphStyle` characters.
 6. **`table.select` needs a table in scope**: pass `table:<id>` (from `table.get`/`convertFromText`);
    `table.select {rows:[0,0]}` alone fails with "place the insertion point in a table".
 7. Cell text lives in per-cell stories — `story.get {story:9}` shows only the anchor (length 4).
    Read content with `table.get`; read cell text formatting via `table.select` + `type.selectionAttrs`.
+
+## 0.23.0: table and cell style commands, alternating fills
+
+- **Duplicate, rename, edit and delete styles without retyping them:** `style.cell.duplicate {"name":"Form Data"}` → `{"name":"Form Data copy"}` (a `to` names the copy; default "<name> copy", made unique); `style.cell.edit {"name":"Form Data copy","rename":"Body Cell","insets":[6,6,6,6],"fill":"Pale"}` → `{"name":"Body Cell"}` and cells using the style follow; `style.table.duplicate {"name":"Form Table","to":"Form Table 2"}` → `{"name":"Form Table 2"}`; `style.table.edit {"name":"Form Table 2","rename":"Report Table","spaceBefore":10}`; `style.object.duplicate {"name":"Box"}` → `{"name":"Box copy"}`; `style.object.edit {"name":"Box","fill":"Teal"}`.
+- **Delete with a replacement:** `style.cell.delete {"name":"Old Cell","replaceWith":"Body Cell"}` — cells using it, table styles naming it and styles based on it take the replacement; the default `[None]` keeps the cells' look. `style.table.delete {"name":"Old Table","replaceWith":"Report Table"}` (default `[Basic Table]`); `style.object.delete {"name":"Box","replaceWith":"Box Copy"}` → `{name, replacedWith, restyled}`. Built-ins can't be deleted (`built-in styles can't be deleted`), and `[None]` can't be edited (`[None] can't be edited; duplicate it to make a style of your own`). Duplicating a built-in works (`[Basic Table]` → `Basic Table copy`, cell `[None]` → `None copy`), except the object style `[None]`.
+- **Alternating row and column fills are set separately:** `table.options {"altRows":{"first":1,"firstColor":"[None]","next":1,"nextColor":"Pale","nextTint":0.55}}` and `table.options {"altCols":{"first":1,"firstColor":"Pale","firstTint":0.4,"next":1,"nextColor":"[None]"}}` (both take `skipFirst`/`skipLast`; `null` turns one off). Verified on 0.23.0: the options read back in `table.get .options`, and a rendered page shows columns 1 and 3 tinted (a cell's `fill` in `table.get` stays its cell style's own).
+
+## Footnotes with custom marks (0.23.0)
+
+Put the caret where the mark goes (`text.select {"story":S,"anchor":20,"focus":20}`), then
+`footnote.insert {"text":"First note."}` → `{id, story}`. Offsets are UTF-8 bytes of the current story, and each
+inserted note adds a 3-byte marker, so insert from the last note to the first or add 3 to later offsets. Symbols instead of numbers, for the whole document:
+`footnote.options {"customMarks":{"marks":[{"text":"*"},{"text":"†"}],"after":"repeat"}}` (each mark may name a
+`charStyle`; `after`: double, repeat, counter or numbers; `customMarks:null` goes back to numbers).
+`footnote.list {}` gives each note's page and bounds.
 
 ## Lessons from a real form (a one-page training log, half-letter)
 
@@ -147,7 +170,7 @@ table.get {}
   `table.setColumnWidth {width, cols:[c,c], rows:[0,last]}`.
 - **Text inside a small ellipse frame disappears** (an 11 pt circle with a 7 pt letter drew nothing). Draw the
   circle as a graphic frame (`frame.create {shape:"ellipse", content:"graphic"}` + `object.stroke`) and put a
-  separate text frame on top, centred with `object.textFrameOptions {inset:0, verticalJustification:"center"}`
+  separate text frame on top, centered with `object.textFrameOptions {inset:0, verticalJustification:"center"}`
   on the selected frame (`selection.set {ids:["$F.id"]}` first; it acts on the selection).
 - `frame.create` rect is `[x0,y0,x1,y1]` in points from the spread's top-left; pages of a non-facing document are
   their own spreads.
