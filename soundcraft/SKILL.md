@@ -16,12 +16,13 @@ same 483 engine commands. If `soundcraft-cli --version` reports a newer build, d
   `--bounce OUT`, `--save OUT`, `--inspect`), `script FILE` (one `ID JSON` per line), `describe ID` (the only
   parameter reference), `info FILE` (audio or `.scraft`), `convert` (resample, bit depth, normalize; WAV/AIFF/FLAC),
   `plugins`, `parity`, `mcp`, `app`.
+- **Flatpak:** link the repo wrapper once as `soundcraft-cli`: `mkdir -p ~/.local/bin && ln -s <repo>/tools/craft-cli ~/.local/bin/soundcraft-cli`. Each run shares only the folders of files named on its command line, for that run; paths written only inside a script or JSON file are not shared. A skill copied alone has no repo `tools/` folder: use `flatpak run --command=soundcraft-cli --filesystem=<folder> ai.storyteller.soundcraft …` instead, one `--filesystem` per folder it needs. Details: `<repo>/tools/README.md`.
 - **Keep the user's settings out of tests:** prefix every test run with `SOUNDCRAFT_NO_PREFS=1` (no preferences
   read or written, no log file). Changing `HOME` alone is not enough, and `~` then points at the new HOME:
   use absolute paths.
 - **Demo session** (`run --demo`): 9 tracks Kick, Snare, Hats, Bass, Pad, Keys (MIDI), Lead (MIDI), Verb (aux bus),
   Master 1; Kick has inserts EQ7 + Comp. Good for any test that needs material.
-- **Live app:** `soundcraft.appimage --control PORT [--no-audio]`, then `soundcraft-cli app --port PORT ID '{json}'`
+- **Live app:** `soundcraft.appimage --control PORT [--no-audio]` (on the Flatpak, `flatpak run ai.storyteller.soundcraft --control PORT [--no-audio]`; not tested on the Flatpak), then `soundcraft-cli app --port PORT ID '{json}'`
   (dotted ids = engine commands; `ui.*`, `session.inspect`, `app.quit` are methods). No token, loopback only.
   Details and the `ui.*` methods: `reference/live-app.md`.
 

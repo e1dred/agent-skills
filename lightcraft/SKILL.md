@@ -13,6 +13,7 @@ re-check anything here before relying on it.
 ## Setup
 
 - **CLI:** `~/AppImages/lightcraft-cli` (self-contained, no window). Never run `--version` on the AppImage.
+- **Flatpak:** link the repo wrapper once as `lightcraft-cli`: `mkdir -p ~/.local/bin && ln -s <repo>/tools/craft-cli ~/.local/bin/lightcraft-cli`. Each run shares only the folders of files named on its command line, for that run; paths written only inside a script or JSON file are not shared. A skill copied alone has no repo `tools/` folder: use `flatpak run --command=lightcraft-cli --filesystem=<folder> ai.storyteller.lightcraft …` instead, one `--filesystem` per folder it needs. Details: `<repo>/tools/README.md`.
 - **Headless modes:** `run --demo` (procedural 24-photo demo library, state is per process) or
   `run --library DIR` (creates/opens a library; edits, presets and templates persist). `--import PATH`
   imports before the first command.
@@ -24,7 +25,7 @@ re-check anything here before relying on it.
   `<first>-HDR.dng` / `-Pano.dng` beside the first file); `synth-merge hdr|panorama -o DIR` makes test inputs.
 - **MCP:** `lightcraft-cli mcp [--headless] [--demo|--library DIR] [--command-tools]`, stdio JSON-RPC. 16 tools;
   every command runs through `command_run {id, params}` (`--command-tools` adds a `cmd_*` tool per command).
-- **Live app:** `lightcraft --control PORT`, then `run --connect 127.0.0.1:PORT` or `mcp --connect`; see
+- **Live app:** `lightcraft --control PORT` (on the Flatpak, `flatpak run ai.storyteller.lightcraft --control PORT`; not tested on the Flatpak), then `run --connect 127.0.0.1:PORT` or `mcp --connect`; see
   `reference/live-app.md`. Do not open windows on the user's screen without being asked.
 - **Upgrading is one-way.** 0.23.0 rewrites a library (format v17) and 0.22.0 then refuses it; it leaves
   `catalog.snap.v14-16` beside it. Copy the user's library before the first 0.23.0 open, and say so.

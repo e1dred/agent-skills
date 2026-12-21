@@ -16,6 +16,7 @@ on them — the catalogue grows fast (0.17.0 had 811 ids, 0.21.0 911, 0.21.1 918
 
 - **CLI:** `~/AppImages/vectorcraft-cli` (self-contained; opens no window in `run`, `convert`,
   `info`, `bench`, `perf`). Never launch the `.appimage` unless the user asks for the window.
+- **Flatpak:** link the repo wrapper once as `vectorcraft-cli`: `mkdir -p ~/.local/bin && ln -s <repo>/tools/craft-cli ~/.local/bin/vectorcraft-cli`. Each run shares only the folders of files named on its command line, for that run; paths written only inside a script or JSON file are not shared. A skill copied alone has no repo `tools/` folder: use `flatpak run --command=vectorcraft-cli --filesystem=<folder> ai.storyteller.vectorcraft …` instead, one `--filesystem` per folder it needs. Details: `<repo>/tools/README.md`.
 - **Headless batch:** `vectorcraft-cli run --commands FILE` (or `-` for stdin) with a JSON array
   or JSON Lines of `{"command": id, "params": {...}}` steps; also `--cmd ID --params JSON`
   repeated, and `--in FILE` / `--export OUT` steps. Prints one JSON object per step:
@@ -48,7 +49,7 @@ on them — the catalogue grows fast (0.17.0 had 811 ids, 0.21.0 911, 0.21.1 918
   (on `run` and `mcp`) lets `plugin.install`'s grant and `allowHeavy` take effect without a person
   approving them (it implies `--headless` and cannot be combined with the automation roots).
 - **Live app:** plain `vectorcraft-cli mcp` with the agents switch on is the tested 0.26.0 route
-  (above). `vectorcraft --control PORT` (with `--automation-read-root` / `--automation-write-root`
+  (above). `vectorcraft --control PORT` (on the Flatpak, `flatpak run ai.storyteller.vectorcraft --control PORT`; not tested on the Flatpak; with `--automation-read-root` / `--automation-write-root`
   to confine) still works on 0.26.0: the app prints `control token: <64 hex>` in its log, then
   `vectorcraft-cli mcp --connect 127.0.0.1:PORT` with `VECTORCRAFT_CONTROL_TOKEN` set to it works
   with the 0.26.0 CLI and with the 0.25.3 CLI (34 tools, same names; `agent_folders` refuses on a
@@ -62,7 +63,9 @@ on them — the catalogue grows fast (0.17.0 had 811 ids, 0.21.0 911, 0.21.1 918
 - **Isolate state:** the CLI can write preferences/libraries under `$HOME` (headless `run` keeps no
   UI preferences, but `text.spelling.importDictionary` saves `Custom Dictionary.txt` under
   `$XDG_CONFIG_HOME/vectorcraft`; the app saves `agents.json`, `agent-connection.json` and
-  `agent-control.token` there too). For tests set
+  `agent-control.token` there too). In the Flatpak, `$XDG_CONFIG_HOME` is `~/.var/app/ai.storyteller.vectorcraft/config`
+  (checked with `sh` inside the Flatpak), so look for those files under `~/.var/app/ai.storyteller.vectorcraft/config/vectorcraft`;
+  writing them there was not tested on the Flatpak. For tests set
   `HOME`, `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME` to a scratch folder (this round
   did exactly that).
 

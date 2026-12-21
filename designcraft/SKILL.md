@@ -14,13 +14,14 @@ the ids and params here before relying on them (see `reference/newer-commands.md
 
 - **CLI:** `~/AppImages/designcraft-cli` (self-contained; `run`, `script`, `validate-pdf`, `thumbnail` open no
   window). Never launch the `.appimage` unless the user asks for the window or has opened it.
+- **Flatpak:** link the repo wrapper once as `designcraft-cli`: `mkdir -p ~/.local/bin && ln -s <repo>/tools/craft-cli ~/.local/bin/designcraft-cli`. Each run shares only the folders of files named on its command line, for that run; paths written only inside a script or JSON file are not shared. A skill copied alone has no repo `tools/` folder: use `flatpak run --command=designcraft-cli --filesystem=<folder> ai.storyteller.designcraft …` instead, one `--filesystem` per folder it needs. Details: `<repo>/tools/README.md`.
 - **Headless batch:** `designcraft-cli script FILE [--in F | --sample] [--save OUT.designcraft] [--export OUT]
   [--keep-going]`, one `command.id {json}` per line, `"$N.field"` = result of step N (0-based, every command line
   counts). Generate long scripts from a small program that tracks step numbers.
 - **Render to look at it:** `designcraft-cli run --in F --scale 2 --all-pages DIR` (options bind to the export
   *after* them; `--page` is 0-based).
 - **Parameters:** `designcraft-cli describe ID` is the only reference; `commands` prints a JSON array.
-- **Live app:** `designcraft --control PORT`, then `designcraft-cli app --port PORT CMD '{json}'`,
+- **Live app:** `designcraft --control PORT` (on the Flatpak, `flatpak run ai.storyteller.designcraft --control PORT`; not tested on the Flatpak), then `designcraft-cli app --port PORT CMD '{json}'`,
   `--method ui.inspect|ui.screenshot|ui.render`, or `script FILE --connect PORT`. No auth, localhost only.
 - **MCP:** `designcraft-cli mcp` needs `--automation-read-root` and `--automation-write-root`. It drives the open window
   only if the user switched on *Preferences › AI Agents* and started the app without `--control` (`live-app.md`).

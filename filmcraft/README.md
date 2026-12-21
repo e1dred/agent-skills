@@ -43,7 +43,9 @@ FILMCRAFT_CONTROL_TOKEN=<64 hex characters> filmcraft --control 9876
 filmcraft-cli mcp --bridge 127.0.0.1:9876
 ```
 
-Without the token the listener stays closed. Extract the CLI from the AppImage rather than running the AppImage.
+Without the token the listener stays closed. Extract the CLI from the AppImage rather than running the AppImage, or on the
+Flatpak link the wrapper as in Setup in `SKILL.md`. On the Flatpak, start the app with
+`FILMCRAFT_CONTROL_TOKEN=... flatpak run ai.storyteller.filmcraft --control 9876` (not tested on the Flatpak).
 
 ## What the skill covers
 

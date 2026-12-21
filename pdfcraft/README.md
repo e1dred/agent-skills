@@ -46,7 +46,8 @@ pdfcraft-cli ui --control ~/.pdfcraft-control.json inspect|click|key|command|scr
 ```
 
 The control file holds a per-launch token; keep it in a private folder. An MCP server is available
-(`pdfcraft-cli mcp --root DIR`, stdio). Keep the CLI that matches the app: extract it from the AppImage.
+(`pdfcraft-cli mcp --root DIR`, stdio). Keep the CLI that matches the app: extract it from the AppImage, or on the Flatpak
+link the wrapper as in Setup in `SKILL.md`.
 
 ## What the skill covers
 

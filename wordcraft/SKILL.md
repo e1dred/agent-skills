@@ -33,11 +33,15 @@ Unverified hints from the docs: CharProps has a `link` field (URL or `#bookmark`
 
 - **CLI from the AppImage:** `wordcraft.appimage --appimage-extract` → copy `squashfs-root/usr/bin/wordcraft-cli`
   somewhere stable (it is self-contained). Check with `wordcraft-cli --version`.
+- **Flatpak:** link the repo wrapper once as `wordcraft-cli`: `mkdir -p ~/.local/bin && ln -s <repo>/tools/craft-cli ~/.local/bin/wordcraft-cli`. Each run shares only the folders of files named on its command line, for that run; paths written only inside a script or JSON file are not shared. A skill copied alone has no repo `tools/` folder: use `flatpak run --command=wordcraft-cli --filesystem=<folder> ai.storyteller.wordcraft …` instead, one `--filesystem` per folder it needs. Details: `<repo>/tools/README.md`.
 - **Live editing needs the control server:** start the app with `--control PORT` (or `WORDCRAFT_CONTROL_PORT`).
   Launching from the desktop menu does NOT enable it — add `--control PORT` to the launcher's `Exec=` line
-  (app updates may reset the launcher). Only one window can own the port; a second instance gets none.
+  (app updates may reset the launcher) for the AppImage; with the Flatpak, start it from a shell with
+  `flatpak run ai.storyteller.wordcraft --control PORT` (not tested on the Flatpak).
+  Only one window can own the port; a second instance gets none.
 - **Key:** the app writes a key to `<settings>/control-key.<instance>` (e.g. `~/.config/wordcraft/control-key.local-PORT`
-  on Linux AppImage builds). Since 0.20.0 every connection must start with `{"method":"auth","params":{"token":KEY}}`;
+  on Linux AppImage builds; inside the Flatpak its settings folder is `~/.var/app/ai.storyteller.wordcraft/config/wordcraft`,
+  and the key file name there was not checked on the Flatpak). Since 0.20.0 every connection must start with `{"method":"auth","params":{"token":KEY}}`;
   anything else gets `authentication required` and the connection is closed (idle connections close after 30 s).
 - **The CLI's own bridge (since 0.20.2):** plain `wordcraft-cli mcp` is meant to reach the open window while "AI agents" is on in
   ArtCraft Launcher › Settings › AI agents. That route is **untested here** (no Launcher). `--connect HOST:PORT` is deprecated

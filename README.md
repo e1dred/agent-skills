@@ -70,9 +70,12 @@ whatever could not be re-run is listed in a `> Not re-checked:` line. Live contr
 
 ## Keeping up with app updates
 
-The apps (AppImages) update themselves, but a separately installed `<app>-cli` does not, and a CLI older than its app has caused
-real failures (live-bridge timeouts). Run `./check-versions.sh` at the start of a session: it lists app vs CLI versions, flags
-mismatches and reports a pending ONLYOFFICE flatpak update. It only reads; refresh a CLI by re-extracting it from the AppImage.
+AppImages update themselves, but a separately installed `<app>-cli` does not, and a CLI older than its app has caused
+real failures (live-bridge timeouts). Craft Flatpaks update as one package, CLI included. Run `./check-versions.sh` at the start
+of a session: it lists app vs CLI versions for AppImages in `$AIMG` and for installed Craft Flatpaks, flags mismatches, reports
+pending Flatpak updates (ONLYOFFICE too), and says when neither an AppImage nor the Flatpak is installed. It only reads; for an
+AppImage CLI, refresh it by re-extracting it from the AppImage.
+[`tools/`](tools/README.md) has the wrapper that runs a Craft Flatpak's CLI under its usual name.
 After updating a CLI, run `./coverage.sh` and refresh the *Commands documented* column.
 
 ## Contributing

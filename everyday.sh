@@ -1,15 +1,23 @@
 #!/bin/sh
 # Everyday-task coverage per Craft app. Read-only. A task is covered when every id on its line exists in the installed CLI and is named in the skill.
+# CLIs come from $AIMG (default ~/AppImages) or, when there is no AppImage CLI there, from the installed Craft Flatpak ai.storyteller.<app>.
 dir=${AIMG:-"$HOME/AppImages"}; repo=$(cd "$(dirname "$0")" && pwd)
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 for app in wordcraft gridcraft deckcraft photocraft cadcraft pdfcraft filmcraft lightcraft vectorcraft designcraft soundcraft; do
-    f="$repo/everyday/$app.txt"; cli="$dir/$app-cli"; [ -f "$f" ] && [ -x "$cli" ] || continue
+    f="$repo/everyday/$app.txt"; cli="$dir/$app-cli"; [ -f "$f" ] || continue
+    if [ -x "$cli" ]; then
+        run_cli() { "$cli" "$@"; }
+    elif command -v flatpak >/dev/null 2>&1 && flatpak info "ai.storyteller.$app" >/dev/null 2>&1; then
+        run_cli() { flatpak run --command="$app-cli" "ai.storyteller.$app" "$@"; }
+    else
+        echo "$app: no CLI at $cli and no Flatpak ai.storyteller.$app" >&2; continue
+    fi
     case $app in
-      photocraft) "$cli" commands --json 2>/dev/null | python3 -c 'import json,sys;d=json.load(sys.stdin);d=d if isinstance(d,list) else d["commands"];print("\n".join(x["id"] for x in d))';;
-      pdfcraft) "$cli" tools 2>/dev/null | python3 -c 'import json,sys;print("\n".join(x["name"] for x in json.load(sys.stdin)))';;
-      filmcraft|soundcraft) "$cli" commands --json 2>/dev/null | python3 -c 'import json,sys;d=json.load(sys.stdin);d=d if isinstance(d,list) else d["commands"];print("\n".join(x["id"] for x in d))';;
-      cadcraft|vectorcraft|designcraft) "$cli" commands 2>/dev/null | python3 -c 'import json,sys;print("\n".join(x["id"] for x in json.load(sys.stdin)))';;
-      *) "$cli" commands 2>/dev/null | grep -oE '^[a-z][A-Za-z0-9]*\.[A-Za-z0-9.]+';;
+      photocraft) run_cli commands --json 2>/dev/null | python3 -c 'import json,sys;d=json.load(sys.stdin);d=d if isinstance(d,list) else d["commands"];print("\n".join(x["id"] for x in d))';;
+      pdfcraft) run_cli tools 2>/dev/null | python3 -c 'import json,sys;print("\n".join(x["name"] for x in json.load(sys.stdin)))';;
+      filmcraft|soundcraft) run_cli commands --json 2>/dev/null | python3 -c 'import json,sys;d=json.load(sys.stdin);d=d if isinstance(d,list) else d["commands"];print("\n".join(x["id"] for x in d))';;
+      cadcraft|vectorcraft|designcraft) run_cli commands 2>/dev/null | python3 -c 'import json,sys;print("\n".join(x["id"] for x in json.load(sys.stdin)))';;
+      *) run_cli commands 2>/dev/null | grep -oE '^[a-z][A-Za-z0-9]*\.[A-Za-z0-9.]+';;
     esac | LC_ALL=C sort -u > "$tmp/$app.all"
     grep -rIhoE --exclude-dir='__pycache__' '[A-Za-z0-9_][A-Za-z0-9_.]*' "$repo/$app" | LC_ALL=C sort -u > "$tmp/$app.tok"
     n=0; ok=0

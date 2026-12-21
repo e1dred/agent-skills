@@ -1,7 +1,11 @@
 #!/bin/sh
 # Report whether the desktop apps and their CLIs are up to date. Read-only; changes nothing.
-# Usage: ./check-versions.sh            (AppImages in $AIMG, default ~/AppImages; apps in $APPS)
-# For each app in $APPS: prints the app version, the installed <app>-cli version, and flags a mismatch.
+# Usage: ./check-versions.sh            (AppImages in $AIMG, default ~/AppImages; Flatpaks ai.storyteller.<app>; apps in $APPS)
+# For each app: prints the app version, the installed <app>-cli version, and flags a mismatch.
+# AppImages in $AIMG: run <app>.appimage --version for apps in $APPS and compare with <app>-cli in $AIMG.
+# Flatpaks (list in FLATPAK_APPS): app version from `flatpak info`, CLI version through the Flatpak
+#   (`flatpak run --command=<app>-cli ai.storyteller.<app> --version`), pending updates from `flatpak remote-ls --updates`.
+# An app with neither an AppImage in $AIMG nor an installed Flatpak is listed on one line at the end of the Craft part.
 # Only apps in $APPS are run with --version, because some AppImages ignore the flag and start their window
 # (GenOffice, MangoDisk, Sonora and Concat do). Add an app to APPS only after checking that `<app>.appimage --version` prints and exits.
 # GenOffice is checked separately below, against the vendor's update feed (GearLever once installed 0.12.115 over 0.12.117).
@@ -23,6 +27,28 @@ for app in ${APPS:-photocraft gridcraft deckcraft wordcraft cadcraft pdfcraft fi
         printf '%-12s app %-8s (no CLI installed)\n' "$app" "${av:-?}"
     fi
 done
+# Craft Flatpaks (ai.storyteller.<app>): compare the app's version with its CLI inside the Flatpak, and report pending updates.
+# Set FLATPAK_APPS to "" to skip this section.
+fp_apps=${FLATPAK_APPS-wordcraft gridcraft deckcraft photocraft cadcraft pdfcraft filmcraft lightcraft vectorcraft designcraft soundcraft effectcraft}
+have_fp=; command -v flatpak >/dev/null 2>&1 && have_fp=1
+missing=; checked=
+for app in $fp_apps; do
+    id="ai.storyteller.$app"
+    if [ -n "$have_fp" ] && flatpak info "$id" >/dev/null 2>&1; then
+        if [ -z "$checked" ]; then
+            checked=1; fp_note=
+            updates=$(timeout 60 flatpak remote-ls --updates --columns=application,version 2>/dev/null) || fp_note="; could not check for updates"
+        fi
+        av=$(flatpak info "$id" 2>/dev/null | sed -n 's/^ *Version: *//p' | first)
+        cv=$(timeout 25 flatpak run --command="$app-cli" "$id" --version 2>/dev/null | first | num)
+        if [ -z "$cv" ]; then st="CLI did not answer"; elif [ "$av" = "$cv" ]; then st=ok; else st="CLI differs from the app"; fi
+        up=$(printf '%s\n' "$updates" | awk -v id="$id" '$1 == id {print ($2 == "" ? "new build" : $2)}' | first)
+        printf '%-12s app %-8s cli %-8s %s (Flatpak)%s\n' "$app" "${av:-?}" "${cv:-?}" "$st" "${up:+; UPDATE AVAILABLE: $up}$fp_note"
+    elif [ ! -e "$dir/$app.appimage" ]; then
+        missing="$missing $app"
+    fi
+done
+[ -z "$missing" ] || echo "not found as a Flatpak or as an AppImage in $dir:$missing"
 # GenOffice: its AppImage opens the GUI on --version, so compare the file with the vendor's update feed instead (size and SHA-512 of the AppImage),
 # and the `genoffice` CLI (a separate extraction) with the feed's version. Needs network; says so and moves on when the feed cannot be read.
 go="$dir/genoffice.appimage"

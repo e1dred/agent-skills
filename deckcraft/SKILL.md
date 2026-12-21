@@ -16,6 +16,10 @@ same commands. If `deckcraft-cli --version` is newer, re-check before relying on
 ## Updating this skill
 Rules for adding findings, fixing claims and logging: `reference/maintenance.md`.
 
+## Setup
+
+- **Flatpak:** link the repo wrapper once as `deckcraft-cli`: `mkdir -p ~/.local/bin && ln -s <repo>/tools/craft-cli ~/.local/bin/deckcraft-cli`. Each run shares only the folders of files named on its command line, for that run; paths written only inside a script or JSON file are not shared. A skill copied alone has no repo `tools/` folder: use `flatpak run --command=deckcraft-cli --filesystem=<folder> ai.storyteller.deckcraft …` instead, one `--filesystem` per folder it needs. Details: `<repo>/tools/README.md`.
+
 ## Surfaces
 
 
@@ -23,7 +27,7 @@ Rules for adding findings, fixing claims and logging: `reference/maintenance.md`
   `convert IN OUT` (`.deckcraft .pptx .pdf .txt/.md .png .jpg .gif`; PNG/JPG = first slide only),
   `run [--in FILE|--sample] --cmd 'id={json}'... --save OUT [--export OUT] [--print]`,
   `commands [FILTER]`, `describe COMMAND` (parameter docs — use this before guessing).
-- **Live app**: start with `--control PORT`; then `deckcraft-cli app --port PORT COMMAND '{json}'` runs a command, and
+- **Live app**: start with `--control PORT` (on the Flatpak, `flatpak run ai.storyteller.deckcraft --control PORT`; not tested on the Flatpak); then `deckcraft-cli app --port PORT COMMAND '{json}'` runs a command, and
   `deckcraft-cli app --port PORT --method ui.inspect|ui.screenshot|document.inspect '{json}'` calls a control method.
   (Note: the CLI `--port` goes *before* the command.)
 - **MCP**: `deckcraft-cli mcp --connect PORT`. If the MCP server failed to connect at session start the app wasn't running

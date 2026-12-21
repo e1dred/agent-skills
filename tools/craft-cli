@@ -1,0 +1,75 @@
+#!/usr/bin/python3 -I
+"""Run the command-line tool inside a Craft or GenOffice Flatpak: wordcraft-cli, genoffice, and so on.
+
+Installed once as ~/.local/bin/craft-cli with one link per app; the link's name picks the app.
+The Flatpaks can only open a few folders, so each run is given the folders of the files named on
+its command line, for that run only. It never shares the home folder itself, "/" or hidden
+folders in home: a file directly in one of those is shared alone, and must already exist.
+CRAFT_CLI_DEBUG=1 prints the flatpak command instead of running it.
+"""
+import os, re, sys
+
+HOME = os.path.expanduser("~")
+name = os.path.basename(sys.argv[0])
+if name == "genoffice":
+    app, tool = "ai.genoffice.GenOffice", "/app/extra/genoffice/resources/cli/genoffice"
+elif re.fullmatch(r"[a-z]+-cli", name) and name != "craft-cli":
+    app, tool = "ai.storyteller." + name[:-4], name
+else:
+    sys.exit("Run this through a link named after the app, such as wordcraft-cli or genoffice.")
+args = sys.argv[1:]
+
+
+def candidates(arg):
+    """Strings in one argument that could be paths: itself, the value after =, JSON strings."""
+    yield arg
+    if "=" in arg:
+        yield arg.split("=", 1)[1]
+    for s in re.findall(r'"((?:/|~/)[^"\\]*)"', arg):
+        yield s
+
+
+def protected(folder):
+    """Folders that are never shared whole."""
+    real = os.path.realpath(folder)
+    home = os.path.realpath(HOME)
+    if real in ("/", "/home", "/var", "/run", "/etc", "/usr", os.path.dirname(home), home):
+        return True
+    rel = os.path.relpath(real, home)
+    return not rel.startswith("..") and rel.startswith(".")
+
+
+share = []
+for arg in args:
+    for c in candidates(arg):
+        if not c or "\n" in c or len(c) > 4000 or c.startswith(("-", "{", "[", "http:", "https:")):
+            continue
+        p = os.path.abspath(os.path.expanduser(c))
+        try:
+            exists = os.path.lexists(p)
+        except (OSError, ValueError):
+            continue
+        looks_like_path = exists or "/" in c or re.search(r"\.[A-Za-z0-9]{1,12}$", c)
+        folder = p if os.path.isdir(p) else os.path.dirname(p)
+        if not looks_like_path or not os.path.isdir(folder):
+            continue
+        if not protected(folder):
+            share.append(folder)
+        elif os.path.isfile(p):
+            share.append(p)
+
+cmd = ["flatpak", "run", "--command=" + tool]
+if name == "genoffice":
+    # PDF export and rendering start the app itself; its bare binary crashes (SIGTRAP) in the
+    # Flatpak, so point the tool at the Flatpak's own launcher
+    cmd.append("--env=GENOFFICE_APP_BIN=/app/bin/genoffice")
+for f in dict.fromkeys(share):
+    # ":" and "\" have a meaning in --filesystem
+    cmd.append("--filesystem=" + f.replace("\\", "\\\\").replace(":", "\\:"))
+if not protected(os.getcwd()) and any(f == os.getcwd() or f.startswith(os.getcwd() + "/") for f in share):
+    cmd.append("--cwd=" + os.getcwd())
+cmd += [app] + args
+if os.environ.get("CRAFT_CLI_DEBUG"):
+    print("\n".join(cmd))
+else:
+    os.execvp("flatpak", cmd)

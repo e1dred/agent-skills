@@ -17,6 +17,10 @@ photocraft.appimage --control 47825 --control-token-file ~/.config/photocraft/co
 claude mcp add photocraft -- photocraft-cli mcp --bridge 127.0.0.1:47825 --control-token-file ~/.config/photocraft/control.token
 ```
 
-Use the `photocraft-cli` that matches the app version (extract it from the AppImage with `--appimage-extract`; it is at `squashfs-root/usr/bin/photocraft-cli`).
+On the Flatpak, the app's settings folder is `~/.var/app/ai.storyteller.photocraft/config/photocraft`, so use
+`~/.var/app/ai.storyteller.photocraft/config/photocraft/control.token` as FILE and start the app with
+`flatpak run ai.storyteller.photocraft --control 47825 --control-token-file ... --automation-read-root ... --automation-write-root ...`
+(not tested on the Flatpak). Use the `photocraft-cli` that matches the app version (extract it from the AppImage with
+`--appimage-extract`; it is at `squashfs-root/usr/bin/photocraft-cli`; on the Flatpak link the wrapper as in Setup in `SKILL.md`).
 From 0.16.0 the bridge refuses `--automation-*-root` flags: set the roots on the app. A bridge call that times out after 55 s means the window is not drawing frames
 (minimised, covered, or a dialog is open). Without MCP tools, `tools/pcmcp.py` makes the same calls from the shell.

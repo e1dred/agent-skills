@@ -16,6 +16,10 @@ control channel all run the same commands. If `gridcraft-cli version` is newer, 
 ## Updating this skill
 Rules for adding findings, fixing claims and logging: `reference/maintenance.md`.
 
+## Setup
+
+- **Flatpak:** link the repo wrapper once as `gridcraft-cli`: `mkdir -p ~/.local/bin && ln -s <repo>/tools/craft-cli ~/.local/bin/gridcraft-cli`. Each run shares only the folders of files named on its command line, for that run; paths written only inside a script or JSON file are not shared. A skill copied alone has no repo `tools/` folder: use `flatpak run --command=gridcraft-cli --filesystem=<folder> ai.storyteller.gridcraft …` instead, one `--filesystem` per folder it needs. Details: `<repo>/tools/README.md`.
+
 ## Surfaces
 
 > One `send` failed once with "not reachable: Resource temporarily unavailable", and after the first batch `ui.screenshot` and `ui.inspect` hung until killed (the app still answered earlier commands; same symptom as PhotoCraft's stalled window, cause not determined, so bring the window to the front and retry).
@@ -25,7 +29,7 @@ Rules for adding findings, fixing claims and logging: `reference/maintenance.md`
   `run [--in FILE|--sample budget|sales|grades] --cmd 'id={json}'... --out FILE [--print RANGE]`,
   `check FILE|DIR [--json]`, `convert IN OUT` (xlsx/csv/tsv/json/html/pdf by extension),
   `commands --search X` (ids + parameter docs), `functions --search X`.
-- **Live app**: start it with `--control PORT`; then `gridcraft-cli send PORT METHOD '{json}'` (prints the JSON reply).
+- **Live app**: start it with `--control PORT` (on the Flatpak, `flatpak run ai.storyteller.gridcraft --control PORT`; not tested on the Flatpak); then `gridcraft-cli send PORT METHOD '{json}'` (prints the JSON reply).
   Methods used and confirmed: `engine.execute {"command":ID,"params":{…}}`, `ui.inspect`, `document.inspect`,
   `sheet.read {"range":"A1:D5"}`, `cell.get {"cell":"A1"}`, `engine.journal {"limit":N}`, `ui.screenshot {"path":…}`,
   `ui.click {"x":…,"y":…}` (screen points), `ui.key {"key":"Escape"}`.

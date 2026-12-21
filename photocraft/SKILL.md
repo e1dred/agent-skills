@@ -29,10 +29,11 @@ Official docs: `docs/control-protocol.md`, `docs/mcp.md` in https://github.com/s
 - **CLI:** extract it from the AppImage (`photocraft.appimage --appimage-extract`, copy `usr/bin/photocraft-cli`
   somewhere stable); it is self-contained and needs no window. Subcommands: `convert`, `info`, `run`, `batch`,
   `droplet`, `commands`, `mcp`, `serve`. An unknown flag is a usage error.
+- **Flatpak:** link the repo wrapper once as `photocraft-cli`: `mkdir -p ~/.local/bin && ln -s <repo>/tools/craft-cli ~/.local/bin/photocraft-cli`. Each run shares only the folders of files named on its command line, for that run; paths written only inside a script or JSON file are not shared. A skill copied alone has no repo `tools/` folder: use `flatpak run --command=photocraft-cli --filesystem=<folder> ai.storyteller.photocraft …` instead, one `--filesystem` per folder it needs. Details: `<repo>/tools/README.md`.
 - **MCP, headless:** `claude mcp add photocraft -- photocraft-cli mcp --automation-read-root DIR --automation-write-root DIR`
   (file access is confined to those folders).
 - **MCP, live (watch edits in the window):** start the app with `--control PORT --control-token-file FILE
-  --automation-read-root DIR --automation-write-root DIR`, then register
+  --automation-read-root DIR --automation-write-root DIR` (on the Flatpak, `flatpak run ai.storyteller.photocraft --control PORT --control-token-file FILE --automation-read-root DIR --automation-write-root DIR`; not tested on the Flatpak), then register
   `photocraft-cli mcp --bridge 127.0.0.1:PORT --control-token-file FILE`. Bridge-only tools: `ui_*`, `control_call`.
   (Live mode verified: see `reference/live-mode.md`.)
 - Without MCP tools in the session, everything in this skill works from a shell with `photocraft-cli`.

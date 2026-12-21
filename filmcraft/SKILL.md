@@ -16,11 +16,12 @@ anything here before relying on it.
 
 - **CLI:** extract it from the AppImage (`filmcraft.appimage --appimage-extract`, copy `usr/bin/filmcraft-cli`
   somewhere stable); self-contained, no window. Never run `--version` on the AppImage itself.
+- **Flatpak:** link the repo wrapper once as `filmcraft-cli`: `mkdir -p ~/.local/bin && ln -s <repo>/tools/craft-cli ~/.local/bin/filmcraft-cli`. Each run shares only the folders of files named on its command line, for that run; paths written only inside a script or JSON file are not shared. A skill copied alone has no repo `tools/` folder: use `flatpak run --command=filmcraft-cli --filesystem=<folder> ai.storyteller.filmcraft …` instead, one `--filesystem` per folder it needs. Details: `<repo>/tools/README.md`.
 - **Headless:** `filmcraft-cli --project p.fcproj exec <id> key=value …`; scripts are JSON lines and keep one session:
   `filmcraft-cli --project p.fcproj run script.jsonl [--save]` with lines `{"id":"…","params":{…}}`,
   or standalone `filmcraft-cli run` after `file.newProject`. Subcommands: `commands`, `describe`, `inspect`,
   `import`, `export`, `render`, `probe`.
-- **Live app:** `filmcraft --control 9876` (or `FILMCRAFT_CONTROL_PORT`); the listener needs
+- **Live app:** `filmcraft --control 9876` (or `FILMCRAFT_CONTROL_PORT`; on the Flatpak, `flatpak run ai.storyteller.filmcraft --control 9876`, not tested on the Flatpak); the listener needs
   `FILMCRAFT_CONTROL_TOKEN` (64 hex characters) in the environment — without it it stays closed. Bridge with
   `filmcraft-cli mcp --bridge 127.0.0.1:9876`.
 - **MCP:** `filmcraft-cli mcp` (headless) or `--bridge` (live).

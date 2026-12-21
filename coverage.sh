@@ -1,6 +1,6 @@
 #!/bin/sh
 # Print the "commands documented" figure for each skill, measured against the installed CLIs. Read-only.
-# Usage: ./coverage.sh            (CLIs in $AIMG, default ~/AppImages)
+# Usage: ./coverage.sh            (CLIs in $AIMG, default ~/AppImages; or the installed Craft Flatpaks ai.storyteller.<app>)
 # A command counts as documented when its id (a leading "-" counts, as in cadcraft `-block`) appears anywhere in the skill's text
 # (CadCraft: only where it is written as a command, see cadtokens below). That is a lower bound on
 # what the skill teaches (a workflow can be described without naming every command) and an upper bound on
@@ -35,17 +35,24 @@ EOF
 }
 
 for app in wordcraft gridcraft deckcraft photocraft cadcraft pdfcraft filmcraft lightcraft vectorcraft designcraft soundcraft; do
-    cli="$dir/$app-cli"; [ -x "$cli" ] || { echo "$app: no CLI at $cli" >&2; continue; }
-    ver=$("$cli" --version 2>/dev/null | sed -n '1s/.*\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p')
+    cli="$dir/$app-cli"
+    if [ -x "$cli" ]; then
+        run_cli() { "$cli" "$@"; }
+    elif command -v flatpak >/dev/null 2>&1 && flatpak info "ai.storyteller.$app" >/dev/null 2>&1; then
+        run_cli() { flatpak run --command="$app-cli" "ai.storyteller.$app" "$@"; }
+    else
+        echo "$app: no CLI at $cli and no Flatpak ai.storyteller.$app" >&2; continue
+    fi
+    ver=$(run_cli --version 2>/dev/null | sed -n '1s/.*\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p')
     if [ "$app" = pdfcraft ]; then
-        "$cli" tools 2>/dev/null | python3 -c 'import json,sys;print("\n".join(x["name"] for x in json.load(sys.stdin)))'   # PdfCraft: tools, not commands
+        run_cli tools 2>/dev/null | python3 -c 'import json,sys;print("\n".join(x["name"] for x in json.load(sys.stdin)))'   # PdfCraft: tools, not commands
     elif [ "$app" = filmcraft ] || [ "$app" = soundcraft ]; then
-        "$cli" commands --json 2>/dev/null | python3 -c 'import json,sys;d=json.load(sys.stdin);d=d if isinstance(d,list) else d["commands"];print("\n".join(x["id"] for x in d))'
+        run_cli commands --json 2>/dev/null | python3 -c 'import json,sys;d=json.load(sys.stdin);d=d if isinstance(d,list) else d["commands"];print("\n".join(x["id"] for x in d))'
     elif [ "$app" = photocraft ] || [ "$app" = cadcraft ] || [ "$app" = vectorcraft ] || [ "$app" = designcraft ]; then
         if [ "$app" = cadcraft ] || [ "$app" = vectorcraft ] || [ "$app" = designcraft ]; then cargs=commands; else cargs="commands --json"; fi   # cadcraft-cli prints JSON from plain `commands`
-        "$cli" $cargs 2>/dev/null | python3 -c 'import json,sys;d=json.load(sys.stdin);d=d if isinstance(d,list) else d["commands"];print("\n".join(x["id"] for x in d))'
+        run_cli $cargs 2>/dev/null | python3 -c 'import json,sys;d=json.load(sys.stdin);d=d if isinstance(d,list) else d["commands"];print("\n".join(x["id"] for x in d))'
     else
-        "$cli" commands 2>/dev/null | grep -oE '^[a-z][A-Za-z0-9]*\.[A-Za-z0-9.]+'
+        run_cli commands 2>/dev/null | grep -oE '^[a-z][A-Za-z0-9]*\.[A-Za-z0-9.]+'
     fi | LC_ALL=C sort -u > "$tmp/$app.all"
     if [ "$app" = cadcraft ]; then cadtokens "$repo/$app"; else tokens "$repo/$app"; fi > "$tmp/$app.tok"
     total=$(wc -l < "$tmp/$app.all"); have=$(LC_ALL=C comm -12 "$tmp/$app.all" "$tmp/$app.tok" | wc -l)

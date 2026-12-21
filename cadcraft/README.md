@@ -42,7 +42,8 @@ cadcraft-cli convert in.dxf out.pdf
 (`cadcraft-cli mcp --connect HOST:PORT`, deprecated in 0.22.1 but still working; plain `cadcraft-cli mcp` finds
 the open window by itself while the ArtCraft Launcher's AI agents switch is on and is headless otherwise; see
 **Setup** in `SKILL.md`). Keep the CLI that matches the app: extract it from the AppImage with `--appimage-extract`
-rather than running the AppImage with `--version`, which opens the GUI.
+rather than running the AppImage with `--version`, which opens the GUI. With the Flatpak, link the wrapper described in
+`SKILL.md`; it runs the CLI inside the app's own Flatpak, so the versions match.
 
 ## What the skill covers
 
