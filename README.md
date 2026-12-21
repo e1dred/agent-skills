@@ -25,6 +25,8 @@ Unofficial: not affiliated with any of the app projects.
 | [`designcraft/`](designcraft/) | [DesignCraft](https://github.com/storytold/designcraft) page layout (InDesign-like): headless CLI and scripts, live control channel and MCP, parent pages and page numbers, threaded text, paragraph/character/table/cell styles, tables and forms, CMYK/spot swatches, data merge, TOC/index/books, PDF/X-4/X-1a/PDF/A-2b with bleed and marks plus PDF/X validation, IDML round trip, EPUB, PPTX, HTML | 0.23.0, Linux AppImage | 612 of 612 | 15 of 15 (100%) |
 | [`soundcraft/`](soundcraft/) | [SoundCraft](https://github.com/storytold/soundcraft) multitrack audio and MIDI (Pro Tools-style DAW): headless CLI and scripts, live control channel and MCP, import, editing and crossfades, mixing with buses, sends and built-in plugins, automation, markers, tempo, MIDI notes, bounce and stems with LUFS read-back, MIDI/MusicXML/score export, file conversion | 0.21.0, Linux AppImage | 485 of 485 | 18 of 18 (100%) |
 
+**Craft apps as Flatpaks:** the same versions also come as Flatpaks (`ai.storyteller.<app>`). The basics of each CLI (create, export, read back) were checked on them on 2026-12-21; the rest of the notes, and live windows, were tested on the AppImages. [`tools/`](tools/README.md) has a small wrapper that gives a Flatpak's CLI its usual name and access to the files you name.
+
 **ONLYOFFICE and GenOffice** (not Craft apps):
 
 | Skill | App | Last tested on | Commands documented (measured) | Everyday tasks covered (checklist) |
@@ -65,7 +67,7 @@ built identically in WordCraft and ONLYOFFICE from one spec, with font fallbacks
 ### How versions were compared
 
 When an app updated, the previous CLI was kept (`<app>-cli.<version>`) and the skills' own example scripts were run on both CLIs; the outputs (command results, `info`, sheet and
-text contents, `.pptx` info, rendered pixels) were normalised for timestamps and paths and diffed. A skill's version label moves to the new version only after this re-run;
+text contents, `.pptx` info, rendered pixels) were normalized for timestamps and paths and diffed. A skill's version label moves to the new version only after this re-run;
 whatever could not be re-run is listed in a `> Not re-checked:` line. Live control channels need the app running and were re-tested only where the skill says so.
 
 ## Keeping up with app updates
@@ -75,7 +77,6 @@ real failures (live-bridge timeouts). Craft Flatpaks update as one package, CLI 
 of a session: it lists app vs CLI versions for AppImages in `$AIMG` and for installed Craft Flatpaks, flags mismatches, reports
 pending Flatpak updates (ONLYOFFICE too), and says when neither an AppImage nor the Flatpak is installed. It only reads; for an
 AppImage CLI, refresh it by re-extracting it from the AppImage.
-[`tools/`](tools/README.md) has the wrapper that runs a Craft Flatpak's CLI under its usual name.
 After updating a CLI, run `./coverage.sh` and refresh the *Commands documented* column.
 
 ## Contributing

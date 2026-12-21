@@ -1,13 +1,14 @@
 # Installing a skill from this repo (for AI assistants)
 
 A user has asked you to add one or more skills from this repo. Put the skill folders in your harness's own skills directory
-(you know where that is); this file covers what is specific to the repo. Install only the skills the user named (all seven if they ask for all).
+(you know where that is); this file covers what is specific to the repo. Install only the skills the user named (all of them if they ask for all).
 
 ## What counts as a skill
 
 A top-level folder that contains a `SKILL.md`: `wordcraft/`, `gridcraft/`, `deckcraft/`, `photocraft/`,
-`cadcraft/`, `onlyoffice/`, `genoffice-supplement/`. Copy the **whole folder** with all its subfolders, not just `SKILL.md`:
-skills keep reference pages, helper scripts, recipes and examples next to it, and `SKILL.md` points to them. `styles/`, `everyday/` and `smoke-tested/` are
+`cadcraft/`, `pdfcraft/`, `filmcraft/`, `lightcraft/`, `vectorcraft/`, `designcraft/`, `soundcraft/`, `onlyoffice/`,
+`genoffice-supplement/`. Copy the **whole folder** with all its subfolders, not just `SKILL.md`:
+skills keep reference pages, helper scripts, recipes and examples next to it, and `SKILL.md` points to them. `styles/`, `everyday/`, `smoke-tested/` and `tools/` are
 not skills; do not install them.
 
 ## How to fetch
@@ -90,7 +91,9 @@ version, and the parts that need the full repo then only work from the clone). D
 
 A single skill folder stands alone for everyday use. A few things point at the repo root and only work in a full clone:
 `../check-versions.sh` and `../coverage.sh` (version and coverage checks), and the document-style builders that read
-`../styles/` (in `wordcraft`, `onlyoffice` and `genoffice-supplement`). When you install one of those skills, mention this to the
+`../styles/` (in `wordcraft`, `onlyoffice` and `genoffice-supplement`). `../tools/craft-cli`, the wrapper for Craft apps installed as
+Flatpaks, is also outside the skill folders; without it, use the `flatpak run` command in each skill's Setup, or copy that one file
+to a folder you keep and link to it there. When you install one of those skills, mention this to the
 user; if they want those parts, they keep a clone (and you do not delete yours).
 
 ## After copying

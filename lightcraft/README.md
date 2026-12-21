@@ -2,7 +2,7 @@
 
 An [Agent Skill](https://agentskills.io) that helps AI agents such as Claude Code manage a
 [LightCraft](https://github.com/storytold/lightcraft) photo library and develop raw or JPEG photos:
-import and organise, rate and keyword, non-destructive edits and masks, merges, and export, print
+import and organize, rate and keyword, non-destructive edits and masks, merges, and export, print
 and slideshows. It holds working notes from a real headless round — the CLI and its script format,
 exact command parameters, traps, and how to verify a result.
 
@@ -46,7 +46,7 @@ Commands can also be written as a JSON-lines script (`--script -`), and `--keep-
 - Import, folders, auto-import, previews, albums and smart albums, stacks, versions, history, view
   state (filter, sort, source, selection)
 - Develop sliders, crop and straighten, curves, white balance, targeted adjustments, before/after,
-  point colour, HDR
+  point color, HDR
 - Masks (brush, linear, radial, sky, subject, background, range), mask effects, spot removal, red eye
 - Ratings, flags, labels, titles and metadata, keywords and keyword sets, presets
 - Export formats and presets, contact sheets, print layouts to PDF, slideshows and their export

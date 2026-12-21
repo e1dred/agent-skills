@@ -60,12 +60,12 @@ and give paragraphs the style names (`Heading 1`, `Heading 2`, `Doc Title`, …)
 ![Quarterly review in all eight styles (WordCraft)](gallery/report-styles.png)
 
 `report` is a business-report layout, not a résumé variant: title and subtitle, a **fact-sheet table** (project, period, prepared by, status), a numbered
-**executive summary**, a **KPI row** (four big numbers with captions), bullets, and three tables: **milestones** and **risks** with colour-coded status
+**executive summary**, a **KPI row** (four big numbers with captions), bullets, and three tables: **milestones** and **risks** with color-coded status
 cells, and a **budget** table. Page header carries the report title; page number bottom right. Any of the eight styles works
 (`python3 -I build_wordcraft.py professional report /abs/review.docx > job.json`); the style picks fonts, heading colour, table header fill and the KPI tint.
 Layout ideas came from looking at common quarterly-review and QBR templates (fact sheet on top, KPI tiles, RAG status columns); no template was copied.
 
-- Status cells carry the word (Complete, On track, At risk, Delayed, High, Medium, Low) as well as the colour, so the table still reads in greyscale or in a screen reader.
+- Status cells carry the word (Complete, On track, At risk, Delayed, High, Medium, Low) as well as the color, so the table still reads in greyscale or in a screen reader.
 - The report is single-spaced even in `academic`; fonts and colours otherwise follow the style.
 - Replace the invented data in `content.REPORT`; keep the keys. The tables take their column widths from fractions in `plan.py`.
 - Built and rendered in WordCraft (all 8 styles) and ONLYOFFICE (`modern` checked: same look, fills, widths and KPI row).
@@ -304,7 +304,7 @@ The sample content is generic and invented (Jane Doe for the `-a` layouts, John 
 | academic | dense two columns, heavy-ruled caps headings, underlined skill chips, interests and strengths | US graduate style: pale-blue heading bars, bold institution, italic role, right-aligned place and dates |
 | modern | teal banner with tracked serif name, right-aligned left column, hairline spine | bold navy name over a rule, narrow ruled left column, spine with round markers |
 | stylish | full-height dark slate sidebar, dated timeline with a left line | blush side panel, brown caps headings, three columns, green bars |
-| creative | pale-blue page, deep-blue block with avatar, two-tone name (navy + sky blue) | colour blocks in two blues: deep-blue header, grey-blue sidebar, medium-blue experience panel |
+| creative | pale-blue page, deep-blue block with avatar, two-tone name (navy + sky blue) | color blocks in two blues: deep-blue header, grey-blue sidebar, medium-blue experience panel |
 | minimal | very tracked name on a mint highlight, lowercase tagline, serif body, mint bars | quiet serif page, spaced small-caps headings, date column, one muted accent |
 
 **For humans, not parsers.** Columns, sidebars, shaded blocks, nested bars and avatars read out of order in an ATS (and several designs repeat text in cells). Use the single-column `resume` kind above when a parser reads the file. The avatar is a generic silhouette placeholder (`avatar()` draws it): replace it with a real photo only where the market expects one.

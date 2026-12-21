@@ -49,7 +49,7 @@ rather than running the AppImage with `--version`, which opens the GUI. With the
 
 - Drawing a wiring schematic and checking its connections from the DXF
 - Dimensions, hatch, blocks and attributes, text and styles, layouts and viewports
-- Plotting to PDF with real colours and lineweights, PNG/SVG output, plot styles
+- Plotting to PDF with real colors and lineweights, PNG/SVG output, plot styles
 - End-to-end recipes: a metre-unit floor plan on A3, a parametric plate at true 1:1
 - Driving the live CadCraft window: clicks, screenshots, a real drawing open
 - Opening, editing and saving real AutoCAD DWGs, including save versions

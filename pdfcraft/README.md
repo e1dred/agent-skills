@@ -38,14 +38,14 @@ pdfcraft-cli edit file.pdf --out out.pdf --rotate 1:90 --delete 2
 pdfcraft-cli run --script steps.json --root DIR --report
 ```
 
-**Live** — start the app with a control file and drive it over loopback:
+**Live** — start the app with a control port and a token file, and drive it over loopback:
 
 ```sh
-pdfcraft --control ~/.pdfcraft-control.json
-pdfcraft-cli ui --control ~/.pdfcraft-control.json inspect|click|key|command|screenshot …
+pdfcraft --control PORT --control-token-file FILE
+pdfcraft-cli ui --control PORT --control-token-file FILE inspect|click|key|command|screenshot …
 ```
 
-The control file holds a per-launch token; keep it in a private folder. An MCP server is available
+The app writes a new token to FILE at each launch; keep it in a private folder. An MCP server is available
 (`pdfcraft-cli mcp --root DIR`, stdio). Keep the CLI that matches the app: extract it from the AppImage, or on the Flatpak
 link the wrapper as in Setup in `SKILL.md`.
 
