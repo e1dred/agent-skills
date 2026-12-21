@@ -3,8 +3,12 @@
 smooth closed/open paths (Catmull-Rom handles), fills, selection-clipped shading, tapered pressure strokes, quadratic curves.
 See the "Painting a portrait from code" section of photocraft/reference/painting-a-portrait.md for the lessons.
 """
-import json,math,random,subprocess,os
-CLI=os.path.expanduser("~/AppImages/photocraft-cli")
+import json,math,random,shutil,subprocess,os
+def _find_cli():
+    """~/AppImages/photocraft-cli when it exists (the AppImage CLI), else photocraft-cli on PATH (the Flatpak link)."""
+    old=os.path.expanduser("~/AppImages/photocraft-cli")
+    return old if os.path.exists(old) else shutil.which("photocraft-cli")
+CLI=_find_cli()
 cmds=[]
 def C(cmd,**p): cmds.append((cmd,p))
 def knots(pts,closed=True,t=0.5):
@@ -33,6 +37,7 @@ def tstroke(pts,size,color,opacity=1.0,preset="Soft Round",taper=True,seed=1):
 def curve(p0,p1,p2,n=12):
     return [((1-t)**2*p0[0]+2*(1-t)*t*p1[0]+t*t*p2[0],(1-t)**2*p0[1]+2*(1-t)*t*p1[1]+t*t*p2[1]) for t in [i/(n-1) for i in range(n)]]
 def run(out,w=1376,h=768,bg="#16313a",save=None):
+    if not CLI: raise RuntimeError("photocraft-cli not found: keep the AppImage CLI in ~/AppImages or put the photocraft-cli link (tools/craft-cli) on PATH")
     a=[CLI,"run","--new",json.dumps({"width":w,"height":h,"background":bg})]
     for c,p in cmds: a+=["--cmd",c,"--params",json.dumps(p)]
     a+=["--out",out]

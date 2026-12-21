@@ -11,7 +11,9 @@ Then run this file as an MCP server:        python3 -I wordcraft_live_mcp.py
 Environment:
   WORDCRAFT_PORT      control port (default 47822)
   WORDCRAFT_KEY_FILE  token file (default: $XDG_CONFIG_HOME/wordcraft/control-key.local-<port>,
-                      or ~/.config/wordcraft/control-key.local-<port>)
+                      or ~/.config/wordcraft/control-key.local-<port>; when that file does not
+                      exist, the newest ~/.var/app/ai.storyteller.wordcraft/config/wordcraft/control-key.*:
+                      the Flatpak names the file after its instance id, not the port)
   WORDCRAFT_HOST      optional; only 127.0.0.1 is accepted
 """
 import base64
@@ -75,7 +77,16 @@ def _key_path():
     if explicit:
         return os.path.expanduser(explicit)
     base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
-    return os.path.join(base, "wordcraft", "control-key.local-%d" % _port())
+    path = os.path.join(base, "wordcraft", "control-key.local-%d" % _port())
+    if not os.path.exists(path):  # the Flatpak app: control-key.<flatpak instance id>, one per running app
+        folder = os.path.expanduser("~/.var/app/ai.storyteller.wordcraft/config/wordcraft")
+        try:
+            keys = [e for e in os.scandir(folder) if e.name.startswith("control-key.") and e.is_file(follow_symlinks=False)]
+        except OSError:
+            keys = []
+        if keys:
+            return max(keys, key=lambda e: e.stat().st_mtime).path
+    return path
 
 
 def _check_host():
@@ -270,7 +281,9 @@ def _image(path, cleanup_dir):
 
 
 def _temp_png():
-    folder = tempfile.mkdtemp(prefix="wordcraft-live-mcp-")
+    # The app writes the image; the Flatpak app cannot see the host's /tmp, but it sees its own data folder at the same host path
+    data = os.path.expanduser("~/.var/app/ai.storyteller.wordcraft/data")
+    folder = tempfile.mkdtemp(prefix="wordcraft-live-mcp-", dir=data if os.path.isdir(data) else None)
     os.chmod(folder, 0o700)
     return folder, os.path.join(folder, "page.png")
 

@@ -1,0 +1,112 @@
+#!/bin/bash
+# Run app windows on a private display that never appears on the real screen.
+#
+#   hidden-display start                      start the display
+#   hidden-display run <flatpak-id> [args]    start a Flatpak app on it (options for flatpak itself go in FLATPAK_ARGS)
+#   hidden-display exec <command> [args]      run a command there (same display, bus, home, and the apps' temporary files:
+#                                             run <app>-cli this way, or screenshots and key files are not found)
+#   hidden-display list | log [name]          running apps, or a log
+#   hidden-display close <name>               stop one app started here
+#   hidden-display stop                       stop the apps started here and the display
+#   hidden-display check                      is the real session's Flatpak file access healthy?
+#
+# Safety: own XDG_RUNTIME_DIR, own D-Bus with no services, own HOME, X11 only. Sharing the real runtime
+# directory once unmounted /run/user/UID/doc (no Flatpak could start) and opened file choosers on the
+# real screen. Everything runs in systemd units named hidden-display*, so stop never touches other programs.
+set -u
+D="$HOME/.cache/hidden-display"; RUN="$D/run"; H="$D/home"; LOG="$D/log"
+REAL="/run/user/$(id -u)"
+CLEAN=(-u WAYLAND_DISPLAY -u WAYLAND_SOCKET -u SESSION_MANAGER -u DESKTOP_STARTUP_ID -u XDG_ACTIVATION_TOKEN
+       -u GNOME_SETUP_DISPLAY -u SSH_AUTH_SOCK)
+INSIDE=(DBUS_SESSION_BUS_ADDRESS="unix:path=$RUN/bus" GDK_BACKEND=x11 XDG_SESSION_TYPE=x11 XDG_RUNTIME_DIR="$RUN" HOME="$H"
+        XDG_CONFIG_HOME="$H/.config" XDG_DATA_HOME="$H/.local/share" XDG_CACHE_HOME="$H/.cache" XDG_STATE_HOME="$H/.local/state")
+SD() { XDG_RUNTIME_DIR="$REAL" DBUS_SESSION_BUS_ADDRESS="unix:path=$REAL/bus" "$@"; }
+die() { echo "hidden-display: $*" >&2; exit 1; }
+check() {
+    mountpoint -q "$REAL/doc" && ls "$REAL/doc" >/dev/null 2>&1 && { echo "real session: file access OK"; return 0; }
+    echo "real session: $REAL/doc is NOT mounted. Repair: systemctl --user restart xdg-document-portal.service" >&2; return 1
+}
+tidy() { # leftovers of a finished display: private runtime files, and X sockets that nothing listens on
+    [ -d "$RUN" ] && ! mount | grep -qF " $RUN/" && rm -rf --one-file-system "${RUN:?}"
+    [ -e "$D/x-before" ] || return 0
+    local live s; live=$(ss -xlH) && [ -n "$live" ] || return 0
+    for s in /tmp/.X11-unix/X*; do
+        [ -e "$s" ] || continue
+        grep -qxF "$s" "$D/x-before" || grep -qE "[ @]$s( |\$)" <<<"$live" || rm -f "$s" "/tmp/.${s##*/}-lock"
+    done; rm -f "$D/x-before"
+}
+lock() { mkdir -p "$D"; exec 9>"$D/lock"; flock -w 60 9 || die "another start or stop is running"; }
+# Flatpak moves each app into its own systemd scope, outside our unit. Its instance list lives in the private
+# runtime directory, so these only ever see apps started here.
+instances() { XDG_RUNTIME_DIR="$RUN" flatpak ps --columns=instance,application 2>/dev/null; }
+kill_apps() { # [name]
+    instances | while read -r i id; do
+        [ -z "${1:-}" ] || [ "${id##*.}" = "$1" ] || continue
+        XDG_RUNTIME_DIR="$RUN" flatpak kill "$i" 2>/dev/null
+    done
+}
+stop_all() {
+    kill_apps
+    SD systemctl --user stop 'hidden-display-*.service' 'hidden-display-*.scope' 2>/dev/null
+    SD systemctl --user stop hidden-display.service 2>/dev/null
+    rm -f "$D/env"; tidy; echo stopped; check
+}
+active() { SD systemctl --user -q is-active hidden-display.service; }
+launch() { # unit name, command...
+    local u=$1; shift
+    [ -s "$D/env" ] || die "not started"
+    . "$D/env"
+    SD systemd-run --user -q --collect --unit="hidden-display-$u" -p MemoryMax=8G -p KillMode=control-group \
+        -p StandardOutput="append:$LOG/$u.log" -p StandardError="append:$LOG/$u.log" --working-directory="$H" \
+        env "${CLEAN[@]}" "${INSIDE[@]}" DISPLAY="$HD_DISPLAY" XAUTHORITY="$HD_AUTH" "$@"
+}
+case "${1:-}" in
+start)
+    lock; active && die "already running"
+    check || exit 1
+    tidy; ls -d /tmp/.X11-unix/X* > "$D/x-before" 2>/dev/null
+    mkdir -p "$RUN" "$LOG" "$H"/{.config,.local/share,.local/state,.cache,Documents,Pictures,Videos,Music,Downloads}
+    chmod 700 "$D" "$RUN"; rm -f "$D/env"; : > "$LOG/display.log"
+    printf 'XDG_%s_DIR="$HOME/%s"\n' DOCUMENTS Documents PICTURES Pictures VIDEOS Videos MUSIC Music DOWNLOAD Downloads > "$H/.config/user-dirs.dirs"
+    cat > "$D/bus.conf" <<EOF
+<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+<busconfig>
+  <type>session</type><keep_umask/>
+  <listen>unix:path=$RUN/bus</listen>
+  <auth>EXTERNAL</auth>
+  <policy context="default"><allow send_destination="*" eavesdrop="true"/><allow eavesdrop="true"/><allow own="*"/></policy>
+</busconfig>
+EOF
+    trap 'stop_all >&2' EXIT; trap 'exit 130' INT TERM   # a start that fails or is interrupted leaves nothing behind
+    SD systemd-run --user -q --collect --unit=hidden-display -p KillMode=control-group -p MemoryMax=4G \
+        -p StandardOutput="append:$LOG/display.log" -p StandardError="append:$LOG/display.log" \
+        env -u DISPLAY -u WAYLAND_DISPLAY -u WAYLAND_SOCKET -u XAUTHORITY -u DBUS_SESSION_BUS_ADDRESS \
+        XDG_RUNTIME_DIR="$RUN" HOME="$H" XDG_CONFIG_HOME="$H/.config" XDG_DATA_HOME="$H/.local/share" XDG_CACHE_HOME="$H/.cache" \
+        "$(command -v dbus-run-session)" --config-file="$D/bus.conf" -- \
+        mutter --headless --wayland --wayland-display=wayland-hidden --virtual-monitor "${HD_SIZE:-1920x1080}" || die "could not start"
+    for _ in $(seq 40); do
+        n=$(sed -n 's/.*public X11 display \(:[0-9]*\).*/\1/p' "$LOG/display.log" | head -1)
+        a=$(find "$RUN" -maxdepth 1 -name '.mutter-Xwaylandauth.*' | head -1)
+        [ -n "$n" ] && [ -n "$a" ] && break; sleep 0.25
+    done
+    [ -n "${n:-}" ] && [ -n "${a:-}" ] || die "no X display; see $LOG/display.log"
+    printf 'HD_DISPLAY=%q\nHD_AUTH=%q\n' "$n" "$a" > "$D/env"; trap - EXIT
+    echo "started on $n; home for the apps: $H"; check ;;
+run)
+    active || die "not started"; shift; id=${1:?flatpak id}; shift
+    launch "${id##*.}" flatpak run ${FLATPAK_ARGS:-} "$id" "$@" || die "could not start ${id##*.}"
+    for _ in $(seq 20); do i=$(instances | awk -v id="$id" '$2 == id {print $1}' | tail -1); [ -n "$i" ] && break; sleep 0.25; done
+    [ -n "$i" ] || die "${id##*.} did not start; see: hidden-display log ${id##*.}"
+    SD systemctl --user set-property --runtime "app-flatpak-$id-$i.scope" MemoryMax=8G 2>/dev/null || echo "no memory limit set for ${id##*.}" >&2
+    echo "started ${id##*.}" ;;
+exec)
+    active || die "not started"; shift; . "$D/env"
+    SD systemd-run --user -q --scope --collect --unit="hidden-display-exec-$$" -p MemoryMax=8G \
+        env "${CLEAN[@]}" "${INSIDE[@]}" DISPLAY="$HD_DISPLAY" XAUTHORITY="$HD_AUTH" "$@" ;;
+list) active && echo "display running" || echo "display not running"; instances ;;
+log) cat "$LOG/${2:-display}.log" ;;
+close) kill_apps "${2:?name}"; SD systemctl --user stop "hidden-display-$2.service" 2>/dev/null; true ;;
+stop) lock; stop_all ;;
+check) check ;;
+*) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac

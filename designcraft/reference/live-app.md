@@ -170,6 +170,7 @@ started without them); anything outside is refused: `automation path rejected: o
 
 1. The user turns on *Let AI agents use this window* in *Preferences › AI Agents*. Only a person can: clicks sent
    through the control channel are refused. It is stored as `connectAgents` in `$XDG_CONFIG_HOME/designcraft/agents.json`
+   (Flatpak: `~/.var/app/ai.storyteller.designcraft/config/designcraft/agents.json`)
    (the test wrote that file itself, in an isolated HOME; the app reads it only at launch, so a change needs a restart).
    Do not edit the user's file; ask them to use the switch.
 2. The app must be started **without** `--control`: a `--control` window never takes agents (`app.agentSettings` shows

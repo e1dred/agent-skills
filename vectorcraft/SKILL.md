@@ -35,7 +35,7 @@ on them — the catalogue grows fast (0.17.0 had 811 ids, 0.21.0 911, 0.21.1 918
   › AI agents. **Tested on 0.26.0:** the switch is the file `$XDG_CONFIG_HOME/vectorcraft/agents.json`
   with `{"connectAgents":true,"allowAgentControl":true}` (`prefs.agents` is `ui: true`, refused to
   agent clients); the app then publishes `agent-connection.json` and listens on 127.0.0.1:47905 by
-  default (that port is not isolated by an isolated `HOME`). The window session (34 tools, no token
+  default (that port is not isolated by an isolated `HOME`; the Flatpak chose other ports, so read the port from that file). The window session (34 tools, no token
   in the client) has `agent_folders` = `~/Documents/ArtCraft/Agents/VectorCraft` and is confined to
   it: reads and writes outside fail `automation path rejected: outside the write root <folder>:
   <file>` (or `outside the read root …`), the `screenshot {path}` of that session included. With
@@ -49,7 +49,7 @@ on them — the catalogue grows fast (0.17.0 had 811 ids, 0.21.0 911, 0.21.1 918
   (on `run` and `mcp`) lets `plugin.install`'s grant and `allowHeavy` take effect without a person
   approving them (it implies `--headless` and cannot be combined with the automation roots).
 - **Live app:** plain `vectorcraft-cli mcp` with the agents switch on is the tested 0.26.0 route
-  (above). `vectorcraft --control PORT` (on the Flatpak, `flatpak run ai.storyteller.vectorcraft --control PORT`; not tested on the Flatpak; with `--automation-read-root` / `--automation-write-root`
+  (above). `vectorcraft --control PORT` (on the Flatpak, `flatpak run ai.storyteller.vectorcraft --control PORT`; that flag not tested on the Flatpak; with `--automation-read-root` / `--automation-write-root`
   to confine) still works on 0.26.0: the app prints `control token: <64 hex>` in its log, then
   `vectorcraft-cli mcp --connect 127.0.0.1:PORT` with `VECTORCRAFT_CONTROL_TOKEN` set to it works
   with the 0.26.0 CLI and with the 0.25.3 CLI (34 tools, same names; `agent_folders` refuses on a
@@ -65,7 +65,9 @@ on them — the catalogue grows fast (0.17.0 had 811 ids, 0.21.0 911, 0.21.1 918
   `$XDG_CONFIG_HOME/vectorcraft`; the app saves `agents.json`, `agent-connection.json` and
   `agent-control.token` there too). In the Flatpak, `$XDG_CONFIG_HOME` is `~/.var/app/ai.storyteller.vectorcraft/config`
   (checked with `sh` inside the Flatpak), so look for those files under `~/.var/app/ai.storyteller.vectorcraft/config/vectorcraft`;
-  writing them there was not tested on the Flatpak. For tests set
+  tested 2026-12-21: `agents.json` there is read and the other two are written. **The Flatpak cannot write the default agent
+  folder** (`~/Documents/ArtCraft/…`; it only has Pictures): `save_file` answers with a byte count but no file appears on the host.
+  Start it with `flatpak run --filesystem=xdg-documents ai.storyteller.vectorcraft`, and check that the file exists. For tests set
   `HOME`, `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME` to a scratch folder (this round
   did exactly that).
 

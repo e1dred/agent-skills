@@ -7,7 +7,7 @@ the first part is followed by `(MORE)` (indented like a cue) and the next page s
 the break again, so it repeats (up to 5 times) until no speech is split without them. The result is a text file in the same markup: build the
 final .docx from it with `build_wordcraft.py x screenplay out.docx --text=script.paginated.txt`. Page breaks depend on the layout engine: another
 app or a later edit can move them, so re-run this after editing; ONLYOFFICE and Word may break pages differently from WordCraft.
-Environment: WORDCRAFT_CLI (default: wordcraft-cli on PATH, else ~/AppImages/wordcraft-cli).
+Environment: WORDCRAFT_CLI (default: ~/AppImages/wordcraft-cli when it exists, else wordcraft-cli on PATH).
 """
 import os, re, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -15,12 +15,21 @@ sys.path.insert(0, HERE)
 from plan import make, parse_argv
 from screenplay_export import fountain
 
-CLI = os.environ.get("WORDCRAFT_CLI") or shutil.which("wordcraft-cli") or os.path.expanduser("~/AppImages/wordcraft-cli")
+def _find_cli():
+    """WORDCRAFT_CLI, else ~/AppImages/wordcraft-cli (the AppImage CLI), else wordcraft-cli on PATH (the Flatpak link)."""
+    p = os.environ.get("WORDCRAFT_CLI")
+    if p: return p
+    old = os.path.expanduser("~/AppImages/wordcraft-cli")
+    return old if os.path.exists(old) else shutil.which("wordcraft-cli")
+
+CLI = _find_cli()
 
 
 def page_words(text_path, o, tmp):
     """Build the script with WordCraft, return a list of per-page word lists (script pages only: the title page is dropped)."""
     import json
+    if not CLI:
+        sys.exit("wordcraft-cli not found: set WORDCRAFT_CLI, keep the AppImage CLI in ~/AppImages, or put the wordcraft-cli link (tools/craft-cli) on PATH")
     o = dict(o, text=text_path)
     docx, pdf, job = (os.path.join(tmp, n) for n in ("p.docx", "p.pdf", "job.json"))
     for f in (docx, pdf):

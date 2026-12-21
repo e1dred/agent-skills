@@ -9,12 +9,22 @@ Handles are hex strings counted from 100 in creation order (dimensions, arrays, 
 so read them from the results instead of guessing. "{last}" means the last handle returned (it names the SAME one if
 used twice in a command). A failing command stops the run and nothing is saved: the error text is raised.
 """
-import json, os, subprocess
+import json, os, shutil, subprocess
 
-CLI = os.environ.get("CADCRAFT_CLI", os.path.expanduser("~/AppImages/cadcraft-cli"))
+
+def _find_cli():
+    """CADCRAFT_CLI, else ~/AppImages/cadcraft-cli (the AppImage CLI), else cadcraft-cli on PATH (the Flatpak link)."""
+    p = os.environ.get("CADCRAFT_CLI")
+    if p: return p
+    old = os.path.expanduser("~/AppImages/cadcraft-cli")
+    return old if os.path.exists(old) else shutil.which("cadcraft-cli")
+
 
 def run(cmds, metric=True, save=None, export=None, file=None, cwd=None):
-    args = [CLI, "run"] + ([file] if file else (["--metric"] if metric else []))
+    cli = _find_cli()
+    if not cli:
+        raise RuntimeError("cadcraft-cli not found: set CADCRAFT_CLI, keep the AppImage CLI in ~/AppImages, or put the cadcraft-cli link (tools/craft-cli) on PATH")
+    args = [cli, "run"] + ([file] if file else (["--metric"] if metric else []))
     for name, params in cmds:
         args.append("--cmd=" + (f"{name} {json.dumps(params)}" if params is not None else name))  # "=" so ids like -block are not read as flags
     if save: args += ["--save", save]

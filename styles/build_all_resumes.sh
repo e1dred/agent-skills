@@ -3,9 +3,16 @@
 # designs that show a photo placeholder, and contact sheets.
 #   ./build_all_resumes.sh /abs/out_dir
 # -> out_dir/letter/ and out_dir/a4/, each with <style>-<a|b>.docx/.pdf/.png, <style>-<a|b>-nophoto.*, sheet.png, sheet-nophoto.png
-# Needs wordcraft-cli (in $AIMG, default ~/AppImages) and python3 with Pillow (avatars and sheets).
+# Needs wordcraft-cli ($AIMG/wordcraft-cli, else ~/AppImages/wordcraft-cli, else wordcraft-cli on PATH) and python3 with Pillow (avatars and sheets).
 out=${1:?usage: build_all_resumes.sh /abs/out_dir}
-cli=${AIMG:-$HOME/AppImages}/wordcraft-cli
+if [ -n "$AIMG" ]; then
+  cli=$AIMG/wordcraft-cli
+  [ -x "$cli" ] || { echo "build_all_resumes.sh: wordcraft-cli not found at $cli (AIMG)" >&2; exit 1; }
+elif [ -x "$HOME/AppImages/wordcraft-cli" ]; then
+  cli=$HOME/AppImages/wordcraft-cli
+else
+  cli=$(command -v wordcraft-cli) || { echo "build_all_resumes.sh: wordcraft-cli not found: set AIMG, keep ~/AppImages/wordcraft-cli, or put the wordcraft-cli link (tools/craft-cli) on PATH" >&2; exit 1; }
+fi
 here=$(cd "$(dirname "$0")" && pwd)
 photo=$(python3 -I "$here/resume_designs.py" --list-photo | tr '\n' ' ')
 build() {   # name outbase flags...
@@ -20,5 +27,6 @@ for paper in letter a4; do
     build "$name" "$d/$name" $flag; echo "$paper $name"
     case " $photo " in *" $name "*) build "$name" "$d/$name-nophoto" $flag --no-photo; echo "$paper $name-nophoto";; esac
   done
+  rm -rf "$d/resume-design-avatars"   # avatar PNGs resume_designs.py wrote beside the jobs
   python3 -I "$here/resume_sheet.py" "$d"
 done

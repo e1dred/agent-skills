@@ -4,11 +4,13 @@
     from ccmcp import tool; tool("open", {"path": "/abs/x.dxf"}); tool("execute", {"command": "zoom", "params": {"mode": "extents"}})
 
 Start the app with `cadcraft.appimage --control PORT`. Tools: command_line, script, execute, list_commands, inspect_drawing, query_entities, render,
-find_text, new_drawing, open, save, cancel, screenshot, ui_inspect, ui_click. CADCRAFT_CLI = the cadcraft-cli binary (default ~/AppImages/cadcraft-cli).
+find_text, new_drawing, open, save, cancel, screenshot, ui_inspect, ui_click. CADCRAFT_CLI = the cadcraft-cli binary (else ~/AppImages/cadcraft-cli when it exists, else cadcraft-cli on PATH).
 """
 import os
-import json,subprocess,sys
-p=subprocess.Popen([os.environ.get('CADCRAFT_CLI', os.path.expanduser('~/AppImages/cadcraft-cli')),'mcp','--connect',os.environ.get('CADCRAFT_HOST','127.0.0.1:47827')],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+import json,shutil,subprocess,sys
+_cli=os.environ.get('CADCRAFT_CLI') or next((x for x in (os.path.expanduser('~/AppImages/cadcraft-cli'),shutil.which('cadcraft-cli')) if x and os.path.exists(x)),None)
+if not _cli: sys.exit("cadcraft-cli not found: set CADCRAFT_CLI, keep the AppImage CLI in ~/AppImages, or put the cadcraft-cli link (tools/craft-cli) on PATH")
+p=subprocess.Popen([_cli,'mcp','--connect',os.environ.get('CADCRAFT_HOST','127.0.0.1:47827')],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
 n=[0]
 def rpc(m,pr=None):
     n[0]+=1; msg={"jsonrpc":"2.0","id":n[0],"method":m}

@@ -29,7 +29,7 @@ Rules for adding findings, fixing claims and logging: `reference/maintenance.md`
   `run [--in FILE|--sample budget|sales|grades] --cmd 'id={json}'... --out FILE [--print RANGE]`,
   `check FILE|DIR [--json]`, `convert IN OUT` (xlsx/csv/tsv/json/html/pdf by extension),
   `commands --search X` (ids + parameter docs), `functions --search X`.
-- **Live app**: start it with `--control PORT` (on the Flatpak, `flatpak run ai.storyteller.gridcraft --control PORT`; not tested on the Flatpak); then `gridcraft-cli send PORT METHOD '{json}'` (prints the JSON reply).
+- **Live app**: start it with `--control PORT` (on the Flatpak, `flatpak run ai.storyteller.gridcraft --control PORT`; tested there 2026-12-21: edit, read back, save); then `gridcraft-cli send PORT METHOD '{json}'` (prints the JSON reply).
   Methods used and confirmed: `engine.execute {"command":ID,"params":{…}}`, `ui.inspect`, `document.inspect`,
   `sheet.read {"range":"A1:D5"}`, `cell.get {"cell":"A1"}`, `engine.journal {"limit":N}`, `ui.screenshot {"path":…}`,
   `ui.click {"x":…,"y":…}` (screen points), `ui.key {"key":"Escape"}`.

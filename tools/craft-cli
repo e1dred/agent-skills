@@ -22,11 +22,12 @@ args = sys.argv[1:]
 
 def candidates(arg):
     """Strings in one argument that could be paths: itself, the value after =, JSON strings."""
-    yield arg
+    found = [arg]
     if "=" in arg:
-        yield arg.split("=", 1)[1]
-    for s in re.findall(r'"((?:/|~/)[^"\\]*)"', arg):
-        yield s
+        found.append(arg.split("=", 1)[1])
+    # in JSON, a bare word such as "file.saveAs" only counts when that file exists
+    found += [s for s in re.findall(r'"([^"\\]*)"', arg) if "/" in s or os.path.isfile(s)]
+    return found
 
 
 def protected(folder):
@@ -36,7 +37,7 @@ def protected(folder):
     if real in ("/", "/home", "/var", "/run", "/etc", "/usr", os.path.dirname(home), home):
         return True
     rel = os.path.relpath(real, home)
-    return not rel.startswith("..") and rel.startswith(".")
+    return rel != ".." and not rel.startswith("../") and rel.startswith(".")
 
 
 share = []
@@ -49,10 +50,17 @@ for arg in args:
             exists = os.path.lexists(p)
         except (OSError, ValueError):
             continue
-        looks_like_path = exists or "/" in c or re.search(r"\.[A-Za-z0-9]{1,12}$", c)
+        has_ext = re.search(r"\.[A-Za-z0-9]{1,12}$", c) and not re.fullmatch(r"[0-9.]+", c)
+        looks_like_path = exists or "/" in c or has_ext
         folder = p if os.path.isdir(p) else os.path.dirname(p)
+        if has_ext or c.startswith(("/", "~/", "./", "../")):
+            # output into a folder that does not exist yet: share the nearest one that does
+            while not os.path.isdir(folder):
+                folder = os.path.dirname(folder)
         if not looks_like_path or not os.path.isdir(folder):
             continue
+        if c.startswith("../") and not protected(os.getcwd()):
+            share.append(os.getcwd())  # "../x" only means something when the tool starts in this folder
         if not protected(folder):
             share.append(folder)
         elif os.path.isfile(p):

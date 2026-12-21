@@ -29,6 +29,10 @@ app running on a private headless display (see "Running the app where the user c
 
 ## Running the app where the user cannot see it
 
+`<repo>/tools/hidden-display` does everything below in one command, for Flatpaks (see `<repo>/tools/README.md`). There the
+app's own `screenshot` was unreliable (2026-12-21, 0.23.2 Flatpak: one of seven tries worked, the others timed out with `no frame
+was presented`): save the file and use `pdfcraft-cli render` to look at a page. Editing, reading and saving worked.
+
 GNOME on Wayland gives scripts no way to put a window on another workspace. Instead run a private compositor and start
 the app on its X display (the Wayland socket alone does not draw frames, so screenshots time out).
 

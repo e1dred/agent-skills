@@ -21,7 +21,7 @@ anything here before relying on it.
   `filmcraft-cli --project p.fcproj run script.jsonl [--save]` with lines `{"id":"…","params":{…}}`,
   or standalone `filmcraft-cli run` after `file.newProject`. Subcommands: `commands`, `describe`, `inspect`,
   `import`, `export`, `render`, `probe`.
-- **Live app:** `filmcraft --control 9876` (or `FILMCRAFT_CONTROL_PORT`; on the Flatpak, `flatpak run ai.storyteller.filmcraft --control 9876`, not tested on the Flatpak); the listener needs
+- **Live app:** `filmcraft --control 9876` (or `FILMCRAFT_CONTROL_PORT`; on the Flatpak, `flatpak run ai.storyteller.filmcraft --control 9876` with `--env=FILMCRAFT_CONTROL_TOKEN=…` before the app id, tested there 2026-12-21: edit, read back, save); the listener needs
   `FILMCRAFT_CONTROL_TOKEN` (64 hex characters) in the environment — without it it stays closed. Bridge with
   `filmcraft-cli mcp --bridge 127.0.0.1:9876`.
 - **MCP:** `filmcraft-cli mcp` (headless) or `--bridge` (live).

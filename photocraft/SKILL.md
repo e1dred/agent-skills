@@ -33,7 +33,7 @@ Official docs: `docs/control-protocol.md`, `docs/mcp.md` in https://github.com/s
 - **MCP, headless:** `claude mcp add photocraft -- photocraft-cli mcp --automation-read-root DIR --automation-write-root DIR`
   (file access is confined to those folders).
 - **MCP, live (watch edits in the window):** start the app with `--control PORT --control-token-file FILE
-  --automation-read-root DIR --automation-write-root DIR` (on the Flatpak, `flatpak run ai.storyteller.photocraft --control PORT --control-token-file FILE --automation-read-root DIR --automation-write-root DIR`; not tested on the Flatpak), then register
+  --automation-read-root DIR --automation-write-root DIR` (on the Flatpak, `flatpak run ai.storyteller.photocraft --control PORT --control-token-file FILE --automation-read-root DIR --automation-write-root DIR`; tested there 2026-12-21: edit, read back, save), then register
   `photocraft-cli mcp --bridge 127.0.0.1:PORT --control-token-file FILE`. Bridge-only tools: `ui_*`, `control_call`.
   (Live mode verified: see `reference/live-mode.md`.)
 - Without MCP tools in the session, everything in this skill works from a shell with `photocraft-cli`.

@@ -122,7 +122,8 @@ def check(path):
     # optional: the page count and words per page, when wordcraft-cli is installed (a double-spaced page holds about 250-300 words)
     try:
         import json, os, shutil, subprocess
-        cli = os.environ.get("WORDCRAFT_CLI") or shutil.which("wordcraft-cli") or os.path.expanduser("~/AppImages/wordcraft-cli")
+        old = os.path.expanduser("~/AppImages/wordcraft-cli")   # AppImage CLI first, else the wordcraft-cli link on PATH (Flatpak)
+        cli = os.environ.get("WORDCRAFT_CLI") or (old if os.path.exists(old) else shutil.which("wordcraft-cli")) or old
         info = json.loads(subprocess.run([cli, "info", path], capture_output=True, text=True, timeout=60).stdout)
         pages = int(info["pages"])
         add("PASS", "pages: %d (about %d words per page; the title page counts)" % (pages, nwords // max(pages, 1)))

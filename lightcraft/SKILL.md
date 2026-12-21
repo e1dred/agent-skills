@@ -23,9 +23,9 @@ re-check anything here before relying on it.
 - **Single render:** `lightcraft-cli render IN -o OUT --set control=value … --size N --quality Q --opt key=value`.
 - **Merges from the shell:** `lightcraft-cli merge hdr|panorama|hdr-panorama|hdr-batch FILES…` (writes
   `<first>-HDR.dng` / `-Pano.dng` beside the first file); `synth-merge hdr|panorama -o DIR` makes test inputs.
-- **MCP:** `lightcraft-cli mcp [--headless] [--demo|--library DIR] [--command-tools]`, stdio JSON-RPC. 16 tools;
+- **MCP:** `lightcraft-cli mcp [--headless] [--demo|--library DIR] [--command-tools]`, stdio JSON-RPC. 16 tools headless, 27 with `--connect` to the open app;
   every command runs through `command_run {id, params}` (`--command-tools` adds a `cmd_*` tool per command).
-- **Live app:** `lightcraft --control PORT` (on the Flatpak, `flatpak run ai.storyteller.lightcraft --control PORT`; not tested on the Flatpak), then `run --connect 127.0.0.1:PORT` or `mcp --connect`; see
+- **Live app:** `lightcraft --control PORT` (on the Flatpak, `flatpak run ai.storyteller.lightcraft --control PORT`; tested there 2026-12-21: edit, read back, save), then `run --connect 127.0.0.1:PORT` or `mcp --connect`; see
   `reference/live-app.md`. Do not open windows on the user's screen without being asked.
 - **Upgrading is one-way.** 0.23.0 rewrites a library (format v17) and 0.22.0 then refuses it; it leaves
   `catalog.snap.v14-16` beside it. Copy the user's library before the first 0.23.0 open, and say so.

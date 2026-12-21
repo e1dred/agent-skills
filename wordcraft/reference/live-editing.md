@@ -28,7 +28,7 @@ folder, `new_document` then started with that font, `defaults.reset` deleted the
   `ui.screenshot` with two document windows open failed on the headless test display (`the document changed while the
   capture was queued`); with one window it works.
 - `ui_inspect` returns a small summary (title, dirty, documents, windows, caret) by default; `full:true` gives everything.
-- Not done: the `auth.challenge` handshake (plain token sent over loopback), Flatpak key-file names (`control-key.<instance>`),
+- Not done: the `auth.challenge` handshake (plain token sent over loopback),
   `doc` on background documents.
 
 The notes below were written with the 0.11–0.19 CLI bridge; the tool names and arguments carry over to the live server.

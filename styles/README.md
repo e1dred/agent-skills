@@ -32,6 +32,8 @@ python3 -I build_wordcraft.py modern doc /abs/report.docx > job.json && wordcraf
 python3 -I build_onlyoffice.py modern doc /abs/report.docx > calls.json && python3 -I ../onlyoffice/tools/ooc.py new:docx calls.json
 ```
 
+With a WordCraft Flatpak (`tools/craft-cli`), write `job.json` into the same folder as the output: only the job file's folder is shared.
+
 `KIND` is `doc` (generic styled document), `report` (quarterly program review), `resume`, `cv`, `paper`, `manuscript`, `screenplay`, `stageplay`, `query` or `synopsis` (see below; the STYLE argument is ignored for the last five). Options, the same in both builders (`--name=value`):
 
 | Option | Applies to | What it does |

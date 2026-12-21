@@ -21,7 +21,7 @@ the ids and params here before relying on them (see `reference/newer-commands.md
 - **Render to look at it:** `designcraft-cli run --in F --scale 2 --all-pages DIR` (options bind to the export
   *after* them; `--page` is 0-based).
 - **Parameters:** `designcraft-cli describe ID` is the only reference; `commands` prints a JSON array.
-- **Live app:** `designcraft --control PORT` (on the Flatpak, `flatpak run ai.storyteller.designcraft --control PORT`; not tested on the Flatpak), then `designcraft-cli app --port PORT CMD '{json}'`,
+- **Live app:** `designcraft --control PORT` (on the Flatpak, `flatpak run ai.storyteller.designcraft --control PORT`; tested there 2026-12-21: edit, read back, save), then `designcraft-cli app --port PORT CMD '{json}'`,
   `--method ui.inspect|ui.screenshot|ui.render`, or `script FILE --connect PORT`. No auth, localhost only.
 - **MCP:** `designcraft-cli mcp` needs `--automation-read-root` and `--automation-write-root`. It drives the open window
   only if the user switched on *Preferences › AI Agents* and started the app without `--control` (`live-app.md`).

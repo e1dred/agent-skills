@@ -8,7 +8,15 @@
 """
 import json, os, shutil, subprocess
 
-CLI = os.environ.get("CADCRAFT_CLI") or shutil.which("cadcraft-cli") or os.path.expanduser("~/AppImages/cadcraft-cli")
+def _find_cli():
+    """CADCRAFT_CLI, else ~/AppImages/cadcraft-cli (the AppImage CLI), else cadcraft-cli on PATH (the Flatpak link)."""
+    p = os.environ.get("CADCRAFT_CLI")
+    if p: return p
+    old = os.path.expanduser("~/AppImages/cadcraft-cli")
+    return old if os.path.exists(old) else shutil.which("cadcraft-cli")
+
+
+CLI = _find_cli()
 
 
 class Sheet:
@@ -38,6 +46,8 @@ class Sheet:
         self.cmd("text", **p)
 
     def build(self, outdir, name, window=None, png_dpi=150):
+        if not CLI:
+            raise RuntimeError("cadcraft-cli not found: set CADCRAFT_CLI, keep the AppImage CLI in ~/AppImages, or put the cadcraft-cli link (tools/craft-cli) on PATH")
         os.makedirs(outdir, exist_ok=True)
         base = os.path.join(outdir, name)
         if window: self.cmd("zoom", mode="window", p1=list(window[:2]), p2=list(window[2:]))

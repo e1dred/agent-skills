@@ -77,7 +77,8 @@ def check(path):
     add("PASS" if cues else "WARN", "elements: %s" % ", ".join("%s %d" % (k[3:], len(v)) for k, v in sorted(by.items())))
     try:
         import json, os, shutil, subprocess
-        cli = os.environ.get("WORDCRAFT_CLI") or shutil.which("wordcraft-cli") or os.path.expanduser("~/AppImages/wordcraft-cli")
+        old = os.path.expanduser("~/AppImages/wordcraft-cli")   # AppImage CLI first, else the wordcraft-cli link on PATH (Flatpak)
+        cli = os.environ.get("WORDCRAFT_CLI") or (old if os.path.exists(old) else shutil.which("wordcraft-cli")) or old
         pages = int(json.loads(subprocess.run([cli, "info", path], capture_output=True, text=True, timeout=60).stdout)["pages"])
         add("PASS", "pages: %d including the title page" % pages)
     except Exception:

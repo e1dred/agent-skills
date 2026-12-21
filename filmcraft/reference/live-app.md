@@ -10,13 +10,15 @@ the app on a private headless display (the same mutter + Xwayland setup as in th
   without the token the listener stays closed). With no project it opens the built-in demo project.
 - CLI over the bridge: `FILMCRAFT_CONTROL_TOKEN=… filmcraft-cli --bridge 127.0.0.1:PORT exec <id> …` / `inspect project`.
   There are no `ui.*` command ids: the UI tools exist only in the MCP server.
-- MCP: `filmcraft-cli mcp --bridge 127.0.0.1:PORT` lists 18 tools: `command_run`, `command_batch`, `command_list`,
+- MCP: `filmcraft-cli mcp --bridge 127.0.0.1:PORT` lists 17 tools: `command_run`, `command_batch`, `command_list`,
   `doc_inspect`, `project_inspect`, `sequence_inspect`, `media_import`, `render_frame`, `render_preview`, and the live-only
   `ui_inspect`, `ui_elements`, `ui_click`, `ui_drag`, `ui_key`, `ui_type`, `ui_screenshot`, `ui_control`.
   From a shell: `python3 -I tools/fcmcp.py '[["ui_inspect",{}],["ui_screenshot",{}]]' --port PORT --img-dir DIR`.
 
 ## What the live app adds (verified)
 
+- `app: No such file or directory` from `ui_screenshot` or `render_frame`: the image passes through a temporary file, so the CLI and
+  the app must run in the same session (same user, same `XDG_RUNTIME_DIR`).
 - `ui_screenshot` returns the whole window (or one panel); `ui_elements` lists about 300 elements with ids such as
   `panel.tab.Project`, `timeline.clip.<id>`, `timeline.tab.*`, `project.search`.
 - `ui_click {id:"panel.tab.Project"}` switched the panel; clicking `timeline.clip.<id>` selects that clip (what

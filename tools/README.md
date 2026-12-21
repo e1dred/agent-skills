@@ -1,4 +1,8 @@
-# Craft CLI wrapper for the Flatpak apps
+# Tools for the Craft Flatpaks
+
+`craft-cli` runs their command-line tools; `hidden-display` runs their windows where the user does not see them.
+
+## craft-cli
 
 `tools/craft-cli` runs a Craft app's command-line tool inside its Flatpak (`ai.storyteller.<app>`). It is one small
 Python 3 script (standard library only). The name of the link it is run through picks the app: `wordcraft-cli`
@@ -41,6 +45,12 @@ A folder given as an argument, such as PdfCraft's `--root DIR`, is shared too.
 
 `CRAFT_CLI_DEBUG=1 wordcraft-cli run ...` prints the `flatpak run` command instead of running it.
 
+**Pipes.** A CLI that gets its paths over stdin (`<app>-cli mcp`) names no files on the command line. It reaches only the Flatpak's
+own folders (table below), so work there, or run `flatpak run` yourself with `--filesystem=<folder>`.
+
+**The skills' own scripts** look for a CLI in this order: their environment variable (`WORDCRAFT_CLI`, `CADCRAFT_CLI`, `PCCLI`, …),
+`~/AppImages/<app>-cli`, then `<app>-cli` on `PATH`, which is where the link goes.
+
 ## Without this repo's `tools/` folder
 
 A skill copied on its own has no `tools/` folder. Run the Flatpak directly and add one `--filesystem` for
@@ -80,11 +90,32 @@ cache to `~/.var/app/ai.storyteller.<app>/cache`. So a path written `$XDG_CONFIG
 is `~/.var/app/ai.storyteller.<app>/config/<app>/...` on the host. The home folder keeps its usual
 paths, but the app sees only the folders listed above plus those a run shares.
 
+## hidden-display: app windows the user never sees
+
+`tools/hidden-display` starts Flatpak apps on a private display, for tests and live control while someone is using the computer. It needs
+`mutter` (GNOME), `dbus-run-session`, `flatpak` and `systemd --user`. Copy it to `~/.local/bin`; run it without arguments for help.
+
+```sh
+hidden-display start
+hidden-display run ai.storyteller.wordcraft --control 47822
+hidden-display exec python3 -I <repo>/wordcraft/tools/wcmcp.py '[["type_text",{"text":"Hello"}],["screenshot",{}]]'
+hidden-display close wordcraft
+hidden-display stop
+```
+
+- Run CLIs and helper scripts through `hidden-display exec`. Outside it they do not see the app's keys and temporary files, and calls fail with
+  `no control token`, `unauthorized` or `No such file or directory`.
+- The apps get their own home, `~/.cache/hidden-display/home`. Put test files in its `Documents`, `Pictures`, … folders.
+- Never start a second display by hand with the real `XDG_RUNTIME_DIR`: that unmounted `/run/user/UID/doc` once, and no Flatpak
+  could start until `systemctl --user restart xdg-document-portal.service`. `hidden-display check` tests for it.
+- FilmCraft needs its token inside the Flatpak: `FLATPAK_ARGS=--env=FILMCRAFT_CONTROL_TOKEN=… hidden-display run ai.storyteller.filmcraft --control 9876`.
+
 ## Tested and not tested on the Flatpak
 
-Tested on the Flatpak on 2026-12-21 with this wrapper, 12 CLIs, 75 checks, all passed: create a document,
-convert or export, read back, paths with spaces, relative paths, JSON parameters holding paths, and Poppins
-text to PDF for wordcraft, designcraft and deckcraft. Every CLI answered `--version` through the Flatpak.
+**Headless, 2026-12-21,** 12 CLIs, 75 checks, all passed: create a document, convert or export, read back, paths with spaces,
+relative paths, JSON parameters holding paths, and Poppins text to PDF for wordcraft, designcraft and deckcraft.
 
-Not tested on the Flatpak: live windows and `--control`, MCP bridges, and the rest of the skills' notes (they
-were collected on AppImages). Do not assume a Flatpak behaves the same for those without a check.
+**Open window, 2026-12-21,** all 12 apps on `hidden-display`: start, connect, edit, read back, save. Screenshots worked in 11 of 12
+(PdfCraft's is unreliable there). MCP on the open window answered in 11 (PdfCraft has no such route).
+
+**Not re-run on the Flatpaks:** the rest of the skills' notes, which were collected on AppImages of the same versions.

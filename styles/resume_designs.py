@@ -2,6 +2,8 @@
 
     python3 -I resume_designs.py DESIGN /abs/out.docx [--a4] [--no-photo] [--local-fonts] [--overwrite] > job.json
     wordcraft-cli run --script job.json            # writes out.docx and out.pdf next to it
+                                                    # (job.json should sit in the same folder as out.docx on the Flatpak:
+                                                    #  the wrapper shares only the job file's folder, where resume-design-avatars/ lives)
 
     python3 -I resume_designs.py --list            # the designs
 
@@ -1156,8 +1158,12 @@ def main(argv):
     if os.path.exists(out) and "--overwrite" not in argv: sys.exit("refusing to overwrite %s (pass --overwrite)" % out)
     data = for_design(name)
     doc = Doc(local_fonts="--local-fonts" in argv, page=A4 if "--a4" in argv else LETTER, photo="--no-photo" not in argv)
-    assets = os.path.join(tempfile.gettempdir(), "resume-design-avatars"); os.makedirs(assets, exist_ok=True)   # silhouette PNGs are only needed while the job runs
+    # Beside the output, so a Flatpak run that shares the job's folder can read them; only needed while the job runs.
+    # Without a photo the job never reads them, so they go to the temp folder.
+    assets = os.path.join(tempfile.gettempdir() if "--no-photo" in argv else os.path.dirname(os.path.abspath(out)), "resume-design-avatars")
+    os.makedirs(assets, exist_ok=True)
     DESIGNS[name](doc, data, assets)
+    if not os.listdir(assets): os.rmdir(assets)          # a design without a photo leaves no folder behind
     if doc.fresh:                                        # the design ended with a table: its trailing empty paragraph must not inherit a heading's border
         doc.c("para.reset"); doc.c("para.style", style="Normal"); doc.c("format.resetChar")
     print(json.dumps(doc.script(out)))

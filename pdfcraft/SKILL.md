@@ -20,7 +20,7 @@ is an engine *tool*; the CLI, the MCP server and the app's control channel run t
 - **Headless tools:** `pdfcraft-cli run <tool> key=value … --root DIR [--out x.png]`, or a script:
   `pdfcraft-cli run --script steps.json --root DIR --report` (JSON lines `{"tool":"doc_open","args":{…}}`).
 - **Subcommands:** `info`, `text`, `render`, `edit`, `combine`, `extract`, `split`, `check`, `audit`, `batch`, `tools`.
-- **Live app:** `pdfcraft --control PORT --control-token-file FILE` (PORT 0 = a free port; on the Flatpak, `flatpak run ai.storyteller.pdfcraft --control PORT --control-token-file FILE`, not tested on the Flatpak) writes a random token to FILE and
+- **Live app:** `pdfcraft --control PORT --control-token-file FILE` (PORT 0 = a free port; on the Flatpak, `flatpak run ai.storyteller.pdfcraft --control PORT --control-token-file FILE`, tested there 2026-12-21: edit, read back, save) writes a random token to FILE and
   listens on 127.0.0.1 only; drive it with `pdfcraft-cli ui --control PORT --control-token-file FILE inspect|click|key|command|state|quit …`
   (the old `--control FILE` form of 0.18 is gone; `drag` is gone too). Keep the token file in a private folder (never /tmp).
   Verified live: methods, the 238 UI command ids (0.23.2), the no-active-document trap, dialogs that ignore the channel and the commands

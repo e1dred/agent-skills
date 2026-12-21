@@ -37,11 +37,11 @@ Unverified hints from the docs: CharProps has a `link` field (URL or `#bookmark`
 - **Live editing needs the control server:** start the app with `--control PORT` (or `WORDCRAFT_CONTROL_PORT`).
   Launching from the desktop menu does NOT enable it — add `--control PORT` to the launcher's `Exec=` line
   (app updates may reset the launcher) for the AppImage; with the Flatpak, start it from a shell with
-  `flatpak run ai.storyteller.wordcraft --control PORT` (not tested on the Flatpak).
+  `flatpak run ai.storyteller.wordcraft --control PORT` (tested there 2026-12-21: edit, read back, save, screenshot).
   Only one window can own the port; a second instance gets none.
 - **Key:** the app writes a key to `<settings>/control-key.<instance>` (e.g. `~/.config/wordcraft/control-key.local-PORT`
-  on Linux AppImage builds; inside the Flatpak its settings folder is `~/.var/app/ai.storyteller.wordcraft/config/wordcraft`,
-  and the key file name there was not checked on the Flatpak). Since 0.20.0 every connection must start with `{"method":"auth","params":{"token":KEY}}`;
+  on Linux AppImage builds; the Flatpak writes `~/.var/app/ai.storyteller.wordcraft/config/wordcraft/control-key.<Flatpak
+  instance id>`, not the port; this skill's tools find the newest one themselves). Since 0.20.0 every connection must start with `{"method":"auth","params":{"token":KEY}}`;
   anything else gets `authentication required` and the connection is closed (idle connections close after 30 s).
 - **The CLI's own bridge (since 0.20.2):** plain `wordcraft-cli mcp` is meant to reach the open window while "AI agents" is on in
   ArtCraft Launcher › Settings › AI agents. That route is **untested here** (no Launcher). `--connect HOST:PORT` is deprecated

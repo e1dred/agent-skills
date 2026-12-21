@@ -27,7 +27,7 @@ Rules for adding findings, fixing claims and logging: `reference/maintenance.md`
   `convert IN OUT` (`.deckcraft .pptx .pdf .txt/.md .png .jpg .gif`; PNG/JPG = first slide only),
   `run [--in FILE|--sample] --cmd 'id={json}'... --save OUT [--export OUT] [--print]`,
   `commands [FILTER]`, `describe COMMAND` (parameter docs — use this before guessing).
-- **Live app**: start with `--control PORT` (on the Flatpak, `flatpak run ai.storyteller.deckcraft --control PORT`; not tested on the Flatpak); then `deckcraft-cli app --port PORT COMMAND '{json}'` runs a command, and
+- **Live app**: start with `--control PORT` (on the Flatpak, `flatpak run ai.storyteller.deckcraft --control PORT`; tested there 2026-12-21: edit, read back, save); then `deckcraft-cli app --port PORT COMMAND '{json}'` runs a command, and
   `deckcraft-cli app --port PORT --method ui.inspect|ui.screenshot|document.inspect '{json}'` calls a control method.
   (Note: the CLI `--port` goes *before* the command.)
 - **MCP**: `deckcraft-cli mcp --connect PORT`. If the MCP server failed to connect at session start the app wasn't running

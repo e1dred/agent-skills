@@ -22,8 +22,9 @@ same 483 engine commands. If `soundcraft-cli --version` reports a newer build, d
   use absolute paths.
 - **Demo session** (`run --demo`): 9 tracks Kick, Snare, Hats, Bass, Pad, Keys (MIDI), Lead (MIDI), Verb (aux bus),
   Master 1; Kick has inserts EQ7 + Comp. Good for any test that needs material.
-- **Live app:** `soundcraft.appimage --control PORT [--no-audio]` (on the Flatpak, `flatpak run ai.storyteller.soundcraft --control PORT [--no-audio]`; not tested on the Flatpak), then `soundcraft-cli app --port PORT ID '{json}'`
+- **Live app:** `soundcraft.appimage --control PORT [--no-audio]` (on the Flatpak, `flatpak run ai.storyteller.soundcraft --control PORT [--no-audio]`; tested there 2026-12-21: edit, read back, save), then `soundcraft-cli app --port PORT ID '{json}'`
   (dotted ids = engine commands; `ui.*`, `session.inspect`, `app.quit` are methods). No token, loopback only.
+  MCP on the open app: `soundcraft-cli mcp --connect PORT` (17 tools).
   Details and the `ui.*` methods: `reference/live-app.md`.
 
 ## Traps (each cost a failed run)
