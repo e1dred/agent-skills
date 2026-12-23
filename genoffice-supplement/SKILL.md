@@ -9,13 +9,9 @@ description: Use when editing .docx or other Office files with GenOffice (Docs e
 
 **Scope rule (strict):** this skill holds only things GenOffice's own bundled skills do not provide. It never copies or restates
 a GenOffice-provided skill (its generated `genoffice` skill, the ~45 recommended app skills). Read those first; this adds
-what running the app showed. Tested on GenOffice 0.14.1121 (bundled skill 2.83.0, Linux AppImage), headless; the sweeps
-gave the same statuses and read-backs from 0.12.117 to 0.14.1121. The last re-run compared 0.14.835 with 0.14.1121 file by file:
-all 128 outputs matched apart from ids and times; 118 of 128 renders are pixel-identical (the other 10 are workbooks whose
-date column is narrower than its text: it used to clip the last digit and now draws it whole). The live-editor checks
-were last run on 0.12.117.
+what running the app showed. Tested on GenOffice 0.14.1121 (bundled skill 2.83.0, Linux AppImage), headless. The live-editor checks were last run on 0.12.117.
 
-When GenOffice's own skills start to say something written here, it is removed from this skill (checked 2026-12-17 against 2.83.0, which added the `slides images` photo flow, `sheet recalc`, outline `size`, `detail.fix`/`detail.advice`, and `altText`/`pictureIndex`/`placement` to the Docs and Sheets guides; 2.76.0 added whiteboard; 2.73.0 added `slides prompt`, the `style.json` deck style and 13 Slides ops; content GenOffice now covers was removed).
+When GenOffice's own skills start to cover something written here, remove it from this skill (last checked 2026-12-17 against 2.83.0).
 
 GenOffice has seven editors: Docs, Sheets, Slides, Whiteboard, Markdown, HTML and PDF. The Docs (.docx), Sheets (.xlsx) and Slides (.pptx ops and the page-spec build) are covered, plus Whiteboard traps and the conversions that reach the Markdown, HTML and PDF editors. The live editor (`open`, `selection`, writes to an open file) is covered too.
 

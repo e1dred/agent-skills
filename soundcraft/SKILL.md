@@ -7,7 +7,7 @@ description: Use when editing, mixing or bouncing multitrack audio or MIDI sessi
 
 Field notes from the first full round, last tested on **SoundCraft 0.21.0** (Linux AppImage, CLI `soundcraft-cli`).
 SoundCraft is an alpha, Pro Tools-style DAW in Rust. The CLI, the MCP server and the app's control channel run the
-same 483 engine commands. If `soundcraft-cli --version` reports a newer build, diff `commands --json` against
+same 485 engine commands. If `soundcraft-cli --version` reports a newer build, diff `commands --json` against
 `reference/command-catalogue.md` before relying on parameters here.
 
 ## Setup
@@ -71,9 +71,9 @@ For anything visual, `ui.screenshot {path}` in a live app and look at it.
 | `newer-commands.md` | what changed between versions |
 | `log.md` | dated learning log |
 
-## Known gaps (0.18.0)
+## Known gaps (found on 0.18.0; AAF updated for 0.21.0)
 
-No `.ptx`/AAF/OMF; no MP3/AAC export; MIDI export drops imported controllers; recording, audio hardware and
+No `.ptx`/OMF; AAF import exists (`file.preview_aaf`, `file.import_aaf`) but no real AAF file has been tested; no MP3/AAC export; MIDI export drops imported controllers; recording, audio hardware and
 third-party plugin UIs untested (no device or CLAP/VST3 plugins installed); 35 ids `ran` without an independent
 read-back (UI-only state such as track pin/freeze/timebase, clip stacking order, solo safe, input monitor).
 Repo `docs/gaps.md` has the current list.

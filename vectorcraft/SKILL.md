@@ -128,33 +128,7 @@ vectorcraft-cli convert in.svg out.pdf --artboard 0
   `flattener.preview` and `print.setup` (nested keys) accepted unknown keys silently and ignored
   them (rc 0). Do not take rc 0 as proof a parameter existed (shown on 0.25.3; recheck on a new version); a precondition error
   ("nothing selected", "give color…") can also come before the unknown-key check.
-- **0.26.0 parameter additions** (one line; see `newer-commands.md`): `trimInnerStrokeLobes` (+ return
-  `warning`) on pathfinder/expand/rasterize/flatten/type.createOutlines/effect.expandAppearance/
-  addon.cleanup/cutting; `richBlack` on `document.export`/`serialize`/`exportSelection`/
-  `exportForOffice`; `guideBox`/`guideLines` on object transforms; `pivot` `object.rotate`;
-  `basis`/`origin`/`clampPreview` `object.setBounds`; `keepAngles` `path.reshapeSegment` and
-  `object.blend.spine.reshapeSegment`; `fidelity` `path.knife`/`eraseRegion`; `reflow`
-  `path.curvatureEdit`; `openGroups` `select.anchorsMany`; `itemFallback` `effect.setParams`;
-  `proportional` `pattern.options`; `join` `addon.pathtools.trim`; `sizes` `addon.type.fontSheet`;
-  `displayed` `appearance.targetContents`; `starts` `object.blend.options`; `cutLayer`/`cutStroke`/
-  `spacing`/`bridges` `object.stepAndRepeat` (+ return `cutIds`); `screening`/`minDot`/`spread`/`seed`
-  `object.vectorHalftone`; `typePath` `paint.freeform.*`/`paint.setGradientGeom`; `colorMode`
-  `paint.freeform.setPoint`; `contour`/`stop` `paint.editGradient`; `layerComp`/`svgSizing`/
-  `textAs`/`textAsDefault` `document.open` and `file.place`; `editableEps` `document.exportEps`;
-  `metadataOnly` `links.info`; `ppd`/`postscript`/`dataFormat` `print.setup`; `format`/
-  `includeArtboardFill` `print.preview`; `dataFormat`/`spoolerCopies` `file.print`;
-  `toolAcceleration`/`toolCondition`/`toolDepth`/`registration` `cut.preview` (+ return
-  `registration`), `waitAtByte` `cut.export` return; `edgeLength` `shape.polygon`/`star`,
-  `diameter`/`radius`/`angle` `shape.circleThroughPoints`, `easeEnds` `shape.arc`; `matchedArt`
-  `artboard.move`; `recoverRoundedCorners` `object.setLiveShape`; `keepPosition` `text.setStyle`;
-  `paras`/`ruby` `text.editRange`; `flip` `text.createInPath`; `mojikumiBeforeRoman`/
-  `mojikumiAfterRoman` `text.setFormat`; `threshold` `type.retype`; `font`/`style` `type.insert`;
-  `names` `imageTrace.presets.import`; `key`? no; `allowAgentControl`/`connectAgents`
-  `prefs.agents`; `popup` `ui.panelView`/`ui.colorPanel`, `hideOptions` `ui.colorPanel`,
-  `recoverRoundedCorners` `ui.corners`; `requireSavePath` `command.batch`; `rememberCompression`/
-  `useRememberedOptions` `document.save`; `blackPointCompensationSkipped` in `edit.paste` reply;
-  `clipWorkLimited` `recolor.pickTheme` return; `layerComps`/`layerCompsError` `document.psdInfo`;
-  `waitAtByte` see above. (Full list: W/D/classes.tsv.)
+- **0.26.0 added parameter keys to many ids.** Read the id's `params` string (`vectorcraft-cli commands`) before passing options; see the 0.26.0 sections of `reference/newer-commands.md`.
 - **Commands act on the selection.** "nothing selected", "select a clip group", "select a text
   object", "no anchor points selected" are preconditions, not parameter errors — select the right
   object first (`select.set`, or pass `ids`).
@@ -207,12 +181,4 @@ vectorcraft-cli convert in.svg out.pdf --artboard 0
 
 ## Evidence status of this skill
 
-Tested on 2026-11-04 against `vectorcraft-cli` 0.21.0, headless, isolated `HOME`, no downloads:
-911 ids attempted, results in `results.jsonl` (one line per id). Verified (same field read
-before/after): 366; read-ok: 53; ran (accepted, not a readable field): 291; refused: 238, each with
-its exact error. Refusals cluster in features that need preconditions this harness did not build
-(clip groups, envelopes, Live Paint groups, datasets/variables, model-less presets) and in one
-headless-absent feature: Data Recovery (needs Preferences folders). See `reference/log.md` for the per-family picture.
-
-0.21.1 (2026-11-05): old-vs-new regression clean; the 7 new ids run and checked (6 verified,
-1 read-ok), glyph alternates checked by render.
+Coverage differs by id and version: `reference/command-catalogue.md` gives each id's status, and `reference/log.md` says what was tested when.

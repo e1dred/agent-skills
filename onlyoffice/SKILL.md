@@ -10,9 +10,7 @@ description: Use when editing documents, spreadsheets, slides, PDFs or forms in 
 **Start of a session:** run `../check-versions.sh` (read-only; app vs CLI versions, ONLYOFFICE flatpak updates; only present in a full clone of the repo, otherwise check `flatpak info org.onlyoffice.desktopeditors` and `flatpak remote-ls --updates` by hand). A CLI older than its app has caused real failures. In a full clone, `../coverage.sh` shows how much of the app this skill names.
 
 Field notes from real tasks, tested on **ONLYOFFICE Desktop Editors 10.0.0 (Flathub flatpak, Linux)** with the
-AI-tools server **onlyoffice-document-builder 2.0.0-native**. Re-check anything below on other versions.
-
-> Every section was tested on ONLYOFFICE Desktop Editors 10.0.0 (Flathub flatpak, commit 318889a1…) with `onlyoffice-document-builder 2.0.0-native`; `check-versions.sh` showed no update available through 2026-10-25, so nothing here was re-tested on a second version. Live-editing sections were tested 2026-10-24; the tool and macro sections 2026-10-25.
+AI-tools server **onlyoffice-document-builder 2.0.0-native** (commit 318889a1…; live editing tested 2026-10-24, tools and macros 2026-10-25). Re-check anything below on other versions.
 
 ## Keep this file growing
 

@@ -42,7 +42,7 @@ the ids and params here before relying on them (see `reference/newer-commands.md
   `reference/cli.md`.
 - **GREP `find.find`/`find.change` are case-sensitive by default in 0.23.0** (`caseSensitive:false` or `(?i)` to
   ignore case; non-GREP find is still case-insensitive); document scope also searches footnotes.
-- **`frame.create {"text":…}` without `"content":"text"`** silently makes an empty graphic frame, no error (both versions).
+- **`frame.create {"text":…}` without `"content":"text"`** silently makes an empty graphic frame, no error.
 - **`file.save` refuses `onDiskChanged`** when the file changed on disk (Save As to another path keeps the edits);
   0.23.0 saving also sets the document title to the file name (`file.exportPdf {title}` still sets the PDF title).
 - **Print colors must be CMYK.** `swatch.create {color:"#rrggbb"}` is RGB and makes PDF/X-4 fail
