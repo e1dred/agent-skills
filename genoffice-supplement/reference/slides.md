@@ -44,3 +44,9 @@ Traps found:
 - `setFill` `fill:{scheme:"accent1",lumMod:80000,lumOff:20000}` writes a theme fill; 0.14.559 refused it. `lumMod` and
   `lumOff` are **0 to 100000**: `lumMod:80` is accepted and writes 0.08%.
 - Slots: `bg1 tx1 bg2 tx2 accent1`…`accent6`.
+
+## 0.15.259 (Linux Flatpak, tested headless 2026-12-23, from 0.14.1121)
+
+- The full old-vs-new re-check on the Flatpak CLI: Docs, Sheets and Slides sweeps unchanged (same statuses, same XML checks, 128 outputs equal after timestamps/random ids, 169 rendered pages pixel-identical); `guide` outputs and the accepted op lists byte-identical; no new op. New read flags only: `slides read --comments` (comments with authorId/idx for `deleteComment`, plus `commentCount` per page) and `sheet read --notes` (notes set with `set_note` read back; threaded comments were not tested). Both are in `genoffice help`/MCP (`slides_read` comments, `sheet_read` notes).
+- **`detail.fonts` on the Flatpak build:** `capabilities --json` returned `fonts: {}` (empty) on 0.15.259 Flatpak on this machine, where 0.14.1121 AppImage listed the 16 families above. Read it from the output before relying on font names; the empty list may be a packaging difference, not a version change.
+- Not reachable from CLI/MCP in 0.15.259: voice control; CSS themes for Markdown; one-undo batches in Sheets (headless `sheet apply` has no undo). Mixed-orientation PDF was already reachable (two sections with different orientation, `convert --to pdf`, `pdf read` shows both page sizes).

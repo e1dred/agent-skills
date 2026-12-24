@@ -76,6 +76,10 @@ else: st = "AppImage DIFFERS from the feed's latest (size %d vs %d): update, or 
 note = "" if cli in ("?", ver) else "; CLI is %s, feed %s (re-extract the AppImage)" % (cli, ver)
 print("%-12s feed %-8s cli %-8s %s%s" % ("genoffice", ver, cli, st, note))
 PYEOF
+elif command -v flatpak >/dev/null 2>&1 && flatpak info ai.genoffice.GenOffice >/dev/null 2>&1; then
+    av=$(flatpak info ai.genoffice.GenOffice | sed -n 's/^ *Version: *//p')
+    latest=$(command -v gh >/dev/null 2>&1 && gh release view -R genspark-ai/genoffice --json tagName -q .tagName 2>/dev/null | sed 's/^v//')
+    printf '%-12s Flatpak %-8s latest release %s\n' genoffice "$av" "${latest:-unknown (needs gh and network)}"
 fi
 # Newest release per app (no app is launched): compare each AppImage's SHA-256 with the digest GitHub lists for the latest
 # release's linux-x86_64 AppImage. Catches apps that --version cannot be run on (lightcraft, effectcraft) and CLIs that skipped a release.

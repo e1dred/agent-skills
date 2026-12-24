@@ -9,9 +9,11 @@ description: Use when editing .docx or other Office files with GenOffice (Docs e
 
 **Scope rule (strict):** this skill holds only things GenOffice's own bundled skills do not provide. It never copies or restates
 a GenOffice-provided skill (its generated `genoffice` skill, the ~45 recommended app skills). Read those first; this adds
-what running the app showed. Tested on GenOffice 0.14.1121 (bundled skill 2.83.0, Linux AppImage), headless. The live-editor checks were last run on 0.12.117.
+what running the app showed. Tested on GenOffice 0.15.259 (bundled skill 2.83.1, Linux Flatpak), headless; the op sweeps were re-run on 0.15.259 with the same results as on 0.14.1121. The live-editor checks were last run on 0.12.117.
 
-When GenOffice's own skills start to cover something written here, remove it from this skill (last checked 2026-12-17 against 2.83.0).
+**Flatpak setup (0.15.259):** call the `genoffice` wrapper (`tools/craft-cli` in the repo, linked as `~/.local/bin/genoffice`; see `tools/README.md`). It adds `--filesystem` only for folders of paths named on the command line, plus `~/Documents`, `~/Downloads` and `~/.genoffice` (from the app's permissions); hidden home folders are shared only as the single named file. Paths inside `--ops` JSON or HTML/Markdown links are not shared: `insert_image` then fails with `image not found or not downloadable: <path>`, and Markdown/HTML images are dropped silently. Output to an unshared path returns `status: ok` with exit 0 but writes nothing — always check the file exists. `capabilities` reports `fonts: {}`, yet `render` uses fonts from `~/.local/share/fonts` (mounted at `/run/host/user-fonts`). The `genoffice mcp` stdio server started through the wrapper reaches only Documents and Downloads; a path argument to `mcp` is rejected, so use CLI calls with absolute paths for other folders. To add folders for every run: `flatpak override --user ai.genoffice.GenOffice --filesystem=<folder>`, then restart the app and the MCP server.
+
+When GenOffice's own skills start to cover something written here, remove it from this skill (last checked 2026-12-23 against 2.83.1: reformatted only, nothing new covered).
 
 GenOffice has seven editors: Docs, Sheets, Slides, Whiteboard, Markdown, HTML and PDF. The Docs (.docx), Sheets (.xlsx) and Slides (.pptx ops and the page-spec build) are covered, plus Whiteboard traps and the conversions that reach the Markdown, HTML and PDF editors. The live editor (`open`, `selection`, writes to an open file) is covered too.
 
@@ -45,7 +47,7 @@ Read the file that matches the task; each lists the sections it holds. Use `grep
 - `setFont` clears colour with `color:null`, but `bold:null` is refused ("bold must be a boolean"): send `false`.
 
 ## Not yet tested
-The live editor on 0.14.1121 (`reference/live-editor.md` was last run on 0.12.117), and the app-window page count (`reference/document-styles.md`). Tested since: `setFont` null, `insertField` IF (computes) and PAGEREF (cached "1", stays dirty), `--dry-run`, `--best-effort` (status partial), `setImageProperties` on a floating picture (width scales it; `align`
+The live editor on 0.15.259 (`reference/live-editor.md` was last run on 0.12.117), and the app-window page count (`reference/document-styles.md`). Tested since: `setFont` null, `insertField` IF (computes) and PAGEREF (cached "1", stays dirty), `--dry-run`, `--best-effort` (status partial), `setImageProperties` on a floating picture (width scales it; `align`
 is ignored), `insert_content` formula (renders).
 
 ## Updating this skill
