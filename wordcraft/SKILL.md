@@ -9,8 +9,11 @@ description: Use when writing, formatting or converting Word documents (.docx), 
 
 **Start of a session:** run `../check-versions.sh` (read-only; app vs CLI versions, ONLYOFFICE flatpak updates; only present in a full clone of the repo, otherwise compare `wordcraft-cli --version` with the app's version in its About box or on its releases page by hand; `--version` on an AppImage can open the app). A CLI older than its app has caused real failures. In a full clone, `../coverage.sh` shows how much of the app this skill names.
 
-Field notes from real tasks, last tested on **WordCraft 0.21.0** (Linux AppImage). If `wordcraft-cli --version`
+Field notes from real tasks, last tested on **WordCraft 0.22.0** (Linux Flatpak, `ai.storyteller.wordcraft`). If `wordcraft-cli --version`
 reports something newer, treat anything in this skill as "probably still true" and re-check it before relying on it.
+
+> Not re-checked: on 0.22.0 the changed and new commands, the CLI, the style and résumé builders and the live routes were run on the Flatpak;
+> the older command-by-command notes in `reference/` come from earlier versions on the AppImage.
 
 ## Updating this skill
 Rules for adding findings, fixing claims and logging: `reference/maintenance.md`.
@@ -33,7 +36,7 @@ Unverified hints from the docs: CharProps has a `link` field (URL or `#bookmark`
 
 - **CLI from the AppImage:** `wordcraft.appimage --appimage-extract` → copy `squashfs-root/usr/bin/wordcraft-cli`
   somewhere stable (it is self-contained). Check with `wordcraft-cli --version`.
-- **Flatpak:** link the repo wrapper once as `wordcraft-cli`: `mkdir -p ~/.local/bin && ln -s <repo>/tools/craft-cli ~/.local/bin/wordcraft-cli`. Each run shares only the folders of files named on its command line, for that run; paths written only inside a script or JSON file are not shared. A skill copied alone has no repo `tools/` folder: use `flatpak run --command=wordcraft-cli --filesystem=<folder> ai.storyteller.wordcraft …` instead, one `--filesystem` per folder it needs. Details: `<repo>/tools/README.md`.
+- **Flatpak:** link the repo wrapper once as `wordcraft-cli`: `mkdir -p ~/.local/bin && ln -s <repo>/tools/craft-cli ~/.local/bin/wordcraft-cli`. Each run shares only the folders of files named on its command line, for that run; paths written only inside a script or JSON file are not shared. The Flatpak's own permissions already reach `~/Documents` and `~/Pictures`, and also allow `talk org.freedesktop.Flatpak`, so do not treat it as a tight sandbox. A skill copied alone has no repo `tools/` folder: use `flatpak run --command=wordcraft-cli --filesystem=<folder> ai.storyteller.wordcraft …` instead, one `--filesystem` per folder it needs. Details: `<repo>/tools/README.md`.
 - **Live editing needs the control server:** start the app with `--control PORT` (or `WORDCRAFT_CONTROL_PORT`).
   Launching from the desktop menu does NOT enable it — add `--control PORT` to the launcher's `Exec=` line
   (app updates may reset the launcher) for the AppImage; with the Flatpak, start it from a shell with
@@ -43,9 +46,13 @@ Unverified hints from the docs: CharProps has a `link` field (URL or `#bookmark`
   on Linux AppImage builds; the Flatpak writes `~/.var/app/ai.storyteller.wordcraft/config/wordcraft/control-key.<Flatpak
   instance id>`, not the port; this skill's tools find the newest one themselves). Since 0.20.0 every connection must start with `{"method":"auth","params":{"token":KEY}}`;
   anything else gets `authentication required` and the connection is closed (idle connections close after 30 s).
-- **The CLI's own bridge (since 0.20.2):** plain `wordcraft-cli mcp` is meant to reach the open window while "AI agents" is on in
-  ArtCraft Launcher › Settings › AI agents. That route is **untested here** (no Launcher). `--connect HOST:PORT` is deprecated
-  and ignored; without the switch it is a headless session. This skill's own server works against 0.21.0.
+- **The CLI's own bridge (0.22.0, no Launcher needed):** the user turns on File › Options › Agents › **Let AI agents use this
+  window** (with Allow Agent Control). `wordcraft-cli mcp` then drives that window when **both** roots are its agent folder
+  (default `~/Documents/ArtCraft/Agents/WordCraft`); it reads and writes files only there. Other roots give a headless session.
+  Flatpak: `claude mcp add wordcraft -- flatpak run --command=wordcraft-cli ai.storyteller.wordcraft mcp --automation-read-root
+  "$HOME/Documents/ArtCraft/Agents/WordCraft" --automation-write-root "$HOME/Documents/ArtCraft/Agents/WordCraft"`.
+  A window started with `--control` does not serve this link. `--connect HOST:PORT` is deprecated and ignored. Leave that consent
+  switch to the user: never click it from an agent. This skill's own server (next) also works, and is not limited to one folder.
 - **MCP, live:** `claude mcp add wordcraft -e WORDCRAFT_PORT=PORT -- python3 -I <skill>/tools/wordcraft_live_mcp.py`
   (Python standard library only; speaks the control protocol, re-reads the key on every connection, does not resend an
   edit whose reply was lost). The CLI's server has the same tools plus `agent_folders`
@@ -69,8 +76,8 @@ Read the file that matches the task; each lists the sections it holds. Use `grep
 | `sections-headers-tables.md` | Headers and footers per section, section breaks and orientation, designed table layouts, tables in depth, outline view, pictures and shapes | Headers and footers per section; Tables in depth, outline view, building blocks, pictures and shapes; Sections; Table layouts for designed pages |
 | `formatting-and-editing.md` | Paragraph, character and style formatting, lists, TOC and index, tracked changes, accessibility checker, ink, content controls | Accessibility checker; Paragraph formatting, lists and editing commands; Next-tier workflows; Styles management, index and TOC, equations, tracked changes in depth; Character effects, paragraph helpers, find, content controls, files and labels; Ink |
 | `document-formats.md` | Ready-made document styles and formats built with the builders in ../styles: eight styles, manuscript, screenplay, stage play, policy manual, whole novel | Document styles; Manuscript format for publishers; Screenplay format; Policy manual with a TOC, callouts, matrix and tracked-change log; A whole public-domain novel as a manuscript; A verse play from an ebook HTML |
-| `command-reference.md` | Property names and the verified command list, plus the sweep of every remaining command id; look up exact parameters here | 0.21.0 changes; 0.20.2 changes; Newer commands; Property names; Commands; Sweep of every remaining command id on a blank document; Verified in detail, WordCraft phase 2; Verified in detail, WordCraft phase 2, second pass; Verified in detail, WordCraft phase 2, third pass; Verified in detail, WordCraft table of authorities update; Verified in detail, WordCraft phase 2, fourth pass; Checked, no effect in this version; Verified in detail, WordCraft printing; Verified in detail, WordCraft windows and fonts; Verified in detail, the last four WordCraft ids |
-| `command-catalogue.md` | The status of every id in one place (685 ids as of 0.21.0, by family): verified, verified with a limit, documented, skipped or broken, and where the skill records it | — |
+| `command-reference.md` | Property names and the verified command list, plus the sweep of every remaining command id; look up exact parameters here | 0.22.0 changes; 0.21.0 changes; 0.20.2 changes; Newer commands; Property names; Commands; Sweep of every remaining command id on a blank document; Verified in detail, WordCraft phase 2; Verified in detail, WordCraft phase 2, second pass; Verified in detail, WordCraft phase 2, third pass; Verified in detail, WordCraft table of authorities update; Verified in detail, WordCraft phase 2, fourth pass; Checked, no effect in this version; Verified in detail, WordCraft printing; Verified in detail, WordCraft windows and fonts; Verified in detail, the last four WordCraft ids |
+| `command-catalogue.md` | The status of every id in one place (686 ids as of 0.22.0, by family): verified, verified with a limit, documented, skipped or broken, and where the skill records it | — |
 | `log.md` | Dated log of what was tested when | Log |
 
 ## Choosing live vs headless
@@ -91,11 +98,11 @@ wordcraft-cli run --template blank --script s.json            # {"template","com
 wordcraft-cli run --file in.docx --cmd 'id={json}' ... --save out.docx [--print]   # --print shows each result
 wordcraft-cli inspect f.docx      # JSON: blocks (style, text, props, runs), sections, properties
 wordcraft-cli info f.docx         # pages, words, paragraphs, properties
-wordcraft-cli text f.docx
+wordcraft-cli text f.docx [--include-stories]   # 0.22.0+: keeps footnote/endnote marks and text; --include-stories adds headers, footers, comments with [header 2]-style labels
 wordcraft-cli render f.docx out.png --page N --scale S
 wordcraft-cli convert in.docx out.pdf
-wordcraft-cli commands [--json]   # 685 commands (0.21.0); --json gives each command's params string
-wordcraft-cli validate f.docx [--json]   # 0.20.0+: structural check; exit 0 pass, 1 fail, 2 incomplete, 3 usage/IO
+wordcraft-cli commands [--json]   # 686 commands (0.22.0); --json gives each command's params string
+wordcraft-cli validate f.docx [--json]   # structural check; exit 0 pass, 1 fail/incomplete/unreadable, 2 usage error (0.22.0)
 ```
 Script commands are `{"command": id, "params": {...}}` or a bare id string. Relative paths in the script's
 `save` list resolve against the script's folder, but paths inside command params resolve against the working
@@ -107,13 +114,16 @@ folder (per docs/mcp.md) — use absolute paths. A failing script command stops 
   `props` (``bad parameters: unknown field `spaceAftr` in `props` ``; the run stops, nothing is saved), and `styles.modify`
   refuses them inside `chr`/`para`. Still ignored without an error: keys beside `props` or on other commands, keys nested
   deeper (`props.onPage.x`, a tab item, a border edge), and `format.setDefault`/`para.setDefault` props. Confirm with `inspect`.
+  Since 0.22.0 `edit.find` and `edit.replaceAll` refuse an unknown parameter and a wrong type (``unknown parameter `bogus` ``,
+  `` `matchCase` must be a boolean``, `` `with` must be a string``) and the run stops, nothing saved; 0.21.0 ignored them.
 - **Set As Default (0.21.0) changes the user's other documents.** `format/para/layout/styles.setDefault` and `design.setDefault`
   default to `scope:"new"`, which in the live app writes `Normal.dotx` into WordCraft's settings folder: every new document
   starts from it. Never run it on the user's app unless asked; pass `"scope":"document"` otherwise. `defaults.reset` deletes
   the Normal template (no undo). Headless refuses `new` (`this session has no Normal template …`) and never reads one, so
   scripted builds are not affected by the user's Normal template.
 - **The default font is Inter since 0.21.0 (was Aptos).** Set the font explicitly when a document must look as before.
-- **An unknown `--template` name is not an error:** it writes a blank document and exits 0.
+  A DOCX that names no font anywhere (no `rFonts`, no theme fonts) opens in Times New Roman since 0.22.0 (0.21.0 showed Inter).
+- **An unknown `--template` name is an error (0.22.0):** `run --template nosuch` exits 2 (``error: invalid value 'nosuch' for '--template <T>': unknown template `nosuch` (blank, sample, letter, resume or report)``) and writes nothing; a script's `"template"` is checked before running (exit 2). 0.21.0 wrote a blank document and exited 0.
 - **`styles.create` also applies the new style to the current paragraph.** Reset with `para.style` afterwards.
 - **`format.bold {"value":false}` is direct formatting and overrides a style's bold.** For a bold label inside a
   line: `format.bold true` → insert → `format.resetChar` → insert the rest. Never set bold false "to be safe".
@@ -121,9 +131,10 @@ folder (per docs/mcp.md) — use absolute paths. A failing script command stops 
   (verified with `inspect`). Set `numbering num 0` on the first paragraph after a list.
 - **`insert.header` / `insert.footer` leave the caret in that header/footer** — without `insert.closeHeader`
   the rest of the script's text ends up in the footer, and `inspect` shows an empty body.
-- **`references.footnote` leaves the caret in the footnote**, same as headers. And `insert.closeHeader` always
-  puts the caret at the START of the body, so after a header/footer added mid-script, move with `caret.docEnd`.
-- A table inserted inside a column layout keeps full-page-width columns and runs past the column; set widths.
+- **`references.footnote` leaves the caret in the footnote**, same as headers. `insert.closeHeader` puts the caret
+  at the END of the body; after a header/footer added mid-script, place the caret yourself if the next text belongs elsewhere.
+- A table inserted inside a column layout takes the caret's column width since 0.22.0 (before, it took the full text width and
+  ran past the column). Set widths if you want it wider or narrower.
 - **`edit.replaceAll` ignores case by default and does not keep it:** "colour"→"color" also turned "Colour" into
   "color". Use `"matchCase":true` and one call per capitalisation.
 - With tracked changes on, `inspect` shows deleted text too ("graygrey"): runs carry `ins`/`del` ids. CLI `text` prints
@@ -152,6 +163,9 @@ folder (per docs/mcp.md) — use absolute paths. A failing script command stops 
 - **`para.lineSpacing` takes `{"value":N}` (multiple), `{"atLeast":pt}` or `{"exactly":pt}`.** `{"rule":"exact","value":12}`
   is accepted without error and sets 12× line spacing (`rule` is ignored).
 - Right tab must sit at the text width: page width − left − right margin (612 − 2×43.2 = 525.6 → use 525).
+- **Flatpak and fonts:** a font installed only in `~/.fonts` was not visible to the Flatpak (Times New Roman, Georgia, Courier New,
+  Trebuchet MS, Century Gothic on the test machine); fonts in `~/.local/share/fonts` were. `font.missing` lists what gets substituted.
+  The builders in `../styles` pick fonts from the host's `fc-list`, so check `font.missing` on their output.
 
 ## Verify before reporting
 

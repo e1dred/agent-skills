@@ -28,6 +28,9 @@ insert "18 "`; character level gave `jum→lea`, `6.5→8`. Two résumé version
 records incl. 52 `format` records): filter `kind` to `insert|delete` for the text story. CLI form:
 `wordcraft-cli run --file old.docx --cmd 'review.compare={"path":"/abs/new.docx","level":"word","showIn":"new"}' --cmd 'review.changes={}' --save cmp.docx --print`
 (commands are `id={json}`; there is no `--params` option). `review.combine` takes the same parameters.
+- Since 0.22.0 `level` defaults to character for a paragraph mostly made of CJK characters (a one-character CJK edit gives `delete "园" / insert "司"`, not the whole paragraph; `"level":"word"` forces word level).
+  `fields` is always compared (`notHonoured` no longer lists `"fields"`). `review.compare` accepts pre-existing tracked deletions in either input before diffing
+  (0.21.0 also reported the old deletion as a change); `review.combine` reports it as before.
 
 ## Templates (verified headless)
 

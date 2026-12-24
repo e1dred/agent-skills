@@ -24,6 +24,11 @@ mailings.finish {"path":"/abs/merged.docx","from":1,"to":2}   # one page per rec
   you cannot embed a field inside a rule's text; put the field next to the rule instead.
 - `\n` inside `text.insert` is a soft line break, so each merged letter was ONE paragraph with line breaks
   (`info` said 3 paragraphs for 3 letters); use `text.newParagraph` between paragraphs if separate paragraphs matter.
+- Since 0.22.0 `mailings.rules` refuses an unknown rule (`` `rule` must be IF, SKIPIF, NEXTIF, NEXT or MERGEREC ``; 0.21.0 accepted it silently),
+  `mailings.finish` refuses `from:0` (`` `from` must be a positive record number ``; 0.21.0 merged every record), and `mailings.checkErrors`
+  lists the recipient columns conditional rules use that the list lacks (`{"ok":false,"records":2,"unknownFields":["NoSuch"]}`; 0.21.0 `ok:true`).
+- `mailings.finish` on an encrypted document keeps its password in the merged `.docx` (0.21.0 wrote a plain file) and refuses a format that
+  cannot keep it (`.pdf`: `… can't keep the document's password: only Word documents (.docx, .docm, .dotx, .dotm) and OpenDocument text files (.odt, .ott) can be saved with one …`).
 - Only letters were merged; envelopes (`mailings.envelopes`) and labels (`mailings.labels {"product":"letter-3x10",
   "fromRecipients":true}`) exist but were not run. Live mode with the app open was not tried for mailings.
 

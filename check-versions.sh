@@ -43,6 +43,7 @@ for app in $fp_apps; do
         cv=$(timeout 25 flatpak run --command="$app-cli" "$id" --version 2>/dev/null | first | num)
         if [ -z "$cv" ]; then st="CLI did not answer"; elif [ "$av" = "$cv" ]; then st=ok; else st="CLI differs from the app"; fi
         up=$(printf '%s\n' "$updates" | awk -v id="$id" '$1 == id {print ($2 == "" ? "new build" : $2)}' | first)
+        [ "$up" != "$av" ] || up=   # an OCI remote lists every installed app here, updated or not
         printf '%-12s app %-8s cli %-8s %s (Flatpak)%s\n' "$app" "${av:-?}" "${cv:-?}" "$st" "${up:+; UPDATE AVAILABLE: $up}$fp_note"
     elif [ ! -e "$dir/$app.appimage" ]; then
         missing="$missing $app"

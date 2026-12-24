@@ -7,9 +7,10 @@ Part of the wordcraft skill. The short front page is `../SKILL.md`; the sections
 WordCraft 0.20.0 changed the control channel: a connection must open with `{"method":"auth","params":{"token":KEY}}`
 (reply `{"authenticated":true}`), later requests carry no key, and the app closes a connection that is idle for 30 s or
 sends anything else first (`authentication required`). The 0.20.0 CLI refused `mcp --connect`; a 0.19.1 CLI still connects
-but sends the key inside each request, so every call fails with `authentication required`. 0.20.2 adds the upstream route
-(plain `wordcraft-cli mcp`, switched on in the ArtCraft Launcher; not testable here). This server still works on 0.21.0
-(checked 2026-12-09: 18 tools, read-backs, errors; `screenshot` can fail with two documents open).
+but sends the key inside each request, so every call fails with `authentication required`. Since 0.22.0 `wordcraft-cli mcp` can also reach the open window without the Launcher (see **Setup** in `../SKILL.md`): it serves the
+same tools plus `agent_folders`, confined to the agent folder, and a freshly started app has no document until `new_document`. The window
+publishes `agent-connection.json` and `agent-control.token` in its settings folder while the switch is on. This server still works on
+0.22.0 (Flatpak: 18 tools, read-backs, errors; `screenshot` fails with two documents open: `the document changed while the capture was queued`).
 Set As Default live: `format.setDefault {"props":{…},"scope":"new"}` wrote `Normal.dotx` into the (isolated) settings
 folder, `new_document` then started with that font, `defaults.reset` deleted the file; open documents did not change.
 
@@ -20,7 +21,7 @@ folder, `new_document` then started with that font, `defaults.reset` deleted the
   the 30 s idle close, a restart of the app (new key re-read), clear errors with the app stopped (`WordCraft is not running
   with --control PORT: start WordCraft with --control PORT, then retry`), a missing or corrupt key file, a wrong port.
   An edit whose reply is lost is not sent again: the tool answers `outcome unknown … inspect the document before retrying`.
-- `engine.commands` live lists 690 ids (0.21.0): the 685 of the CLI plus `ui.print`, `ui.printCancel`, `ui.printPage`,
+- `engine.commands` live lists 691 ids (0.22.0): the 686 of the CLI plus `ui.print`, `ui.printCancel`, `ui.printPage`,
   `ui.printSettings`, `ui.printSubmit`. `ui.inspect` is a method, not a command (`execute ui.inspect` → `unknown command`).
 - `file.close` live: `{"save":true}` saves, then closes; `{"force":true}` discards; neither on a dirty document →
   `unsaved changes: pass save or force (…)`, and the document stays open.

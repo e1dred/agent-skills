@@ -78,7 +78,7 @@ install:
 | photocraft | Documents, Pictures, `~/.cups` (read only) |
 | soundcraft | Music, `~/.vst3` (read only), `~/.clap` (read only), shared craft fonts (read only) |
 | vectorcraft | Pictures, `~/.fonts` (read only), `~/.cups` (read only) |
-| wordcraft | Documents, Pictures, `~/.cups` (read only) |
+| wordcraft | Documents, Pictures, `~/.cups` (read only), ArtCraft versions (read only); also `talk org.freedesktop.Flatpak` (checked 2026-12-23) |
 
 "Shared craft fonts" is `~/.local/share/craft-fonts` (`xdg-data/craft-fonts:ro`).
 

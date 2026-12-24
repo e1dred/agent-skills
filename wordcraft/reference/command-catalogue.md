@@ -1,6 +1,6 @@
-# WordCraft command catalogue (0.21.0)
+# WordCraft command catalogue (0.22.0)
 
-Built 2026-11-06 from the skill's own text (SKILL.md, reference/ and tools/); no command was run and nothing was re-tested. The body lists the `wordcraft-cli` 0.16.0 ids (656), with evidence from 0.11.0-0.15.2; the "New in" sections add the later ids up to 0.21.0 (685 in all).
+Built 2026-11-06 from the skill's own text (SKILL.md, reference/ and tools/); no command was run and nothing was re-tested. The body lists the `wordcraft-cli` 0.16.0 ids (656), with evidence from 0.11.0-0.15.2; the "New in" sections add the later ids up to 0.22.0 (686 in all).
 Status: **V** verified - the hit is under a heading naming verification or records an observed result (arrow, before/after, read-back, checked file, confirmed); **d** documented - named with parameters or usage, no recorded evidence; **n** named only - a bare list or command index; **s** skipped on purpose - the skill says skipped/not run/not tested/not exercised; **x** known no-op, broken or refused - the line says so; **V+** verified, but another line records a limit (refused or skipped in some state or version); the note quotes both. When a command has verified evidence anywhere, it counts as verified: a refusal or skip recorded elsewhere usually names a precondition or an older round.
 Counts (the 656 ids of the 2026-11-06 build; the "New in" sections at the end add 29 later ids, not counted here): V 601, V+ 39, d 2, n 0, s 13, x 1.
 
@@ -893,3 +893,9 @@ Counts (the 656 ids of the 2026-11-06 build; the "New in" sections at the end ad
 | `layout.setDefault` | V+ | reference/command-reference.md#0.21.0 changes: headless only; `new` live not run |
 | `styles.setDefault` | V+ | reference/command-reference.md#0.21.0 changes: headless only; `new` live not run |
 | `defaults.reset` | V | reference/command-reference.md#0.21.0 changes: live deletes Normal.dotx, headless refused |
+
+## New in 0.22.0 (1, tested 2026-12-23)
+
+| id | status | note |
+|---|---|---|
+| `object.saveEmbedded` | V | reference/command-reference.md#0.22.0 changes: `{"path":ABS}` with the caret in the embedded object's paragraph → `{"bytes":1588,"name":"oleObject1.xlsx","part":"word/embeddings/oleObject1.xlsx","path":ABS,"saved":true}`, bytes identical to the embedded file (sha256); no `path` headless → `{"name":"oleObject1.xlsx","saved":false}`; refused: no object (`select an embedded object first`), picture-only or linked object (`this picture holds no embedded file`), OLE `.bin` storage (`this object is stored in an older format whose file can't be saved yet`), an open document's file by any name (`that is an open document's file; choose another name`) |

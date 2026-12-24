@@ -13,7 +13,7 @@ Unofficial: not affiliated with any of the app projects.
 
 | Skill | App | Last tested on | Commands documented (measured) | Everyday tasks covered (checklist) |
 |---|---|---|---|---|
-| [`wordcraft/`](wordcraft/) | [WordCraft](https://github.com/storytold/wordcraft) word processor: live and headless editing, tables, lists, headers/footers per section, mail merge, citations, templates, comparison, accessibility | 0.21.0, Linux AppImage | 685 of 685 | 25 of 25 (100%) |
+| [`wordcraft/`](wordcraft/) | [WordCraft](https://github.com/storytold/wordcraft) word processor: live and headless editing, tables, lists, headers/footers per section, mail merge, citations, templates, comparison, accessibility | 0.22.0, Linux Flatpak | 686 of 686 | 25 of 25 (100%) |
 | [`gridcraft/`](gridcraft/) | [GridCraft](https://github.com/storytold/gridcraft) spreadsheet: headless CLI, live control channel, formulas, pivots, formatting, charts, .xlsx build/check/export | 0.20.0, Linux AppImage | 391 of 391 | 26 of 26 (100%) |
 | [`deckcraft/`](deckcraft/) | [DeckCraft](https://github.com/storytold/deckcraft) presentations: headless CLI, live control channel, SmartArt, animations, layouts, .deckcraft/.pptx/PDF export | 0.20.0, Linux AppImage | 331 of 331 | 30 of 30 (100%) |
 | [`photocraft/`](photocraft/) | [PhotoCraft](https://github.com/storytold/photocraft) image editor: headless CLI, live bridge, adjustments, retouching, layers, masks, selections, batch | 0.24.6, Linux AppImage | 1040 of 1040 | 34 of 34 (100%) |
@@ -25,7 +25,7 @@ Unofficial: not affiliated with any of the app projects.
 | [`designcraft/`](designcraft/) | [DesignCraft](https://github.com/storytold/designcraft) page layout (InDesign-like): headless CLI and scripts, live control channel and MCP, parent pages and page numbers, threaded text, paragraph/character/table/cell styles, tables and forms, CMYK/spot swatches, data merge, TOC/index/books, PDF/X-4/X-1a/PDF/A-2b with bleed and marks plus PDF/X validation, IDML round trip, EPUB, PPTX, HTML | 0.23.0, Linux AppImage | 612 of 612 | 15 of 15 (100%) |
 | [`soundcraft/`](soundcraft/) | [SoundCraft](https://github.com/storytold/soundcraft) multitrack audio and MIDI (Pro Tools-style DAW): headless CLI and scripts, live control channel and MCP, import, editing and crossfades, mixing with buses, sends and built-in plugins, automation, markers, tempo, MIDI notes, bounce and stems with LUFS read-back, MIDI/MusicXML/score export, file conversion | 0.21.0, Linux AppImage | 485 of 485 | 18 of 18 (100%) |
 
-**Craft apps as Flatpaks:** the same versions also come as Flatpaks (`ai.storyteller.<app>`). The basics of each CLI (create, export, read back) were checked on them on 2026-12-21, and all apps were driven in an open window; the rest of the notes were tested on the AppImages. [`tools/`](tools/README.md) has a small wrapper that gives a Flatpak's CLI its usual name and access to the files you name.
+**Craft apps as Flatpaks:** the same versions also come as Flatpaks (`ai.storyteller.<app>`). The basics of each CLI (create, export, read back) were checked on them on 2026-12-21, and all apps were driven in an open window; the rest of the notes were tested on the AppImages, except where a row says Flatpak (WordCraft 0.22.0 was tested on the Flatpak). [`tools/`](tools/README.md) has a small wrapper that gives a Flatpak's CLI its usual name and access to the files you name.
 
 **ONLYOFFICE and GenOffice** (not Craft apps):
 

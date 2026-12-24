@@ -16,9 +16,11 @@
 set -u
 D="$HOME/.cache/hidden-display"; RUN="$D/run"; H="$D/home"; LOG="$D/log"
 REAL="/run/user/$(id -u)"
+# Flatpak looks for per-user installs under HOME, which is private below, so point it at the real one.
+USERFP=${FLATPAK_USER_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/flatpak}
 CLEAN=(-u WAYLAND_DISPLAY -u WAYLAND_SOCKET -u SESSION_MANAGER -u DESKTOP_STARTUP_ID -u XDG_ACTIVATION_TOKEN
        -u GNOME_SETUP_DISPLAY -u SSH_AUTH_SOCK)
-INSIDE=(DBUS_SESSION_BUS_ADDRESS="unix:path=$RUN/bus" GDK_BACKEND=x11 XDG_SESSION_TYPE=x11 XDG_RUNTIME_DIR="$RUN" HOME="$H"
+INSIDE=(FLATPAK_USER_DIR="$USERFP" DBUS_SESSION_BUS_ADDRESS="unix:path=$RUN/bus" GDK_BACKEND=x11 XDG_SESSION_TYPE=x11 XDG_RUNTIME_DIR="$RUN" HOME="$H"
         XDG_CONFIG_HOME="$H/.config" XDG_DATA_HOME="$H/.local/share" XDG_CACHE_HOME="$H/.cache" XDG_STATE_HOME="$H/.local/state")
 SD() { XDG_RUNTIME_DIR="$REAL" DBUS_SESSION_BUS_ADDRESS="unix:path=$REAL/bus" "$@"; }
 die() { echo "hidden-display: $*" >&2; exit 1; }

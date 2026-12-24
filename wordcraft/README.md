@@ -7,7 +7,7 @@ how to verify results, and ready-to-run recipes.
 
 It complements WordCraft's official docs (`docs/mcp.md`, `docs/control-protocol.md`) rather than repeating them.
 
-The version it was last tested on is at the top of `SKILL.md`. Unofficial: not affiliated with the WordCraft project.
+Last tested on the **Linux Flatpak** (`ai.storyteller.wordcraft`); the version is at the top of `SKILL.md`. Unofficial: not affiliated with the WordCraft project.
 
 ## Contents
 
