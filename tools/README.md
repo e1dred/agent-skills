@@ -70,7 +70,7 @@ install:
 | cadcraft | Documents, Pictures, shared craft fonts (read only) |
 | deckcraft | Documents, shared craft fonts (read only) |
 | designcraft | Documents, Pictures, `~/.cups` (read only), shared craft fonts (read only) |
-| effectcraft | Documents, Pictures, Videos, Music, shared craft fonts (read only) |
+| effectcraft | Documents, Pictures, Videos, shared craft fonts (read only), ArtCraft versions (read only); also `talk org.freedesktop.Flatpak` (checked 2026-12-23) |
 | filmcraft | Pictures, Videos, Music, `/media`, `/mnt`, `/run/media`, shared craft fonts (read only) |
 | gridcraft | Documents, Downloads, `~/.cups` (read only), shared craft fonts (read only) |
 | lightcraft | Pictures, shared craft fonts (read only) |

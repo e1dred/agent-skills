@@ -34,7 +34,7 @@ print("\n".join(out))
 EOF
 }
 
-for app in wordcraft gridcraft deckcraft photocraft cadcraft pdfcraft filmcraft lightcraft vectorcraft designcraft soundcraft; do
+for app in wordcraft gridcraft deckcraft photocraft cadcraft pdfcraft filmcraft lightcraft vectorcraft designcraft soundcraft effectcraft; do
     cli="$dir/$app-cli"
     if [ -x "$cli" ]; then
         run_cli() { "$cli" "$@"; }
@@ -46,7 +46,7 @@ for app in wordcraft gridcraft deckcraft photocraft cadcraft pdfcraft filmcraft 
     ver=$(run_cli --version 2>/dev/null | sed -n '1s/.*\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p')
     if [ "$app" = pdfcraft ]; then
         run_cli tools 2>/dev/null | python3 -c 'import json,sys;print("\n".join(x["name"] for x in json.load(sys.stdin)))'   # PdfCraft: tools, not commands
-    elif [ "$app" = filmcraft ] || [ "$app" = soundcraft ]; then
+    elif [ "$app" = filmcraft ] || [ "$app" = soundcraft ] || [ "$app" = effectcraft ]; then
         run_cli commands --json 2>/dev/null | python3 -c 'import json,sys;d=json.load(sys.stdin);d=d if isinstance(d,list) else d["commands"];print("\n".join(x["id"] for x in d))'
     elif [ "$app" = photocraft ] || [ "$app" = cadcraft ] || [ "$app" = vectorcraft ] || [ "$app" = designcraft ]; then
         if [ "$app" = cadcraft ] || [ "$app" = vectorcraft ] || [ "$app" = designcraft ]; then cargs=commands; else cargs="commands --json"; fi   # cadcraft-cli prints JSON from plain `commands`

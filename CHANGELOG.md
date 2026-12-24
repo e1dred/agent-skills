@@ -6,7 +6,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) (Added, Changed, 
 
 ## Unreleased
 
+### Added
+- `effectcraft/`: a new skill for EffectCraft 0.27.0, tested on the Linux Flatpak: 770 command ids, 308 effects, CLI, scripting, rendering and the live app through `mcp --bridge`. Some per-command notes come from earlier releases, and each command's status is marked.
+
 ### Changed
+- VectorCraft 0.27.0 checked on the Linux Flatpak: 1740 ids (+21, 109 changed). Saved documents now embed a preview image by default, so files are larger (`preview:false` restores the old size). Open-window MCP and the `--control` route were re-run.
 - WordCraft 0.22.0 checked, now on the Linux Flatpak: 686 ids (+`object.saveEmbedded`, 18 changed). `wordcraft-cli` has a new parser and exit codes (usage errors 2, strict refusals 1), an unknown template is now refused, and `mcp` reaches the open window without the Launcher once the user allows it. The Flatpak does not see fonts kept only in `~/.fonts`. Corrected: `insert.closeHeader` leaves the caret at the end of the body.
 - `tools/hidden-display` finds Flatpaks installed per user; `check-versions.sh` no longer reports an update when the offered version is the installed one.
 - Stale-text audit of the skills: SoundCraft's command count and AAF gap, PdfCraft's catalogue count, VectorCraft's parameter list and evidence status, and old version history in the GenOffice supplement and ONLYOFFICE skills are corrected or removed. Three tool descriptions in WordCraft's live server now say what they change. No app was re-tested.

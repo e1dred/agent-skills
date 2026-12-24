@@ -14,7 +14,7 @@
 - `file.open` is the same and verified; `file.new {preset?, width?, height?, units?, orientation?,
   artboards?, …} → {index}` starts a blank document; `file.newFromTemplate {path|name,dataBase64}`
   opens a template as untitled.
-- Save: `document.save {path?, format?, options?, svg?, modified?} → {path, bytes, format, warnings}`,
+- Save: `document.save {path?, format?, options?, svg?, modified?, preview?} → {path, bytes, format, warnings}` (0.27.0 default `preview:true` embeds a PNG of the first artboard, ≤1024 px: +29–33 KB; `preview:false` restores the 0.26.0 size),
   `file.saveAs` (same, takes the new path as the document's own), `file.saveCopy` (copies without
   changing the document), `file.saveAsTemplate {path?, format?:"template"|"ait"}`.
 - Export: `document.export {path?, format?, scale?, …options} → {path, bytes, format, warnings}`,

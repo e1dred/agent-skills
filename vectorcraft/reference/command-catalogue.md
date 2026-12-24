@@ -1,14 +1,22 @@
-# VectorCraft command catalogue (0.26.0) — 1719 ids
+# VectorCraft command catalogue (0.27.0) — 1740 ids
 
-Generated from `vectorcraft-cli commands` and this round's evidence (0.21.0, 2026-11-04; ids new or changed in 0.22.0 to 0.26.0 are in newer-commands.md); the fifteen ids new in 0.22.0 and the sixteen whose parameter docs changed were run on 2026-11-06. Status per id:
+Generated from `vectorcraft-cli commands` and this round's evidence (0.21.0, 2026-11-04; ids new or changed in 0.22.0 to 0.27.0 are in newer-commands.md); the fifteen ids new in 0.22.0 and the sixteen whose parameter docs changed were run on 2026-11-06. Status per id:
 **verified** = the same field read before/after (inspect + document model); **read-ok** = a read/list returned real data;
 **ran** = accepted, effect not a readable field; **refused** = the exact error is quoted in `results.jsonl`.
 The params column is the first part of the command's own parameter doc; run `vectorcraft-cli commands` for the full text.
 
-## object (151)
+## object (159)
 
 | id | status | params doc (short) | evidence |
 |---|---|---|---|
+| `object.mesh.slidePoint` | verified | {id, index, x, y, line: row\|column, tolerance?: pt (0.1; 0.001..1)} slide one interior point of a gradient mesh along its existing mesh line towards… | 200×120 rect at (100,100), rows/cols 3: index 5 row→(170,160), column→(200,175) accepted (null); endpoint/off-line refused 'the point cannot slide on this line within the tolerance and work limit' |
+| `object.repeater.editSources` | verified | {id?: Repeater, action: add\|replace\|remove\|move, symbol?: name (add or replace), source?: source id (replace, remove or move), to?: zero-based inde… | add/remove/replace/move on symbol sources; unknown symbol refused 'no symbol named `NoSuchSymbol`' |
+| `object.repeater.geometry.apply` | verified | {id?: Repeater, name?: saved geometry name, scope?: style\|preset, data?: {format, geometry} (recorded geometry, overrides name lookup)} apply a saved… | {changed:false} for the same geometry |
+| `object.repeater.geometry.copy` | verified | {id?: Repeater} copy its geometry into the session clipboard; refused from outside a script, or a plug-in that calls commands, while it runs → {format… | {format:'vectorcraft.repeater.geometry', geometry:{…}} |
+| `object.repeater.geometry.list` | verified | {scope?: style\|preset} → {names: [name…]} for stored geometry styles or presets | style: [] then ['G1']; preset: [] |
+| `object.repeater.geometry.paste` | verified | {id?: Repeater, data?: {format, geometry} (otherwise the session clipboard)} apply copied geometry in one undo step; no undo step when nothing changes… | {changed:false} |
+| `object.repeater.geometry.save` | verified | {id?: Repeater, name, scope?: style\|preset (style by default)} save its geometry as a reusable style in the drawing or a preset in preferences; a com… | {name:'G1'} |
+| `object.repeater.sources` | verified | {id?: Repeater (default: the single selected Repeater)} → {id, sources: [{id, name, symbol}]} in placement order | [{id:3, name:null, symbol:null}] / [{id:6, name:null, symbol:'Dot'}] |
 | `object.transform` | verified | {matrix: [a,b,c,d,e,f], copy?: bool, ids?, strokes?: bool, corners?: bool, typeAreas?: bool, anchors?: bool, objects?: bool (Transform Objec… | `inspect.layers{id=1}.bounds.height`: 507.82399999999996 → 497.82399999999996 |
 | `object.move` | verified | {ids?: [id…] (selected first; default: the selection), dx, dy, copy?, objects?: bool (Transform Objects, default true; false: the art stays … | `inspect.layers{id=1}.bounds.height`: 507.82399999999996 → 497.82399999999996 |
 | `object.rotate` | verified | {ids?: [id…] (selected first; default: the selection), angle: deg (counter-clockwise), absolute?: bool (angle is the bounding box's new angl… | `inspect.layers{id=1}.bounds.height`: 507.82399999999996 → 546.7230746181009 |
@@ -161,10 +169,11 @@ The params column is the first part of the command's own parameter doc; run `vec
 | `object.slice.select` | verified | {slices?: [id…] (user slice ids or ids of objects with an object slice; none: deselect the slices), toggle?: bool (Shift: add the unselected… | `inspect.selection[0]`: 2 → <removed> |
 | `object.vectorHalftone` | verified | {shape?: "circle"\|"ellipse"\|"square"\|"diamond"\|"line" (circle), frequency?: lines per inch 1–300 (20), angle?: deg (45; CMYK: the black … | `inspect.layers{id=1}.bounds.width`: 400.0 → 399.82185051202197 |
 
-## addon (74)
+## addon (75)
 
 | id | status | params doc (short) | evidence |
 |---|---|---|---|
+| `addon.pathtools.centerline` | verified | {tolerance?: pt 0.01..10 (0.5), minimumBranchLength?: pt 0..1000000 (1), keepOriginal?: false, variableWidth?: false, ids?: [id…]} approximate the med… | {count:1, ids:[3]} on a 200×60 rounded rect; PNG shows the centerline stroke; 40×40 refused 'a component is too small' |
 | `addon.arrange.grid` | verified | {layout?: "grid" (rows and columns) \| "row" (one row) \| "column" (one column), columns?: 1..10000 (grid; default ⌈√count⌉; never more than… | `inspect.layers{id=1}.bounds.width`: 400.0 → 311.0 |
 | `addon.arrange.swap` | verified | {size?: false (true: each also takes the other's width and height), scaleStrokes?: the Scale Strokes & Effects preference} swap the places (… | `inspect.layers{id=1}.bounds.height`: 507.82399999999996 → 527.824 |
 | `addon.arrange.replace` | verified | {fit?: "keep" (the copy keeps its size) \| "bounds" (scaled to the replaced object's width and height) \| "proportional" (scaled to fit insi… | `inspect.layers{id=1}.children{id=2}.anchors`: 4 → <removed> |
@@ -300,10 +309,19 @@ The params column is the first part of the command's own parameter doc; run `vec
 | `select.globalEditExclude` | verified | {id} while Global Edit is on, leave that object out | Global Edit on 3 rects (ids 2,3,4); exclude 4 → `{active:true,count:2}`; exclude 3 → `{active:false,count:0}` (ends below two) |
 | `select.same.textFillAndStrokeColor` | verified | {} | three texts, two red: select the first → `{count:2}` |
 
-## document (36)
+## document (45)
 
 | id | status | params doc (short) | evidence |
 |---|---|---|---|
+| `document.addGlyphArtboard` | verified | {character, autoSpace?} adds one missing glyph by artboard name. To switch from a saved sequence, rename each glyph artboard to its corresponding char… | {index:3}; audit after adding empty artboards: 'This glyph artboard has no filled outline.' |
+| `document.addGlyphArtboards` | verified | {characters\|characterSet, autoSpace?} adds an artboard named by its U+ code for every supported character that no artboard maps, in one undo step, an… | {indices:[4,5], unsupported:[]} |
+| `document.assignFontGlyphs` | verified | {indices: [n…], characters, useArtboardNames?: bool, autoSpace?: bool} maps distinct zero-based artboard indices in document order to one supported Un… | {changed:true, renamed:[4], uncheckedGlyphs:''} |
+| `document.auditFontOutlines` | verified | {sequence?, baseline?, autoSpace?, margin?, features?: {weightMasters?, intermediateMasters?, glyphMetrics?, components?, baseAnchors?, markAnchors?,… | clean: {issues:[], weightError:null, componentError:null} |
+| `document.editSvgSource` | verified | {uid, revision, identity, source, baseSource?} or {recorded} edits existing objects' SVG IDs, classes and ordinary path data as one undo step. Only dr… | MCP session: {changed:1}, history 'Edit SVG Source'; stale revision refused 'The document changed. Refresh SVG Source before editing.'; export has id="box" data-vc-explicit-id="true" class="c1" |
+| `document.exportFontCollection` | verified | {format: ttc\|otc, documents?: [index…], path?, acknowledgeLoss?} exports two to four open drawings of one family as a TrueType (ttc) or CFF (otc) fon… | ttc 1540 B, otc 2652 B from documents [1,2], styles [Regular,Bold]; one drawing refused 'Choose two to four drawings of one family for the collection.' |
+| `document.exportFontSpecimen` | verified | {family?, sequence?, baseline?, pairs?, sample?, autoSpace?, margin?, features?, sizes?: [pt…] (1 to 12 distinct sizes from 4 to 288; default [72, 48,… | PDF 29727 B, pages 1, sizes [72,48,36,24,18,12] |
+| `document.fontCharacterSetCoverage` | verified | {sequence?} returns {sets: [{name, custom, total, mapped, missing}]} for each built-in character set and then each saved custom set. total counts the… | 6 built-in sets + custom 'Mine' |
+| `document.svgSource` | ran | {} returns editable SVG for the current document → {uid, revision, identity, source} | {uid:1, revision:4, identity:'<hex>:1:0:0:0', source}; identity differs each run |
 | `document.activate` | ran | {index} | no change in inspect/json; result=null |
 | `document.inspect` | ran | {depth?, childLimit?, ids?: [id…] (list just these nodes, of any level, in this order, under `nodes` in place of `layers`; an unknown id is … | no change in inspect/json; result={"artboards": [{"height": 792.0, "name": "Artboard 1", "width": 61 |
 | `document.node` | ran | {id, summary?: compact summary, depth?: child levels in the summary (default all), childLimit?: children shown per node (default all; a leve… | no change in inspect/json; result={"appearance": {"items": [{"kind": "fill", "paint": {"color": {"b" |
@@ -455,10 +473,11 @@ The params column is the first part of the command's own parameter doc; run `vec
 | `edit.findNext` | ran | {find, matchCase?, wholeWord?} select the next text object (after the selected one, wrapping) containing `find` → {id\|null} | no change in inspect/json; result={"id": null} |
 | `edit.pasteWithoutFormatting` | verified | {center?, dx?, dy?, swatchConflict?} paste as edit.paste; pasted text takes the default character style (one run) and leaves its character a… | `inspect.layers{id=1}.bounds.height`: 507.82399999999996 → 513.912 |
 
-## file (28)
+## file (29)
 
 | id | status | params doc (short) | evidence |
 |---|---|---|---|
+| `file.saveToFileAutomatically` | untested | {} toggle File Handling › Save Changes to File Automatically: the desktop app saves the document in front to its own .vectorcraft file every saveToFil… | ui:true desktop command; headless refusal captured ('is a desktop UI command'); not run live |
 | `file.new` | verified | {preset?: a name from file.newPresets (start from it; the other params change it), name?\|title?: document name (default Untitled-N), width?… | `inspect.layers{id=6}.bounds`: None → <removed> |
 | `file.close` | refused | {index?} | vectorcraft-cli: step 10 (document.inspect): command `document.inspect` is not available right now:  |
 | `file.list` | read-ok | {path} the files and folders in folder `path`, by name: what an agent may open there (held to the automation read root when one is in force)… | no change in inspect/json; result={"entries": [{"kind": "file", "name": "Untitled-1-2.pdf", "size":  |
@@ -881,10 +900,11 @@ The params column is the first part of the command's own parameter doc; run `vec
 | `links.placementOptions` | refused | {ids?: [image or placed document ids] (default: the selected ones), preserve?: transforms\|bounds (default)\|fileDimensions\|fit\|fill, alig… | vectorcraft-cli: step 9 (links.placementOptions): invalid parameters for `links.placementOptions`: o |
 | `links.findFiles` | ran | {folder?: an absolute path, ids?: [image or placed document ids] (default: the active document's missing links), maxSeconds?: 60 (1 to 600), stop?: false (true: stop t… | result.state: result {state:'searching', searched:{files:0,folders:0}, links:[{name:'photo.png', files:[]}]}; a later poll in the same run stayed 'searching' |
 
-## shape (10)
+## shape (11)
 
 | id | status | params doc (short) | evidence |
 |---|---|---|---|
+| `shape.drawTrail` | verified | {label?, commands: [{command, params}]} draw a trail of basic shapes as one edit, retaining the opening selection (Rectangle, Ellipse, Polygon, Star o… | {results:[{id:3},{id:4},{id:5}]}, opening selection [2] kept, history 'Trail A'; bad trail refused at parameter preflight |
 | `shape.rectangle` | verified | {x, y, width, height, radius?: pt, rotation?: deg (about centre)} → {id} | `inspect.objects`: 6 → 7 |
 | `shape.ellipse` | verified | {x, y, width, height, rotation?: deg (about centre)} → {id} | `inspect.objects`: 6 → 7 |
 | `shape.polygon` | verified | {cx, cy, radius, sides=6, rotation?: deg} → {id} | `inspect.layers{id=1}.bounds.height`: 507.82399999999996 → 607.824 |
@@ -896,10 +916,11 @@ The params column is the first part of the command's own parameter doc; run `vec
 | `shape.rectangularGrid` | verified | {x, y, width, height, rows=5, columns=5, rowSkew=0, columnSkew=0 (−500…500 %: + crowds the horizontal dividers toward the top, the vertical … | `inspect.objects`: 6 → 18 |
 | `shape.polarGrid` | verified | {x, y, width, height, concentric=5, radial=5, concentricSkew=0, radialSkew=0 (−500…500 %: + crowds the ellipses toward the outside, the radi… | `inspect.objects`: 6 → 18 |
 
-## stroke (12)
+## stroke (13)
 
 | id | status | params doc (short) | evidence |
 |---|---|---|---|
+| `stroke.widthProfile.setStart` | verified | {id, start: 0..1 (fraction along closed subpaths where the width profile starts; wraps modulo 1), select?: bool (default false; when true and the stro… | {start:0.25}; 1.25 wraps to 0.25; PNG looked at |
 | `stroke.set` | ran | {weight?: pt, cap?: butt\|round\|square, join?: miter\|round\|bevel, miterLimit?, align?: center\|inside\|outside, dash?: [d,g,…]\|null (a 0… | no change in inspect/json; result={"objects": 2} |
 | `stroke.setAdvanced` | refused | {arrowScale?: [start %, end %], swapArrows?: bool, flipProfile?: "along"\|"across", brush?: name\|null, item?: stroke item index\|null, ids?… | vectorcraft-cli: step 9 (stroke.setAdvanced): invalid parameters for `stroke.setAdvanced`: nothing t |
 | `stroke.widthProfile.add` | verified | {name?} save the selected stroke's variable width to the Profile list (kept with the preferences) under `name` (default "Width Profile N"; u… | run on 0.25.3 after building a variable-width stroke (paint-appearance.md) |

@@ -1,0 +1,55 @@
+Create or open a project | file.newProject file.open file.openDemoProject
+Save or revert the project | file.save file.saveAs file.revert
+Import video, audio or images | file.import file.importMultiple
+Create a composition | comp.new comp.settings
+Open or close a composition | comp.open comp.close
+Read the project or a composition | project.summary comp.info
+Set the work area | comp.workArea comp.trimToWorkArea
+Add a solid, text, shape, null or adjustment layer | layer.newSolid layer.newText layer.newShape layer.newNull layer.newAdjustment
+Add footage to a composition | layer.addItem
+Change a text layer's text and attributes | layer.setText
+Edit text in the text editor | text.edit text.setSelection text.insert text.endEdit
+Select a layer | layer.select layer.selectNext layer.selectPrevious
+Move, rotate or scale a layer | layer.setTransform layer.transform layer.nudge
+Align or arrange layers | layer.align layer.distribute layer.arrange
+Set layer in and out points | layer.timing layer.moveInToStart layer.moveOutToEnd
+Time stretch or reverse a layer | layer.timeStretch layer.timeReverse
+Enable time remapping or freeze a frame | layer.enableTimeRemap layer.freezeFrame
+Split, duplicate or copy a layer | edit.splitLayer edit.duplicate edit.copy edit.paste
+Cut a layer | edit.cut
+Set blend mode or parent | layer.setBlendMode layer.setParent
+Precompose or unprecompose | layer.precompose layer.unprecompose
+Add or remove a mask | layer.addMask mask.new mask.remove
+Edit mask vertices | mask.selectVertices mask.moveVertices mask.setVertex
+Shape a mask or round its corners | layer.mask.shape mask.setRoundness
+Add a shape item | layer.addShapeItem shape.newPath shape.newShape shape.fillStroke
+Read or set a property | prop.get prop.set
+Animate a property with keyframes | prop.toggleAnimation prop.addKey prop.set
+Move or ease keyframes | keys.select keys.move keys.easyEase keys.setEase
+Save or apply an animation preset | anim.savePreset anim.applyPreset anim.applyBuiltinPreset
+Add an expression and check it | prop.setExpression expr.errors
+Apply an effect | effect.apply
+Change an effect's parameter, reorder or remove it | prop.set effect.reorder effect.remove effect.toggle
+List the effects | effect.list
+Add a comp or layer marker | comp.addMarker layer.addMarker markers.list
+Move the playhead | time.set time.go time.nextFrame time.previousFrame time.step time.start time.end
+Add a camera, light or 3D primitive | layer.newCamera layer.newLight layer.new3dPrimitive
+Move the camera | camera.orbit camera.pan camera.dolly
+Track motion and apply it | track.new track.analyze track.apply track.status
+Stabilize a clip | track.warpStabilizer warp.analyze warp.status
+Add a Roto Brush stroke and propagate | roto.stroke roto.propagate roto.status
+Pin and animate with the Puppet tool | puppet.addPin puppet.movePin puppet.recordPin
+Paint a stroke | paint.stroke paint.options
+Distort with Liquify | liquify.stroke
+Add Essential Graphics controls and export a template | essential.addProperty essential.exportTemplate essential.importTemplate essential.set
+Render a still frame | comp.saveFrameAs render.saveCurrentPreview
+Queue and render a composition | renderQueue.add renderQueue.render renderQueue.list
+Choose an output format | renderQueue.setOutputModule renderQueue.formats
+Save or apply a render template | renderQueue.saveTemplate renderQueue.applyTemplate
+Browse and import media | mediaBrowser.list mediaBrowser.import
+List or describe commands | command.list command.describe
+Run a script | script.run file.runScript
+Read editor state | editor.state
+Step through a tutorial | learn.list learn.start learn.step learn.stop
+Set a shortcut or preference | shortcuts.list shortcuts.set prefs.get prefs.set
+Add, export and import guides | view.addGuide view.exportGuides view.importGuides

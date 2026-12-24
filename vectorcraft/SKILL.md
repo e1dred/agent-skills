@@ -5,11 +5,11 @@ description: Use when drawing, editing, tracing or converting vector artwork —
 
 # VectorCraft
 
-Field notes from the first full headless round, last tested on **VectorCraft 0.26.0**
-(Linux binary `vectorcraft-cli`). VectorCraft is a vector illustration app written in Rust; the
+Field notes from the first full headless round, last tested on **VectorCraft 0.27.0**
+(Linux Flatpak `ai.storyteller.vectorcraft`, `vectorcraft-cli` 0.27.0). VectorCraft is a vector illustration app written in Rust; the
 CLI, the MCP server and the app's control channel run the same engine commands. If
 `vectorcraft-cli --version` reports a newer build, re-check the ids and params here before relying
-on them — the catalogue grows fast (0.17.0 had 811 ids, 0.21.0 911, 0.21.1 918, 0.22.0 933, 0.24.0 1421, 0.25.1 1641, 0.25.2 1641, 0.25.3 1686, 0.26.0 1719; see
+on them — the catalogue grows fast (0.17.0 had 811 ids, 0.21.0 911, 0.21.1 918, 0.22.0 933, 0.24.0 1421, 0.25.1 1641, 0.25.2 1641, 0.25.3 1686, 0.26.0 1719, 0.27.0 1740; see
 `reference/newer-commands.md`).
 
 ## Setup
@@ -49,13 +49,15 @@ on them — the catalogue grows fast (0.17.0 had 811 ids, 0.21.0 911, 0.21.1 918
   (on `run` and `mcp`) lets `plugin.install`'s grant and `allowHeavy` take effect without a person
   approving them (it implies `--headless` and cannot be combined with the automation roots).
 - **Live app:** plain `vectorcraft-cli mcp` with the agents switch on is the tested 0.26.0 route
-  (above). `vectorcraft --control PORT` (on the Flatpak, `flatpak run ai.storyteller.vectorcraft --control PORT`; that flag not tested on the Flatpak; with `--automation-read-root` / `--automation-write-root`
-  to confine) still works on 0.26.0: the app prints `control token: <64 hex>` in its log, then
+  (above). `vectorcraft --control PORT` (on the Flatpak, `flatpak run ai.storyteller.vectorcraft --control PORT`; tested on the 0.27.0 Flatpak; with `--automation-read-root` / `--automation-write-root`
+  to confine) still works: the app prints `control token: <64 hex>` to its standard output (terminal or
+  process stdout, not the log file; under `--control` no `agent-connection.json` is written), then
   `vectorcraft-cli mcp --connect 127.0.0.1:PORT` with `VECTORCRAFT_CONTROL_TOKEN` set to it works
   with the 0.26.0 CLI and with the 0.25.3 CLI (34 tools, same names; `agent_folders` refuses on a
-  `--control` window). `--connect` is deprecated in 0.26.0 but works: "plain `vectorcraft-cli mcp`
-  finds the open VectorCraft window while agents may use it (Preferences › AI Integrations)". The
-  554 `ui: true` ids (view, window, panels, align buttons, recent files…) run only there; 0.26.0's
+  `--control` window). `--connect` still works but is deprecated: "plain `vectorcraft-cli mcp` finds the
+  open VectorCraft window while agents may use it (Preferences › AI Integrations)"; the Flatpak CLI has
+  no `--bridge`. `VECTORCRAFT_CONTROL_TOKEN_FILE` is accepted as well. The
+  555 `ui: true` ids (view, window, panels, align buttons, recent files…) run only there; 0.26.0's
   14 live ids and the `object.repeater.tool` click are listed in `newer-commands.md`. Refusals
   arrive as `isError` tool results; a native file dialog cannot be
   cancelled and blocks later commands (see `cli.md`). Do not open a window on the user's screen
@@ -82,8 +84,8 @@ on them — the catalogue grows fast (0.17.0 had 811 ids, 0.21.0 911, 0.21.1 918
 | `layers-artboards-symbols.md` | Layers/sublayers, artboards, symbols and instances, datasets/variables, guides |
 | `transform-align.md` | move/rotate/scale/reflect/shear/transform, setBounds, align, distribute, pathfinder-style stacking |
 | `import-export.md` | open, save, export and convert in every readable/writable format, place, PDF, print, package |
-| `command-catalogue.md` | Every id (1719), grouped by family, with this round's status and the field that changed |
-| `newer-commands.md` | What each version from 0.17.0 to 0.26.0 added and changed |
+| `command-catalogue.md` | Every id (1740), grouped by family, with this round's status and the field that changed |
+| `newer-commands.md` | What each version from 0.17.0 to 0.27.0 added and changed |
 | `log.md` | Dated log of what was tested when, and what is still unverified |
 
 ## The document model (verified)
@@ -103,7 +105,7 @@ on them — the catalogue grows fast (0.17.0 had 811 ids, 0.21.0 911, 0.21.1 918
 ## CLI essentials (verified)
 
 ```
-vectorcraft-cli commands                     # the whole catalogue as JSON (1719 entries)
+vectorcraft-cli commands                     # the whole catalogue as JSON (1740 entries)
 vectorcraft-cli info drawing.svg             # warnings, artboards, object counts, fonts
 vectorcraft-cli convert in.svg out.pdf --artboard 0
 # a script of steps, one JSON object per line:
@@ -129,6 +131,7 @@ vectorcraft-cli convert in.svg out.pdf --artboard 0
   them (rc 0). Do not take rc 0 as proof a parameter existed (shown on 0.25.3; recheck on a new version); a precondition error
   ("nothing selected", "give color…") can also come before the unknown-key check.
 - **0.26.0 added parameter keys to many ids.** Read the id's `params` string (`vectorcraft-cli commands`) before passing options; see the 0.26.0 sections of `reference/newer-commands.md`.
+- **0.27.0 added keys too (old 0.26.0 refuses them as `unknown parameter`):** `select` on `shape.*` (`arc, circleThroughPoints, curvatureCircle, ellipse, flare, line, polarGrid, polygon, rectangle, rectangularGrid, spiral, star, threePointArc`), `connector.create`, `path.freehand`, `path.blob` and `stroke.widthPoint.*`/`widthProfile.set`; `includeClipGroups` on `object.ungroup`; `preserveSelection` on `layer.target`; `characterSets` on `document.setFontSettings` / `characterSet` on `document.fontCoverage`; `editing` on `select.all`; mode `replace` on `select.anchorsMany`; `start`/`end` on `type.changeCase`; `transformAgainFollowsHistory` on `edit.undo`/`edit.redo`; `cyanAngle` and the other CMYK keys on `object.vectorHalftone`; `ids` on `object.repeat.expand`/`release`; `profileStart` on `stroke.set`; and 15 new preferences (see `newer-commands.md` 0.27.0).
 - **Commands act on the selection.** "nothing selected", "select a clip group", "select a text
   object", "no anchor points selected" are preconditions, not parameter errors — select the right
   object first (`select.set`, or pass `ids`).
@@ -156,11 +159,41 @@ vectorcraft-cli convert in.svg out.pdf --artboard 0
   `document.setFontSettings` replaces them (omitting `features` drops `glyphMetrics`/
   `trueTypeBearings`); `pairs` is a string `"AV -60, To -30"`; `document.groupKerning` does not save
   (no undo step) — pass its `pairs` to `setFontSettings`; `document.exportFont` needs a `family`
-  unless saved and exporting over the source font needs `acknowledgeLoss:true`.
+  unless saved and exporting over the source font needs `acknowledgeLoss:true`. **0.27.0 adds:**
+  `importFontOutlines` reads WOFF2 (a WOFF2 collection is refused); `exportFont` formats `csv`
+  (spacing proof) and `web` (ZIP: WOFF2, WOFF, CSS, HTML, returned in `files`);
+  `document.exportFontSpecimen` (US Letter PDF); `document.exportFontCollection {format:"ttc"|"otc",
+  documents?, path?}` (two to four open drawings, same family, different styles — the original
+  Untitled-1 is open document 0, imports are 1, 2…; one drawing refuses "Choose two to four
+  drawings of one family for the collection."); `document.addGlyphArtboard {character, autoSpace?} →
+  {index}`, `document.addGlyphArtboards {characters|characterSet} → {indices, unsupported}`,
+  `document.assignFontGlyphs {indices, characters, …} → {changed, renamed, uncheckedGlyphs}`,
+  `document.fontCharacterSetCoverage {} → {sets:[{name, custom, total, mapped, missing}]}`,
+  `document.auditFontOutlines {} → {issues, weightError, componentError}` (an empty added artboard
+  is reported as "This glyph artboard has no filled outline."), `setFontSettings {characterSets}`
+  (custom sets named by `fontCoverage {characterSet}`). `suggestKerning {sequence}` needs one
+  character per mapped artboard — omit `sequence` to use the saved mapping.
 - **Repeater (0.26.0):** `object.repeater.make {ids:[boundary, shape…], boundary?}` must list the
   boundary in `ids` (error: "the boundary 2 is not one of the objects"); the new repeater stays
   selected, so `object.repeater.options {}` without `ids` edits it. `path.editSegment {operation:
   "delete"}` on an open path **splits the object into two objects** — re-read ids.
+- **0.27.0 traps:** saved `.vectorcraft` files and templates now embed a PNG preview by default
+  (`preview?: true`; about +29–33 KB: 36687 → 65995 B; `preview:false` gives the old size, identical
+  apart from `generator`); `document.inspect`/`document.node` `strokeOptions` gain `profileStart`.
+  `document.editSvgSource` needs the `uid`, `revision` and `identity` that `document.svgSource`
+  returned in the SAME session — the identity is per-document and changes every run, so a static
+  `run --commands` script cannot hard-code it (drive `command_run` over MCP headless, or the live
+  window, in one session): a stale revision refuses "The document changed. Refresh SVG Source
+  before editing." and a valid edit returns `{changed: 1}` with history "Edit SVG Source" and
+  exports the explicit id (`id="box" data-vc-explicit-id="true" class="c1"`).
+  `object.mesh.slidePoint` refuses a target off the point's mesh line or an endpoint with "the
+  point cannot slide on this line within the tolerance and work limit" (200×120 rect at (100,100), rows/cols 3, index 5:
+  `row`→(170,160) and `column`→(200,175) accepted). `addon.pathtools.centerline` works headless
+  without turning its `showCenterlineCommand` menu preference on, and refuses very small shapes
+  ("could not decode image: a component is too small to have a centerline"). 15 new preferences
+  (187 → 202 keys): `selectNewlyDrawnObjects` (default true) made no difference to headless
+  `shape.*` commands, which still select new art — use the new `select: false` parameter;
+  old 0.26.0 refuses a 0.27.0 `prefs.export` file (`unknown preference \`drawingSpacingGuides\``).
 - **Spelling dictionary** (`text.spelling.importDictionary`) is persisted to
   `$XDG_CONFIG_HOME/vectorcraft/Custom Dictionary.txt` even headless `run`; use an isolated `HOME`.
 - **`print.ppd`** drops a PageSize keyword literally `Custom` and sizes outside 3..14400 pt silently

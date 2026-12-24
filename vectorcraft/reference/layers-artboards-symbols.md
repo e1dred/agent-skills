@@ -8,7 +8,7 @@ A new document has one layer ("Layer 1", id 1). Layers and sublayers are rows in
 
 - `layer.new {name?, top?, below?, color?, template?, locked?, visible?, printable?, preview?} → {id}`
   (verified id); `layer.newSublayer {parent?, bottom?, …} → {id}`.
-- `layer.setCurrent {id/layer}`, `layer.highlight {ids}`, `layer.target {id} → {id, selected}`,
+- `layer.setCurrent {id/layer}`, `layer.highlight {ids}`, `layer.target {id, add?, preserveSelection? | range:[ids…]} → {id, selected}` (0.27.0 `preserveSelection:true` keeps the selection's objects and points; old refuses the key),
   `layer.setProps {ids?|id?, name?, visible?, locked?, template?, printable?, preview?, dimImages?}`.
 - `layer.delete → {deleted}`, `layer.duplicate → {ids}`, `layer.move {ids, target}` (verified;
   a row cannot be moved into itself — "a row can't go into itself"),

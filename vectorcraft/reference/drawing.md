@@ -5,7 +5,8 @@ in the named way.
 
 ## Shapes
 
-`shape.*` creates a live shape on the current layer and returns `{id}`.
+`shape.*` creates a live shape on the current layer and returns `{id}`; 0.27.0 adds `select?: bool = true`
+(false keeps the prior selection; old 0.26.0 refuses `select`) to the shape commands listed below.
 
 | Command | Params | Note |
 |---|---|---|
@@ -39,7 +40,7 @@ Converting a shape's live geometry to a plain path: `object.expandShape {ids?}`;
 - Creation helpers: `path.freehand {points:[[x,y]…]} → {id}`, `path.curvature`, `path.blob`,
   `path.curvatureEdit` (needs `x` and `y` of the curvature point).
 - Clean-up and shaping: `object.path.simplify` (verified: anchors 8→6 at level 50),
-  `object.path.smooth` (verified 8→6), `object.path.addAnchorPoints` (verified 8→16),
+  `object.path.smooth` (verified 8→6 on 0.21.0; 0.27.0 smoothed harder: level 100 on a 10-anchor zigzag gave 4 anchors where 0.26.0 left 10 — PNG looked at), `object.path.addAnchorPoints` (verified 8→16),
   `object.path.cleanUp`, `object.path.outlineStroke {ids} → {ids}`,
   `object.path.offsetPath {ids} → {ids}` (verified: one path in, two out),
   `object.path.splitIntoGrid → {ids, guides}` (verified: 4 pieces), `object.path.smoothRegion`,

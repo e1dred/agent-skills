@@ -1,19 +1,19 @@
 # CLI and headless modes
 
-First tested on `vectorcraft-cli` 0.21.0 (Linux); last on 0.26.0. `vectorcraft-cli` with no arguments prints usage;
+First tested on `vectorcraft-cli` 0.21.0 (Linux); last on 0.27.0 (Linux Flatpak). `vectorcraft-cli` with no arguments prints usage;
 every subcommand below was exercised headless on 2026-11-04.
 
 ## Subcommands
 
 | Command | What it does | Verified |
 |---|---|---|
-| `vectorcraft-cli commands` | prints the command catalogue as JSON: `{id,label,menu,params,shortcut,enabled,disabled_reason}` | yes (1719 entries in 0.26.0) |
+| `vectorcraft-cli commands` | prints the command catalogue as JSON: `{id,label,menu,params,shortcut,enabled,disabled_reason}` | yes (1740 entries in 0.27.0) |
 | `vectorcraft-cli run [--in FILE] [--cmd ID [--params JSON]]… [--commands FILE\|-] [--export FILE]… [--scale N] [--width N] [--height N] [--background V] [--allow-plugin-grants]` | batch: open or create a document, run steps in order, export at the end | yes |
-| `vectorcraft-cli convert IN OUT …` | open IN, export OUT in the format the extension picks (`--compress` added in 0.26.0) | yes (24 writable formats in 0.26.0) |
+| `vectorcraft-cli convert IN OUT …` | open IN, export OUT in the format the extension picks (`--compress` added in 0.26.0) | yes (24 writable formats in 0.27.0) |
 | `vectorcraft-cli info FILE` | JSON summary: warnings, title, colour mode, units, artboards, object counts, fonts | yes |
 | `vectorcraft-cli bench FILE [--size WxH] [--iters N]` | ms per frame (warm, multithreaded/single) | not run |
 | `vectorcraft-cli perf [--paths N] [--deep]` | performance budgets on a synthetic document | not run |
-| `vectorcraft-cli mcp [--headless] [--when-closed launch\|headless\|error] [--automation-read-root DIR]… [--automation-write-root DIR]… [--allow-plugin-grants]` | MCP server on stdio (`--connect ADDR` deprecated; `--safe-mode mcp` serves headless and takes no `--connect`) | yes (0.26.0, 34 tools) |
+| `vectorcraft-cli mcp [--headless] [--when-closed launch\|headless\|error] [--automation-read-root DIR]… [--automation-write-root DIR]… [--allow-plugin-grants]` | MCP server on stdio (`--connect ADDR` deprecated; `--safe-mode mcp` serves headless and takes no `--connect`) | yes (0.27.0, 34 tools) |
 
 `--automation-read-root` / `--automation-write-root` confine the files commands may open, place,
 relink or write (save, export, package, library saves). Either one implies `--headless`. A live app
@@ -75,7 +75,7 @@ Tested 2026-11-11 (0.24.0) and 2026-11-30 (0.25.1) on a hidden display: `vectorc
 `--automation-read-root DIR --automation-write-root DIR` to confine files), then
 `vectorcraft-cli mcp --connect 127.0.0.1:PORT` and its MCP tools `command_run`, `ui_inspect`,
 `doc_inspect`, `answer_dialog`, `press_key`, `ui_screenshot` (the old names `run_command`, `inspect_ui`,
-`screenshot` still work). The 554 `ui: true` ids run only here
+`screenshot` still work). The 555 `ui: true` ids run only here
   (headless they refuse: "is a desktop UI command"; 0.26.0 text: `` `<id>` is a desktop UI command (`ui: true`): it needs the open VectorCraft window: open VectorCraft, let agents use it (Let AI agents use this window in Preferences › AI Integrations, or with the suite's AI-MCP flag the ArtCraft Launcher's Settings › AI agents switch) and run `vectorcraft-cli mcp` without --headless or automation roots ``). Ask before putting a window on the user's
 screen; for tests use a private headless compositor with its own D-Bus so dialogs stay hidden.
 

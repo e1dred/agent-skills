@@ -16,7 +16,7 @@ case, outlines, scale/step, ruby, smart punctuation). Character and paragraph st
   baselineShift?, hScale?, …} → {id, runs}`.
 - `text.setStyle {ids?|id?, font?, style?, size?, leading?, tracking?, justify?, fill?, …}` is the
   whole-object version. Both refuse with "nothing to change" if you pass no styling at all.
-- `type.changeCase {ids?, case}`, `type.smartPunctuation`, `type.insert`, `type.fillPlaceholder`,
+- `type.changeCase {ids?, case, start?, end?}` (0.27.0 `start`/`end` byte offsets: "Hello World" 0–5 upper → "HELLO World"), `type.smartPunctuation`, `type.insert`, `type.fillPlaceholder`,
   `type.ruby {…}` (all verified changing the model).
 - `type.orientation.vertical|horizontal`, `type.createOutlines → {ids}` (type becomes paths),
   `type.size.increase|decrease|increaseByFive|decreaseByFive`, `type.step`,
@@ -66,6 +66,12 @@ case, outlines, scale/step, ruby, smart punctuation). Character and paragraph st
   requested unmapped, `unsupported` = control chars), `document.exportFont {format, family?, path?,
   acknowledgeLoss?}` (ttf/otf/woff/woff2/svg/ufoz/png; `family` is required unless saved; writing
   over the imported source needs `acknowledgeLoss:true`; an explicit `family` does not save it).
+0.27.0: `importFontOutlines` also reads WOFF2; `exportFont` adds `csv` and `web` (ZIP: WOFF2,
+WOFF, CSS, HTML in `files`); `document.exportFontSpecimen {…, sizes?, path?}` (US Letter PDF);
+`document.exportFontCollection {format:"ttc"|"otc", documents?, path?}`; `document.addGlyphArtboard`,
+`document.addGlyphArtboards`, `document.assignFontGlyphs`, `document.auditFontOutlines`,
+`document.fontCharacterSetCoverage`; `setFontSettings {characterSets}`, `fontCoverage {characterSet}`;
+`suggestKerning {sequence}` needs one character per mapped artboard (omit it to use the mapping).
 
 ## Styles
 

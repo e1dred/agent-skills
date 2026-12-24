@@ -3,7 +3,7 @@
 # CLIs come from $AIMG (default ~/AppImages) or, when there is no AppImage CLI there, from the installed Craft Flatpak ai.storyteller.<app>.
 dir=${AIMG:-"$HOME/AppImages"}; repo=$(cd "$(dirname "$0")" && pwd)
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-for app in wordcraft gridcraft deckcraft photocraft cadcraft pdfcraft filmcraft lightcraft vectorcraft designcraft soundcraft; do
+for app in wordcraft gridcraft deckcraft photocraft cadcraft pdfcraft filmcraft lightcraft vectorcraft designcraft soundcraft effectcraft; do
     f="$repo/everyday/$app.txt"; cli="$dir/$app-cli"; [ -f "$f" ] || continue
     if [ -x "$cli" ]; then
         run_cli() { "$cli" "$@"; }
@@ -15,7 +15,7 @@ for app in wordcraft gridcraft deckcraft photocraft cadcraft pdfcraft filmcraft 
     case $app in
       photocraft) run_cli commands --json 2>/dev/null | python3 -c 'import json,sys;d=json.load(sys.stdin);d=d if isinstance(d,list) else d["commands"];print("\n".join(x["id"] for x in d))';;
       pdfcraft) run_cli tools 2>/dev/null | python3 -c 'import json,sys;print("\n".join(x["name"] for x in json.load(sys.stdin)))';;
-      filmcraft|soundcraft) run_cli commands --json 2>/dev/null | python3 -c 'import json,sys;d=json.load(sys.stdin);d=d if isinstance(d,list) else d["commands"];print("\n".join(x["id"] for x in d))';;
+      filmcraft|soundcraft|effectcraft) run_cli commands --json 2>/dev/null | python3 -c 'import json,sys;d=json.load(sys.stdin);d=d if isinstance(d,list) else d["commands"];print("\n".join(x["id"] for x in d))';;
       cadcraft|vectorcraft|designcraft) run_cli commands 2>/dev/null | python3 -c 'import json,sys;print("\n".join(x["id"] for x in json.load(sys.stdin)))';;
       *) run_cli commands 2>/dev/null | grep -oE '^[a-z][A-Za-z0-9]*\.[A-Za-z0-9.]+';;
     esac | LC_ALL=C sort -u > "$tmp/$app.all"

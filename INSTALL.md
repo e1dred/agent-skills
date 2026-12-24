@@ -6,7 +6,7 @@ A user has asked you to add one or more skills from this repo. Put the skill fol
 ## What counts as a skill
 
 A top-level folder that contains a `SKILL.md`: `wordcraft/`, `gridcraft/`, `deckcraft/`, `photocraft/`,
-`cadcraft/`, `pdfcraft/`, `filmcraft/`, `lightcraft/`, `vectorcraft/`, `designcraft/`, `soundcraft/`, `onlyoffice/`,
+`cadcraft/`, `pdfcraft/`, `filmcraft/`, `lightcraft/`, `vectorcraft/`, `designcraft/`, `soundcraft/`, `effectcraft/`, `onlyoffice/`,
 `genoffice-supplement/`. Copy the **whole folder** with all its subfolders, not just `SKILL.md`:
 skills keep reference pages, helper scripts, recipes and examples next to it, and `SKILL.md` points to them. `styles/`, `everyday/`, `smoke-tested/` and `tools/` are
 not skills; do not install them.

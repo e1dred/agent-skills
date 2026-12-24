@@ -10,7 +10,7 @@
   `paint.invert` (verified: changed 2 objects), `paint.sampleColor`, `paint.lastColor`,
   `paint.lastGradient`, `paint.recent`, `paint.proxies`.
 - Stroke geometry: `stroke.set {weight?, cap?, join?, miterLimit?, align?, dash?:[on,off…], dashOffset?,
-  alignDashes?, startArrow?, endArrow?, arrowAlign?, profile?}` (`width`/`dashes` are refused;
+  alignDashes?, startArrow?, endArrow?, arrowAlign?, profile?, profileStart?}` (0.27.0 `profileStart`, set with `stroke.widthProfile.setStart`; `width`/`dashes` are refused;
   arrow scale is `arrowScale` in `stroke.setAdvanced`),
   `stroke.setAdvanced`, `stroke.widthProfile.list → {current, profiles}`, `stroke.widthPoint.set`,
   `.copy`, `.remove`, `stroke.widthProfile.set` — build a variable-width stroke
