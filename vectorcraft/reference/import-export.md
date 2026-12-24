@@ -35,7 +35,7 @@
 ## Formats actually verified (2026-11-04, 0.21.0)
 
 **Export — every writable format produced a file of the right type** (`document.export`,
-`format` explicit, magic bytes checked):
+`format` explicit, magic bytes checked). Sizes of `.vectorcraft` and `.vctemplate` are without the preview image that 0.27.0 embeds by default:
 
 | Format | Bytes (test doc) | Format | Bytes |
 |---|---|---|---|

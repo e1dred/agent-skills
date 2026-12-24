@@ -186,7 +186,7 @@ vectorcraft-cli convert in.svg out.pdf --artboard 0
   window, in one session): a stale revision refuses "The document changed. Refresh SVG Source
   before editing." and a valid edit returns `{changed: 1}` with history "Edit SVG Source" and
   exports the explicit id (`id="box" data-vc-explicit-id="true" class="c1"`).
-  `object.mesh.slidePoint` refuses a target off the point's mesh line or an endpoint with "the
+  `object.mesh.slidePoint` moves the point along its mesh line only (the target sets how far: `row` follows x, `column` follows y; a target off the line is accepted), and refuses an endpoint, or a target too far along the line, with "the
   point cannot slide on this line within the tolerance and work limit" (200×120 rect at (100,100), rows/cols 3, index 5:
   `row`→(170,160) and `column`→(200,175) accepted). `addon.pathtools.centerline` works headless
   without turning its `showCenterlineCommand` menu preference on, and refuses very small shapes
