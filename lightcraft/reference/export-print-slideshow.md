@@ -6,6 +6,9 @@
   shortEdge|width|height|megapixels|percent, fit?, dontEnlarge?, ppi?, quality?, jxl*, limitKb?, colorSpace?:
   srgb|displayP3|adobeRgb|proPhoto|rec2020, bitDepth?, hdr?, sharpen?, metadata?, removeLocation?, naming?,
   startNumber?, conflict?, tiffCompression?, dngCompression?, watermark?: text|{…}, addToPhotos?, photosAlbum?}`
+- 0.24.0 adds `filmCameraAsExif?: bool` (with `metadata: all`, the film camera and lens become Model/LensModel,
+  replaced device in `lc:scanCamera`/`lc:scanLens`) and `photoTags?: bool` (expands `{caption}` `{title}` `{copyright}`
+  `{creator}` `{date}` `{filename}` `{file}` per photo even when metadata is omitted).
 - 0.23.0 adds `rights:{creator,copyright,copyrightStatus,usageTerms,copyrightUrl}` (written into the exported XMP;
   library metadata unchanged) and `pngCompression:none|fast|default|best` (same pixels, smaller file).
 - Verified on the demo photo at `longEdge=800`: jpeg/png/tiff/webp/psd/jxl/avif each wrote a file (psd 2.5 MB,

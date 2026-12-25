@@ -73,3 +73,107 @@ rebuilt on the shared Craft framework.
 - `develop.copy` default groups: `lensBlur` dropped, `channelMixer` and `negative` added.
 - `merge --max-megapixels`, `run --script -`, `mcp --when-closed/--headless/--command-tools` are new.
 - **Not tested:** a lens database, AI models, `photo.convertToDng` reuse, map tiles with a real Esri key.
+
+## 0.24.0 (checked 2026-12-24, from 0.23.0; Flatpak vs AppImage)
+
+487 ids (434): 53 added, none removed, all 434 parameter texts
+gain the optional `interaction?` note; 82 have other changes (listed below). 159 develop controls (148): +11 `negative.*` (13 → 24:
+`separation`, `highlightHue/Amount/Reach`, `shadowHue/Amount/Reach`, `midHue/Amount`, `highlightRolloff`,
+`shadowRolloff`; set and read back). `lightcraft-cli --help` is unchanged except `ui.settle` now says "waits for
+renders and the background checks of the library's files"; no subcommand added.
+
+- **Library format v30, one way:** opening a v17 library with 0.24.0 rewrites it to v30 and leaves
+  `catalog.snap.v17-57`; 0.23.0 then refuses it *"catalog.snap is catalog format v30; this version reads catalog
+  format v17 and older"*. Copy the library before the first 0.24.0 open.
+- **Process 28 (0.23.0: 19) and rendering:** `develop.updateProcess` refuses with *"already on the current process
+  (version 28)"*. On the same settings old vs new (mean diff of 255 on a 1600×1200 JPEG at 400 px): exposure +0.4
+  13.4, highlights −30 5.6, shadows +25 0.1, grading 3.9, mixer 0.16; contrast, whites, tone curves, vignette,
+  grain, sharpen, clarity, vibrance, B&W, crop, radial mask and spot heal identical (0). Demo develop+export
+  byte-identical; a JPEG library export with exposure+highlights+shadows+vignette+grain+sharpen+crop+masks+spot
+  differed mean 8.2; single `render` with exposure+highlights+shadows mean 3.1. HDR merge rendered identical
+  (bytes 3,005,258 → 3,005,246); panorama 2836×963 both, bytes 6,335,146 → 6,557,042, render mean 0.11. Compare
+  new-photo renders with a tolerance and do not assert exact pixel counts across versions.
+- **New ids (53):** `album.duplicate` `album.moveEarlier` `album.moveLater` `album.orderPhotos` `album.setPhotoOrder`;
+  `crop.applySuggestion` `crop.aspects` `crop.builtinAspect.hide` `crop.customAspect.delete` `crop.customAspect.move`
+  `crop.customAspect.save` `crop.suggest` `crop.toFilmFrame`; `develop.autoFix` `develop.infrared` `develop.negative`
+  `develop.negativePick` `develop.negativeRoll` `develop.wbSample`; `folder.metadataPump` `folder.readMetadata`
+  `folder.saveMetadata`; `geometry.constrainCrop` `geometry.upright.auto` `geometry.upright.full` `geometry.upright.level`
+  `geometry.upright.off` `geometry.upright.vertical`; `library.dateHistogram` `library.findMissingOnOtherDrives`
+  `library.lastFailedTrashCommit` `library.retryTrashRestores`; `map.folder.add` `map.folder.photos` `map.folder.remove`
+  `map.folder.update` `map.locations.confirm` `map.search`; `metadata.applyLocations` `metadata.fillLocations`
+  `metadata.pumpLocations`; `photo.fujiRecipe` `photo.labHistogram` `photo.trashFiles`; `preset.createGroup`
+  `preset.deleteGroup` `preset.favoriteGroup` `preset.renameGroup`; `profile.deleteGroup` `profile.moveImported`
+  `profile.renameGroup` `profile.renameImported`; `spot.findFilmDefects`.
+- **Film negatives (new):** `develop.negative {photos?, on?, advanced?, preset?, tone?, look?, wb?, balance?, measure?,
+  border?, clearBase?, clearGray?}` converts a film negative and returns the conversion; `develop.negativePick {x,y,
+  target?}` picks the film base or a grey point and switches Advanced on; `develop.negativeRoll {photos?,balance?}`
+  measures several frames as one roll (`{measured, skipped, measurement, balance}`; verified photos 3 and 2 measured
+  together). `develop.infrared {enabled}` needs a real RAW whose colour is fitted from its embedded preview — a
+  synthetic DNG was refused (*"Infrared camera look requires a RAW photo whose colour is fitted from its embedded
+  preview"*), so it is untested with real camera raws.
+- **Crop (new):** `crop.aspects` lists the menu (`{aspects:[{name, aspect, builtin, hidden}]}`);
+  `crop.customAspect.save {name,aspect}` / `.move {name,to}` / `.delete {name}` (CLI sessions keep saved ratios
+  only while they run); `crop.builtinAspect.hide {aspect,hidden?}` (verified hidden true then false);
+  `crop.suggest {aspect?,maxTrim?}` → suggestions + `applyCommand`; `crop.applySuggestion` takes `rect` and
+  `suggestionFor` from `crop.suggest` **in the same session** (a suggestion from another process is refused *"the
+  session, photo, edit or face regions changed"*, so it is untested across runs); `crop.toFilmFrame` finds the
+  exposed frame (declined on our synthetic film scans: *"no frame found …"*). `crop.set` accepts `suggestionFor`.
+- **Geometry (new):** `geometry.upright.auto|level|vertical|full|off` apply one perspective correction to the active
+  photo → `{mode, transform, note}`; verified `level` on a JPEG (`develop.geometry.upright: "level"` and
+  `upright_transform` read back) and `off` returned `transform: null`; `geometry.constrainCrop {enabled?}` toggles
+  and reads back `{enabled}`.
+- **Mask / spot changes:** `mask.add` `sky` uses SAM 3 when installed else legacy sky detection (`legacySky: true`),
+  `subject`/`background` use SAM 3 else the legacy estimate (`legacySubject: true`) — both verified without a model;
+  `mask.sampleColor` takes `x2,y2` for a rectangle, up to 64 samples, returns `{samples, added, leftOut, full}`;
+  mask edits return `activeMask, appliedMasks, maxMasks`; `photo.inspect` has `appliedMasks`/`maxMasks`;
+  `spot.add` returns `index` and `sourceResolved` (false when saved without a fixed offset; fill omits it).
+  `spot.findFilmDefects {sensitivity?,add?,pxPerMm?,area?}` found and added 40 spots on a synthetic dust TIFF
+  (`develop.spots` 40).
+- **Photo changes:** `photo.setMeta`/`copyMetadata`/`pasteMetadata` carry `filmStock`/`filmCamera`/`filmLens`
+  (`meta.film_stock` etc., plus `fuji_recipe_known`); `photo.fujiRecipe {id?}` → `{present:false}` on a non-Fuji JPEG;
+  `photo.labHistogram {id?,size?,space?}` returns `{l,c,a,b}` counts; `photo.allMetadata` → `{catalog, exif, xmp, note?}`;
+  `photo.readMetadataFromFile` now reads embedded XMP packets from more formats (no longer sidecar only); `photo.vectorscope`
+  and `photo.waveform` take `area`, `at`, `cells?`, `space`; `photo.editExternal` returns `copies[]`, `notMade?`, `notSaved?`
+  (verified: one `im1-Edit.tif` stacked on the original); `photo.convertToDng` skips photos sharing a DNG or using the
+  Infrared look and returns `warnings?`; `photo.relink` follows the new file's kind/WB/lens profile; `photo.setRegion`
+  rect is `{x0,y0,x1,y1}`.
+- **Library changes:** `library.filter` adds `kind`, `jpegOnly`, `merged`, `filmStock`/`filmCamera`/`filmLens`,
+  `missing`, and `text` searches `keyword:` names with synonyms (verified synonym `seaside` matched `Beach2` count 1;
+  `{kind:"image"}` 8, `{jpegOnly:true}` 3); `library.sort` adds `flag` and `custom`, `group` takes
+  `auto|none|day|month|year`; `library.groups {by?: auto|day|month|year}`; `library.import` gains `destination`,
+  `organize` templates, `rename`/`event`, `missingDate: file|unknown|zero`; `library.autoImport` gains `organize`,
+  `missingDate`, `album`; `library.importPreview` returns `scanLimited`, `skipped`, per-candidate `restoreRefused`;
+  `library.buildPreviews` gains `size|edge`, `force`, `from`, `backward`, `background`, `row`, `queue`;
+  `library.previewProgress` adds `held`, `deferred`; `library.recheckPreviewOnly` returns
+  `{checked, updated, cleared, deferred?}`; `library.emptyRecentlyDeleted {files?,noTrash?,retryOf?}`;
+  `library.importLightroom`/`inspectLightroom` take `fileTypes` (`inspectLightroom` also `typesOnly`);
+  `library.preferences` adds `cameraDetail` and import fields; `library.dateHistogram {by?}` counts dates in the view;
+  `library.findMissingOnOtherDrives`/`lastFailedTrashCommit`/`retryTrashRestores` verified only on a library with
+  nothing missing (empty results). `library.import` result adds `skipped {unreadable, unsupported}`.
+- **Album changes:** `album.createSmart` rules add `jpegOnly`, `filmStock`/`filmCamera`/`filmLens`, `missing`;
+  `album.setRules` keeps saved `album`, `libraryFolder`, `missing`, `jpegOnly` unless given; `album.reorder` mixes
+  folders and albums; a collapsed stack brings all its photos in `album.addPhotos`/`album.create`/`album.toggleTarget`;
+  `album.toggleTarget` returns `{added, album, count, name, skipped, toggled}` (verified).
+- **Folder changes:** `folder.scanChanges {mode?: full|fast}` (`fast` returns `sidecars` unchecked) and `metadata`
+  rows; `folder.synchronize {mode?, readMetadata?}` (`readMetadata` requires `mode: full`; verified refusal and a full
+  scan reading 1 sidecar). `folder.readMetadata`/`saveMetadata {path,background?}` + `folder.metadataPump {budgetMs?}`
+  verified on our folder: save wrote 8 sidecars; read with no sidecars listed all 8 in `failed` ("no XMP sidecar or
+  embedded XMP").
+- **Map / metadata locations (new):** `map.folder.add/update/photos/remove` and `map.locations.confirm` verified
+  (folders in `map.locations`); `map.search` refuses until the GeoNames place names are downloaded (no network here);
+  `metadata.fillLocations {ids?,dataset?}` returned `{started:false,total:0}` without that dataset, `pumpLocations`
+  `{active:false}`, `applyLocations` refused with no filling running.
+- **Presets/profiles:** `preset.createGroup`/`favoriteGroup`/`renameGroup`/`deleteGroup` verified on an empty user
+  group; `preset.import` result adds `lookProfiles`, `lookProfilesSkipped`, `skipped`, `effectDividers`; `preset.apply`
+  and `preset.update` can return `keptOwnProfile`; `profile.import` accepts XMP look profiles (`crs:PresetType="Look"`,
+  `colorTable` row); `profiles.list` adds `colorTable`/`tableError`/`curveAssumed`/`cameraModel`/`note`; `profile.renameImported`
+  `{id,name}`, `profile.moveImported {id,group}`, `profile.renameGroup {group,name}`, `profile.deleteGroup {group}` all
+  verified with a 2³ `.cube` LUT.
+- **App / export:** `app.export` adds `filmCameraAsExif` and `photoTags`; `app.memoryBudget` missing `mb` reports
+  only; `app.gpu wait:true` waits up to 15 s and `reason` reads "disabled by the GPU rendering preference (app.gpu)";
+  `app.hotPixelLimit` unchanged. `activity.cancel` may return `warnings?`; `catalog.query` without `sort` uses the
+  current `library.sort`.
+- **Refused / skipped on synthetic data:** `develop.infrared` and `crop.toFilmFrame` (no real fitted RAW / no clear
+  film frame), `crop.applySuggestion` across processes, `map.search` and location filling (dataset not downloaded),
+  `photo.trashFiles` (Flatpak Trash move failed with cross-device link on this machine; test on a real folder before
+  relying on it). Not re-tested on 0.24.0: live app / UI ids / MCP, AI models, raw decoding, print, slideshow.

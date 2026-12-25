@@ -4,9 +4,13 @@
 
 - `mask.add {kind, …shape, name?}` → `{activeMask:id}`; masks are numbered from 1 per photo and appear in
   `photo.inspect.develop.masks` (each has `adjust`, `components`, `invert`, `visible`, `refine`, `name`).
-- Kinds that work headless (each verified adding a mask to the demo photo): `radial` (`center{x,y},rx,ry`),
+- Kinds that work headless (each verified adding a mask to the demo photo on 0.23.0): `radial` (`center{x,y},rx,ry`),
   `linear` (`start,end`), `brush` (then `mask.brushStroke`), `sky`, `subject`, `background`,
-  `luminanceRange` (`lo,hi`), `colorRange` (`x,y` sample point).
+  `luminanceRange` (`lo,hi`), `colorRange` (`x,y` sample point). 0.24.0: `sky` uses SAM 3 when installed or
+  configured remotely, otherwise legacy sky detection and the result has `legacySky: true`; `subject` and
+  `background` use SAM 3 when available, otherwise the legacy estimate with `legacySubject: true` (verified on a
+  JPEG without a model: sky → `legacySky:true`, subject and background → `legacySubject:true`). `sky`/`object`/`prompt`
+  also take `seg` (a stored segmentation, no model needed), and mask results now carry `appliedMasks`/`maxMasks`.
 - **`object` and `prompt` need the SAM 3 model (~3.4 GB, Meta SAM licence) and are refused without it:**
   *"The SAM 3 model is not installed…"*. `segment.prepare` and `segment.model.status` use the same model
   (`status` reports `{available:false,…}`); `segment.model.download` was not run (no downloads).
@@ -22,7 +26,9 @@
   `{"kind":"radial","center":{"x":0.4,"y":0.4},"rx":0.2,"ry":0.2,"angle":0,"feather":50,"invert":false}`;
   a partial shape is refused with `missing field \`angle\``.
 - `mask.objectPoint {id,x,y,exclude?}` needs an Object mask first (*"the mask has no Object selection"*).
-- `mask.sampleColor {x,y,add?,id?,component?}` — verified adding a colour sample to a colourRange mask.
+- `mask.sampleColor {x,y,x2?,y2?,add?,id?,component?}` — verified adding a colour sample to a colourRange mask;
+  `x2,y2` sample a rectangle, at most 64 samples, result `{samples, added, leftOut, full}` (verified: point added 1,
+  rectangle added 1 more and left out colours under 5 % of the area).
 - `mask.adjust {id,values:{exposure,contrast,highlights,shadows,whites,blacks,temp,tint,texture,clarity,dehaze,
   hue,saturation,sharpness,noise,moire,defringe,color_hue,color_sat,amount}}` — verified contrast 30.
 
@@ -41,7 +47,8 @@
 ## Spot removal
 
 - `spot.add {mode:remove|heal|clone|fill, points:[[x,y]…], size (fraction of long edge), feather?,opacity?,
-  source?:[dx,dy]}` → `{index}`; verified both `remove` and `heal`, and `develop.spots.length` 0 → 1.
+  source?:[dx,dy]}` → `{index, sourceResolved?}` (0.24.0; `sourceResolved:false` when saved without a fixed
+  offset, fill omits it); verified both `remove` and `heal`, and `develop.spots.length` 0 → 1.
 - `spot.delete {index?}`, `spot.select {index|null}` (`library.state.activeSpot`), `spot.update {index?,
   move?,source?,moveSource?,size?,feather?,opacity?,mode?}` (verified moving the point 0.5 → 0.52),
   `spot.refreshSource {index?}` (verified source offset flipped sign).

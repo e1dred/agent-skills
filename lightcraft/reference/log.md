@@ -23,3 +23,7 @@
 - 2026-12-14 (0.22.0 -> 0.23.0): headless old-vs-new on all 27 added and 24 changed ids, library upgrade, render and
   merge comparison; first live-app test on a hidden display. Sample re-checked by hand. Details in `newer-commands.md`
   and `live-app.md`.
+
+- 2026-12-24 (0.23.0 -> 0.24.0): headless old-vs-new on our synthetic library (53 new ids, 11 new controls,
+  main changed ids), v17 library upgrade to v30, per-control and recipe render comparison old vs new, HDR/panorama
+  bytes and pixels. Details in `newer-commands.md`; commands 434 -> 487, controls 148 -> 159.

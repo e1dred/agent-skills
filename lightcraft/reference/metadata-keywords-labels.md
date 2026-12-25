@@ -10,16 +10,17 @@
   `photo.increaseFlag`, `photo.decreaseFlag`; `photo.label {red|yellow|green|blue|purple|none,ids?}`,
   `photo.clearLabel`. All verified changing `rating`/`flag`/`label` in `photo.inspect`.
 - `photo.setMeta {ids?,title,caption,altText,extendedDescription,copyright,copyrightStatus,usageTerms,
-  copyrightUrl,creator,location,city,state,country,gps:"lat, lon"|[lat,lon]|null,keywords,addKeywords,
-  removeKeywords}` — verified caption and keywords (setting keywords replaces the list).
+  copyrightUrl,creator,filmStock,filmCamera,filmLens,location,city,state,country,gps:"lat, lon"|[lat,lon]|null,keywords,addKeywords,
+  removeKeywords}` — verified caption and keywords (setting keywords replaces the list). 0.24.0 film notes are read
+  back in `photo.inspect.meta` as `film_stock`, `film_camera`, `film_lens` (verified) and copied by `photo.copyMetadata`.
 - `photo.setCaptureTime {ids?,time,each?,shift?,hours?}` (verified captured 2026-03-01 → 2026-09-30).
 - `photo.rename {template,start?,ids?}` — tokens `{name} {num} {seq} {seq:N} {date} {date:%Y%m%d} {folder}
   {camera} {lens} {iso} {rating} {title} {creator} {ext}` (`photo.renameTokens` lists them with meanings);
   verified `Trip-{seq:3}` → `Trip-001.JPG`. `photo.renamePreview` returns the `from/to` list without renaming.
-- `photo.allMetadata {id?}` → `{exif:[],xmp:[],note}` (a demo photo: "a generated demo photo has no file");
-  `photo.readMetadataFromFile {ids?}` reads XMP from the file/sidecar (`{read,failed}`),
+- `photo.allMetadata {id?}` → `{catalog:[…], exif:[], xmp:[], note?}` (0.24.0 adds `catalog`; a demo photo: "a generated demo photo has no file");
+  `photo.readMetadataFromFile {ids?}` reads the XMP sidecar, else the embedded packet from raw/DNG/HEIF/PSD/JXL/PNG/TIFF/WebP/JPEG (`{read, failed, warnings?}`; develop settings only from a sidecar or a raw's embedded packet),
   `photo.saveMetadataToFile {ids?}` writes it, `photo.readFocusPoints {ids?,wait?}` queues detection.
-- `photo.copyMetadata` / `photo.pasteMetadata {ids?,fields?}` copy metadata between photos (verified title).
+- `photo.copyMetadata` / `photo.pasteMetadata {ids?,fields?}` copy metadata between photos (verified title; 0.24.0 also copies `filmStock`/`filmCamera`/`filmLens` and returns the copied fields).
 - `photo.moveToFolder {folder,ids?}`, `photo.relink {id,path}`, `photo.reload {ids?}`, `photo.delete {ids?}`
   (Recently Deleted; verified total 24 → 23), `photo.restore`, `photo.deletePermanently` (verified),
   `photo.virtualCopy {ids?,name?}` (new photo id, same file), `photo.duplicate {ids?}` (needs a real file:
@@ -40,13 +41,16 @@
 - `map.location.add/update/remove/photos`, `map.locations`, `map.savedLocations.create/list/delete`,
   `map.filterPhotos`, `map.cacheInfo/clearCache`, `map.providers`, `map.tileSource`, `map.setEsriKey`
   (Esri tiles need the user's own ArcGIS key; never enter a key for them unasked).
-- `photo.vectorscope` and `photo.waveform` return scope data (`size` 64–2048).
+- `photo.vectorscope` and `photo.waveform` return scope data (`size` 64–2048); 0.24.0 adds `area:[left,top,right,bottom]`
+  (fractions, 0–1), `at:[x,y]` (the colour there, whatever `area` is), `cells?` and `space: srgb|displayP3|adobeRgb|rec2020`
+  (both verified with `area` and `at`).
 
 ## Keywords
 
 - `keyword.create {name,parent?,synonyms?,includeOnExport?,exportContaining?,exportSynonyms?,person?,
   addToSelected?,ids?}` → `{keyword}`; a duplicate name is refused. `keyword.delete {keyword}` (verified removing
-  it from the photo's `meta.keywords`), `keyword.rename {from,to}`, `keyword.edit {keyword,…}`,
+  it from the photo's `meta.keywords`), `keyword.rename {from,to}`, `keyword.edit {keyword,…}` (0.24.0: text searches
+  include synonyms even with exportSynonyms off; quote a phrase after `keyword:` to match a whole synonym),
   `keyword.merge {from:[…],into}`, `keyword.move {keyword,parent|null,merge?}`, `keyword.purgeUnused`.
 - `keyword.list` → the tree (`{name,path,count,children}`); `keyword.info {keyword}`; `keyword.suggest {prefix?,
   ids?,limit?}` (empty on the synthetic test photos); `keyword.export {path?}`, `keyword.import {path|text}`

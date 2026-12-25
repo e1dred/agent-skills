@@ -1,6 +1,6 @@
-# LightCraft command catalogue (0.23.0)
+# LightCraft command catalogue (0.24.0)
 
-Every id from `lightcraft-cli commands` (434 in 0.23.0). Most rows carry the 0.18.1 sweep's evidence; ids added later are listed with the version that tested them. Status is the evidence in results.jsonl: **V** verified (same field read before/after), **R** read-ok, **r** ran (accepted, no read-back field), **x** refused (error in REPORT.md), **s** skipped. Parameters live in `commands` / commands.json.
+Every id from `lightcraft-cli commands` (487 in 0.24.0). Most rows carry the 0.18.1 sweep's evidence; ids added later are listed with the version that tested them. Status is the evidence in results.jsonl: **V** verified (same field read before/after), **R** read-ok, **r** ran (accepted, no read-back field), **x** refused (error in REPORT.md), **s** skipped. Parameters live in `commands` / commands.json.
 
 ## activity (2)
 
@@ -613,3 +613,61 @@ Every id from `lightcraft-cli commands` (434 in 0.23.0). Most rows carry the 0.1
 | `photo.setGps` | V | 0.23.0 |
 | `photo.vectorscope` | V | 0.23.0 |
 | `photo.waveform` | V | 0.23.0 |
+
+## Added in 0.24.0 (53, tested 2026-12-24 on a Flatpak synthetic library)
+
+| id | status | note |
+|---|---|---|
+| `album.duplicate` | V | returned {id}; albums.list gained the copy |
+| `album.moveEarlier` | V | {moved:true, order} changed the album's order |
+| `album.moveLater` | V | {moved:true, order} changed the album's order |
+| `album.orderPhotos` | V | album.orderPhotos returned new order; earlier/later read back |
+| `album.setPhotoOrder` | V | {order:[5,3,4,2,1]} read back |
+| `crop.applySuggestion` | s | suggestion from another process refused ("session … changed"); untested in-session |
+| `crop.aspects` | R | built-ins list; hidden flag toggled by crop.builtinAspect.hide |
+| `crop.builtinAspect.hide` | V | aspects list showed 4x5 hidden true then false |
+| `crop.customAspect.delete` | V | aspects list lost the saved ratio |
+| `crop.customAspect.move` | V | aspects list reordered |
+| `crop.customAspect.save` | V | aspects list gained MyRatio |
+| `crop.suggest` | R | {suggestions, applyCommand, faces, reason:null} |
+| `crop.toFilmFrame` | x | declined on synthetic film scans ("no frame found …") |
+| `develop.autoFix` | r | {fixed:1, skipped:0} |
+| `develop.infrared` | x | synthetic DNG refused: needs a RAW photo whose colour is fitted from its embedded preview |
+| `develop.negative` | V | develop.get negative tree enabled:true |
+| `develop.negativePick` | V | base measured and stored (advanced:true) |
+| `develop.negativeRoll` | V | {measured:[3,2], skipped:[], measurement, balance} |
+| `develop.wbSample` | R | {size, rgb} without changing anything |
+| `folder.metadataPump` | r | {running:false} |
+| `folder.readMetadata` | r | 8 files, all failed with no XMP sidecar |
+| `folder.saveMetadata` | V | wrote 8 .xmp sidecars |
+| `geometry.constrainCrop` | V | {enabled:true} then {enabled:false} |
+| `geometry.upright.auto` | V | develop.geometry.upright read back; note on synthetic lines |
+| `geometry.upright.full` | V | develop.geometry.upright and upright_transform read back |
+| `geometry.upright.level` | V | develop.geometry.upright "level" and transform read back |
+| `geometry.upright.off` | V | transform null, upright "off" |
+| `geometry.upright.vertical` | V | develop.geometry.upright read back |
+| `library.dateHistogram` | R | {by:"month", counts:{"2026-12":8}, undated} |
+| `library.findMissingOnOtherDrives` | R | {found:[], ambiguous:[], missing:0} with nothing missing |
+| `library.lastFailedTrashCommit` | R | [] |
+| `library.retryTrashRestores` | R | {restored:0, pendingRestores:0} |
+| `map.folder.add` | V | folder appeared in map.locations |
+| `map.folder.photos` | V | {id:1, ids:[], count:0} |
+| `map.folder.remove` | V | {removed:2, name:"Sub", movedTo:1} |
+| `map.folder.update` | V | renamed Trip → Trip2 in map.locations |
+| `map.locations.confirm` | r | {incomplete:false} |
+| `map.search` | x | place names dataset not downloaded |
+| `metadata.applyLocations` | x | refused: no location filling is running |
+| `metadata.fillLocations` | r | {started:false, total:0} without the place names dataset |
+| `metadata.pumpLocations` | R | {active:false} |
+| `photo.fujiRecipe` | R | {present:false} on a non-Fuji JPEG |
+| `photo.labHistogram` | R | {l,a,b} counts returned |
+| `photo.trashFiles` | x | Flatpak Trash move failed: cross-device link (os error 18); nothing changed |
+| `preset.createGroup` | r | {name:"MyGroup"} |
+| `preset.deleteGroup` | r | {deleted:0} |
+| `preset.favoriteGroup` | r | {name, favorite:true} |
+| `preset.renameGroup` | r | {name:"MyGroup2", renamed:0} |
+| `profile.deleteGroup` | V | deleted:[lut:imported-testlut] in result |
+| `profile.moveImported` | V | {moved:"lut:imported-testlut"} |
+| `profile.renameGroup` | V | {group:"GrpB", renamed:1} |
+| `profile.renameImported` | V | {renamed:"lut:imported-testlut"} |
+| `spot.findFilmDefects` | V | added 40 spots on a synthetic dust TIFF; develop.spots 40 |

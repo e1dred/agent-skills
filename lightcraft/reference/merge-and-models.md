@@ -8,7 +8,7 @@
   then run the command.
 - `merge.panorama {ids?,projection:auto|spherical|cylindrical|perspective,boundaryWarp?,autoCrop?,fillEdges?,
   autoSettings?,stack?,maxMegapixels?,preview?,previewPath?}` — verified: 5 synthetic views wrote
-  `<first file>-Pano.dng` (6.3 MB in 0.23.0) next to the first file and added it to the library (`photos.length` 8 → 9).
+  `<first file>-Pano.dng` (6.3 MB in 0.23.0, 6.6 MB in 0.24.0; 2836×963 in both, rendered diff mean 0.11) next to the first file and added it to the library (`photos.length` 8 → 9).
   Non-overlapping photos are refused with *"the photos don't overlap enough to be stitched"*.
 - `merge.hdr {ids?,align,deghost:none|low|medium|high,autoSettings,stack,preview,previewPath?}` — verified:
   3 bracketed DNGs wrote `bracket-0-HDR.dng` (3.0 MB) and added it (photos 9 → 10). Photos of different sizes are
@@ -29,7 +29,7 @@
   refuse ("that model is not installed"); `denoise.models.inspect` wants a `denoise-model.json` beside the `.onnx`;
   `denoise.models.install {path,acknowledged:true}` needs readable files.
 - Commands that work with nothing installed (verified): `denoise.settings {auto,cacheGb,threads,runOn:auto|gpu|cpu}`,
-  `denoise.status`, `denoise.models.list` (`{auto,cacheGb,dir,…}`), `denoise.models.downloads`
+  `denoise.status`, `denoise.models.list` (`{auto,cacheGb,dir,…}`; 0.24.0 adds `sizeBytes` = ONNX size, `downloadSizeBytes` = transfer size or null), `denoise.models.downloads`
   (`{downloads:[],running:false}`), `denoise.models.downloadCancel {id}` (`{discarded:false}`),
   `denoise.models.select {id:null}` (null selects the built-in denoiser; it does not switch denoise off), `denoise.pump {pace:pause|light|normal|full}`, `denoise.cancel {id|all}`,
   `denoise.clear`.
@@ -71,9 +71,12 @@
 - `lens.databaseStatus` → `{dir:null, download:{state:"idle"}, lenses:0}`; `lens.downloadDatabase` (verified:
   created the config folder and set the download path) — a network download of the lens database, treat like a
   model download.
-- `app.gpu {enabled?,wait?}` — verified disabling: `{enabled:false, available:false, reason:"disabled by
-  env/option", lastFallback}`. `LIGHTCRAFT_GPU=0` forbids it for the process.
-- `app.memoryBudget {mb?}` — verified 512 MB → `{budget:536870912, cacheBudget:268435456, …}`.
+- `app.gpu {enabled?,wait?}` — verified disabling (0.24.0 Flatpak, as already on 0.23.0): `{enabled:false,
+  available:false, reason:"disabled by the GPU rendering preference (app.gpu)", lastFallback}`. `LIGHTCRAFT_GPU=0`
+  forbids it for the process. With `wait:true` it starts the device when none exists and waits up to 15 s
+  (verified enabling here: `{adapter:"Intel(R) Iris(R) Xe Graphics (TGL GT2) (Vulkan)", available:true}`).
+- `app.memoryBudget {mb?}` — verified 512 MB → `{budget:536870912, cacheBudget:268435456, …}` (0.24.0: missing `mb`
+  reports only; 0 is automatic, 64…1048576 that many MB, and the report now includes `catalog`, `fullSource`).
 - `activity.list` → `{tasks:[{id,kind,label,done,total,unit,detail,cancellable,cancelling,ageMs}]}`;
   `activity.cancel {id|all}` → `{cancelled}`.
 - `focus.pump {pace}` is the out-of-focus preview queue (`{active,last,lookedAt,running}`).
