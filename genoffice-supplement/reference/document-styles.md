@@ -20,7 +20,6 @@ Result: title, headings, body, subtitle, margins, header-row fill, page number a
 - Bullet colour: stays black (WordCraft and ONLYOFFICE give teal bullets); bullet indent is larger.
 - Text looks slightly larger than in the other two at the same point sizes (not investigated).
 Traps from this build:
-- `define_style` lengths (spaceBefore/After, indents) are POINTS; twips (pt*20) made 20x gaps and an 8-page document. Different units in two ops of the same guide.
 - `insert_content` HTML lists/tables get block indexes: a `<ul>` makes one block per `<li>`, a table is one block.
 - Create the docx from HTML (`genoffice create --type docx --from in.html`), then `define_style` + `applyStyle` (one `apply` works for paragraph styles; table styles need two).
 
@@ -35,5 +34,9 @@ Everywhere: bullets stay black and indent further than in WordCraft.
 More traps: with columns=2 the table keeps its full width and is clipped in a narrow column (the last columns vanish); there is no op to resize the table to the column. Header/footer text has no alignment option (centred only).
 Untried workaround for the rules: `setParagraphFormat borders:"b"` on each heading block gives a thin auto-coloured line (black), so right position, wrong colour.
 
-## Page count: headless `render` vs the app window (2026-10-27, GenOffice 0.12.117)
-A 239-page manuscript .docx (Times New Roman 12 pt, double-spaced, 1-inch margins) showed 239 pages in the GenOffice app window, in WordCraft and in ONLYOFFICE, with the same first word on the last page. **`genoffice render` (headless export + pdfium) said "page out of range (1-235)" for the same file.** Chapter I still started on page 21 there, so the two paths drift later in the book. Judge pagination in the app window or a PDF made by the app, not from the headless page range. Cause not determined.
+## Page count: headless `render` vs the app window (2026-10-27, GenOffice 0.12.117; re-checked 2026-12-24 on 0.15.549)
+On 0.12.117 a 239-page manuscript .docx (Times New Roman 12 pt, double-spaced, 1-inch margins) showed 239 pages in the GenOffice app window, in WordCraft and in ONLYOFFICE, with the same first word on the last page, while **`genoffice render` (headless export + pdfium) said "page out of range (1-235)" for the same file**; Chapter I still started on page 21 there, so the two paths drifted later in the book. Cause not determined.
+Re-checked on 0.15.549 with a synthetic manuscript in the same format (letter, 5724 single-line paragraphs in 12 chapters, 5736 blocks): `genoffice render` produced 239 pages and the app window showed "Page 239 of 239" after End, both ending on the same last line; the drift did not reproduce. While a large file is still paginating, the status bar can show a lower page count, so wait for it to settle. Judge pagination in the app window or a PDF made by the app; on 0.15.549 the headless count agreed.
+
+## Style builds, 0.15.259 vs 0.15.549 (2026-12-24, A4, `build_pair.sh` + `compare_styles.py`)
+The built .docx files are identical on both sides. Mean difference against WordCraft went from 6.1 to 6.4, with the same page counts in 31 of 32 pairs; **traditional doc: the WordCraft-built file now renders on 1 page instead of 2**. In the traditional, academic, stylish, modern and elegant styles 0.15.549 puts the first line about 1.5 pt higher and spaces paragraphs slightly tighter (same fonts and line breaks); clean, professional and creative are pixel-identical.

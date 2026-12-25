@@ -14,3 +14,5 @@ These are the scripts behind the results in `../SKILL.md`, kept so the checks ca
 Six single-batch cases are documented traps, kept on purpose: they print `expected` with the reason, and `CHANGED` if a new GenOffice accepts one (then check it and update the notes). `pivot_editor_only` in the staged Sheets run is expected to fail too (editor-only op).
 "ok" only means an op was accepted: read the values back, check the XML, and render. The scripts print the first two; render with `genoffice render`.
 Run for the style comparison: `REPO=~/agent-skills ./build_pair.sh professional doc` inside a scratch folder, once per style and kind, then `python3 compare_styles.py`.
+
+When the old side is an unpacked AppImage CLI run with its own `HOME`: symlink `~/.local/share/fonts` into that HOME for the `genoffice` command only, or it substitutes Carlito/DejaVu for the user's Calibri, Corbel and Century Gothic and the renders differ for that reason alone. Keep the real HOME for `build_wordcraft.py` and `build_genoffice.py`: they choose the default font from the fonts they see.
