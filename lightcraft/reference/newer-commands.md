@@ -76,8 +76,8 @@ rebuilt on the shared Craft framework.
 
 ## 0.24.0 (checked 2026-12-24, from 0.23.0; Flatpak vs AppImage)
 
-487 ids (434): 53 added, none removed, all 434 parameter texts
-gain the optional `interaction?` note; 82 have other changes (listed below). 159 develop controls (148): +11 `negative.*` (13 → 24:
+487 ids (434): 53 added, none removed, 486 of the 487 parameter texts
+gain the optional `interaction?` note (`app.export` has none); 82 have other changes (listed below). 159 develop controls (148): +11 `negative.*` (13 → 24:
 `separation`, `highlightHue/Amount/Reach`, `shadowHue/Amount/Reach`, `midHue/Amount`, `highlightRolloff`,
 `shadowRolloff`; set and read back). `lightcraft-cli --help` is unchanged except `ui.settle` now says "waits for
 renders and the background checks of the library's files"; no subcommand added.
@@ -131,7 +131,7 @@ renders and the background checks of the library's files"; no subcommand added.
   (`develop.spots` 40).
 - **Photo changes:** `photo.setMeta`/`copyMetadata`/`pasteMetadata` carry `filmStock`/`filmCamera`/`filmLens`
   (`meta.film_stock` etc., plus `fuji_recipe_known`); `photo.fujiRecipe {id?}` → `{present:false}` on a non-Fuji JPEG;
-  `photo.labHistogram {id?,size?,space?}` returns `{l,c,a,b}` counts; `photo.allMetadata` → `{catalog, exif, xmp, note?}`;
+  `photo.labHistogram {id?,size?,space?}` returns `{space, white, total, l, a, b}` counts (no `c`); `photo.allMetadata` → `{catalog, exif, xmp, note?}`;
   `photo.readMetadataFromFile` now reads embedded XMP packets from more formats (no longer sidecar only); `photo.vectorscope`
   and `photo.waveform` take `area`, `at`, `cells?`, `space`; `photo.editExternal` returns `copies[]`, `notMade?`, `notSaved?`
   (verified: one `im1-Edit.tif` stacked on the original); `photo.convertToDng` skips photos sharing a DNG or using the
@@ -169,7 +169,7 @@ renders and the background checks of the library's files"; no subcommand added.
   `colorTable` row); `profiles.list` adds `colorTable`/`tableError`/`curveAssumed`/`cameraModel`/`note`; `profile.renameImported`
   `{id,name}`, `profile.moveImported {id,group}`, `profile.renameGroup {group,name}`, `profile.deleteGroup {group}` all
   verified with a 2³ `.cube` LUT.
-- **App / export:** `app.export` adds `filmCameraAsExif` and `photoTags`; `app.memoryBudget` missing `mb` reports
+- **App / export:** `app.export` adds `filmCameraAsExif` and `watermark.photoTags` (a top-level `photoTags` is refused); `app.memoryBudget` missing `mb` reports
   only; `app.gpu wait:true` waits up to 15 s and `reason` reads "disabled by the GPU rendering preference (app.gpu)";
   `app.hotPixelLimit` unchanged. `activity.cancel` may return `warnings?`; `catalog.query` without `sort` uses the
   current `library.sort`.

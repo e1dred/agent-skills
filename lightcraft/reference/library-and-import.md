@@ -19,7 +19,8 @@
   `folder.create {parent,name}` — all verified on the test library. `folder.scanChanges` also returns
   `changed:[{id,path}]` (files whose byte length changed; pass them to `photo.reload`). `folder.synchronize` returned
   `{imported:3, relinked:0, removed:0, failed:[]}`. 0.24.0: `mode: fast` checks known paths by name only (`sidecars`
-  are unlisted; verified `mode:"fast"`), and `readMetadata: true` (reads XMP sidecars saved by other apps) requires
+  lists the originals that have a sidecar, contents unchecked: 9 of 9 here; `mode: full` checks them and returned
+  `sidecars: 0`, `metadata: []` when in sync, and listed a sidecar whose file had changed), and `readMetadata: true` (reads XMP sidecars saved by other apps) requires
   `mode: full` — `mode:"fast"` with `readMetadata:true` is refused *"Reading sidecar updates requires a Full scan"*;
   full mode read 1 sidecar.
 - **A folder imported only through the CLI's startup `--import` was not recognised by `folder.label`,

@@ -623,7 +623,7 @@ Every id from `lightcraft-cli commands` (487 in 0.24.0). Most rows carry the 0.1
 | `album.moveLater` | V | {moved:true, order} changed the album's order |
 | `album.orderPhotos` | V | album.orderPhotos returned new order; earlier/later read back |
 | `album.setPhotoOrder` | V | {order:[5,3,4,2,1]} read back |
-| `crop.applySuggestion` | s | suggestion from another process refused ("session … changed"); untested in-session |
+| `crop.applySuggestion` | V | same session (MCP command_run): crop.suggest then applySuggestion with its rect + suggestionFor -> crop rect read back changed; from another process refused ("the session, photo, edit or face regions changed. Request new crop suggestions") |
 | `crop.aspects` | R | built-ins list; hidden flag toggled by crop.builtinAspect.hide |
 | `crop.builtinAspect.hide` | V | aspects list showed 4x5 hidden true then false |
 | `crop.customAspect.delete` | V | aspects list lost the saved ratio |
@@ -671,3 +671,12 @@ Every id from `lightcraft-cli commands` (487 in 0.24.0). Most rows carry the 0.1
 | `profile.renameGroup` | V | {group:"GrpB", renamed:1} |
 | `profile.renameImported` | V | {renamed:"lut:imported-testlut"} |
 | `spot.findFilmDefects` | V | added 40 spots on a synthetic dust TIFF; develop.spots 40 |
+
+## Not in the tables above (22)
+These ids have no row of their own; notes on them, where there are any, are in the other reference files (mostly
+`newer-commands.md`). `lightcraft-cli commands --json` gives their parameters.
+
+`aiDefringe.clear`, `aiDefringe.make`, `aiDefringe.models.inspect`, `aiDefringe.models.install`, `aiDefringe.models.remove`, `aiDefringe.pump`, `aiDefringe.retry`, `aiDefringe.status`, `aiDefringe.toggle`, `beforeAfter.copyAfterToBefore`, `beforeAfter.copyBeforeToAfter`, `beforeAfter.resetBefore`,
+`beforeAfter.setBefore`, `beforeAfter.swap`, `photo.moveToBurst`, `pointColor.delete`, `pointColor.pick`,
+`print.template.folder.create`, `print.template.folder.delete`, `print.template.folder.rename`, `print.template.move`,
+`segment.settings`.

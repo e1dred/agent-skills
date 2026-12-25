@@ -7,7 +7,8 @@
   srgb|displayP3|adobeRgb|proPhoto|rec2020, bitDepth?, hdr?, sharpen?, metadata?, removeLocation?, naming?,
   startNumber?, conflict?, tiffCompression?, dngCompression?, watermark?: text|{…}, addToPhotos?, photosAlbum?}`
 - 0.24.0 adds `filmCameraAsExif?: bool` (with `metadata: all`, the film camera and lens become Model/LensModel,
-  replaced device in `lc:scanCamera`/`lc:scanLens`) and `photoTags?: bool` (expands `{caption}` `{title}` `{copyright}`
+  replaced device in `lc:scanCamera`/`lc:scanLens`) and, inside the watermark object, `watermark.photoTags?: bool`
+  (a top-level `photoTags` is refused: *"unknown parameter `photoTags`"*; it expands `{caption}` `{title}` `{copyright}`
   `{creator}` `{date}` `{filename}` `{file}` per photo even when metadata is omitted).
 - 0.23.0 adds `rights:{creator,copyright,copyrightStatus,usageTerms,copyrightUrl}` (written into the exported XMP;
   library metadata unchanged) and `pngCompression:none|fast|default|best` (same pixels, smaller file).

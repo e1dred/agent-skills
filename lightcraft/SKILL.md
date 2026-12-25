@@ -12,7 +12,7 @@ re-check anything here before relying on it.
 
 ## Setup
 
-- **CLI:** `~/AppImages/lightcraft-cli` (self-contained, no window). Never run `--version` on the AppImage.
+- **CLI:** `lightcraft-cli` (no window): the Flatpak link for 0.24.0 (next point); older notes used `~/AppImages/lightcraft-cli`. Never run `--version` on the AppImage.
 - **Flatpak:** link the repo wrapper once as `lightcraft-cli`: `mkdir -p ~/.local/bin && ln -s <repo>/tools/craft-cli ~/.local/bin/lightcraft-cli`. Each run shares only the folders of files named on its command line, for that run; paths written only inside a script or JSON file are not shared. A skill copied alone has no repo `tools/` folder: use `flatpak run --command=lightcraft-cli --filesystem=<folder> ai.storyteller.lightcraft …` instead, one `--filesystem` per folder it needs. Details: `<repo>/tools/README.md`.
 - **Headless modes:** `run --demo` (procedural 24-photo demo library, state is per process) or
   `run --library DIR` (creates/opens a library; edits, presets and templates persist). `--import PATH`
@@ -40,7 +40,7 @@ re-check anything here before relying on it.
 | `develop.md` | Develop sliders (159 controls), crop/straighten, curves, white balance, targeted adjustments, before/after, point colour, HDR | Develop values; Controls; Crop and geometry; Curves; White balance; Before/after |
 | `masks-and-repair.md` | Masks (brush, linear, radial, sky, subject, background, range), mask effects, spot removal, red eye | Masks; Mask effects; Spot removal; Red eye |
 | `metadata-keywords-labels.md` | Ratings/flags/labels, titles/captions/copyright/GPS, keywords and keyword sets, metadata presets, filter presets, find similar | Per-photo metadata; Keywords; Labels; Metadata presets; Filter presets |
-| `export-print-slideshow.md` | Export formats and options, export presets, contact sheets, print layouts/templates/PDF, slideshows and their export | Export; Export presets; Print; Slideshow |
+| `export-print-slideshow.md` | Export formats and options, export presets, contact sheets, print layouts/templates/PDF, slideshows and their export | Export; Export presets; Print (template folders and `print.template.move`: see `newer-commands.md` 0.22.0); Slideshow |
 | `merge-and-models.md` | HDR/panorama merges, denoise, faces, segmentation, lens database, GPU/memory, background tasks | Merge; Denoise; Faces; Segmentation; Profiles; App |
 | `command-catalogue.md` | Every id (487), grouped by family, with the evidence status and the field that changed | — |
 | `newer-commands.md` | What each version added or changed | 0.18.1 to 0.24.0 |
